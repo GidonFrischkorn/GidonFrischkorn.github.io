@@ -1,0 +1,553 @@
+---
+title: "From a Hypothesis to a Parameter: What a Posterior Is (and What a p-Value Is Not)"
+description: "Bayes' theorem does not stop at two hypotheses. Applied to every possible value of a parameter at once, it turns a prior distribution into a posterior one, and the same formula that estimates a parameter also compares models. Along the way: what a p-value conditions on, and what it cannot tell you."
+date: 2026-11-05
+categories: [statistics, bayesian-statistics, posterior, p-values]
+image: bayes-02-card.png
+bibliography: references.bib
+css: ../_bayes/explorer.css
+draft: true
+---
+
+*This is post 2 of a series that builds Bayesian statistics from Bayes' theorem to measurement models. Each post stands on its own; the series index is at the end.*
+
+```{r}
+#| label: setup
+#| echo: false
+library(ggplot2)
+library(patchwork)
+source("../_bayes/theme.R")
+pct <- function(x, digits = 1) paste0(formatC(100 * x, format = "f", digits = digits), "%")
+num <- function(x, digits = 2) formatC(x, format = "f", digits = digits, big.mark = ",")
+```
+
+The [previous post](../2026-11-bayes-01-belief-updating/index.qmd) ended with a person who reported sleeping 6.5 hours a night and two hypotheses about them: depressed or not. Most research questions are not of that kind. How large is an effect? How strongly do two measures correlate? Each has infinitely many possible answers, and every one of them is a hypothesis of its own.
+
+This post applies Bayes' theorem to all of them at once. The result is a *posterior distribution*, a curve that says how plausible each possible value is after seeing the data. Getting there takes three steps: from two hypotheses to three, from three to a grid of many, and from a grid to a continuum. Along the way: how to summarise a posterior, and what a p-value says by comparison.
+
+## Two meanings of "probability"
+
+In the previous post, every probability could be read as a frequency: a sensitivity of 90% means that 90 of every 100 people with the condition test positive. Now take one particular coin and its *bias*, the probability that it lands heads. A statement such as "the probability that this coin's bias is above 0.5 is 90%" is a different kind of number. There is only one coin, and its bias either is above 0.5 or it is not. Classical (frequentist) statistics therefore never puts a probability on a hypothesis or a parameter, only on data, given a hypothesis.
+
+Bayesian statistics uses a second meaning: probability as a degree of belief, or plausibility, given the information you have. A probability then describes the state of your knowledge, not a property of the coin. McElreath puts it bluntly: "randomness is always a property of information, never of the real world" [@mcelreathStatisticalRethinkingBayesian2020, p. 50]. Once probability means plausibility, hypotheses and parameters can have probabilities, and Bayes' theorem becomes a rule for updating them.
+
+## The magician's coin: three hypotheses
+
+```{r}
+#| label: magician-numbers
+#| code-summary: "The magician's coin, flip by flip"
+coins  <- c(tails_trick = 0.2, fair = 0.5, heads_trick = 0.8)   # P(heads) for each coin
+prior3 <- c(1, 1, 1) / 3
+flips  <- c("H", "T", "H", "H", "H",  "T", "H", "H", "T", "H")
+is_h   <- flips == "H"
+
+# probability of each flip under each coin, then cumulative products: P(first j flips | coin)
+step_lik <- sapply(coins, function(th) ifelse(is_h, th, 1 - th))
+cum_lik  <- rbind(1, apply(step_lik, 2, cumprod))                 # row 1 = before any flip
+post3    <- t(apply(cum_lik, 1, function(l) l * prior3 / sum(l * prior3)))
+
+# odds of "heads trick" against "fair", flip by flip
+bf_head <- coins[["heads_trick"]] / coins[["fair"]]                # BF of one head
+bf_tail <- (1 - coins[["heads_trick"]]) / (1 - coins[["fair"]])    # BF of one tail
+odds_ht_fair <- cum_lik[, "heads_trick"] / cum_lik[, "fair"]       # prior odds are 1
+n_h5  <- sum(is_h[1:5]);  n_h10 <- sum(is_h)
+```
+
+A shop for magicians sells three kinds of coins: fair coins, and two kinds of trick coins, one that lands heads `r pct(coins[["heads_trick"]], 0)` of the time and one that lands tails `r pct(1 - coins[["tails_trick"]], 0)` of the time. A friend gives you a coin from this shop but does not say which kind. With no other information, give each kind a prior probability of 1/3. Then flip.
+
+The odds form from the previous post handles this directly. Compare "heads trick" with "fair". A head is predicted with probability `r coins[["heads_trick"]]` by the trick coin and `r coins[["fair"]]` by the fair one, so each head has a Bayes factor of `r coins[["heads_trick"]]` / `r coins[["fair"]]` = `r num(bf_head, 1)` for the trick coin. A tail has probability `r 1 - coins[["heads_trick"]]` against `r 1 - coins[["fair"]]`, a Bayes factor of `r num(bf_tail, 1)`. Each flip multiplies the odds by one of these two numbers.
+
+Say the ten flips are `r paste(flips[1:5], collapse = " ")` and then `r paste(flips[6:10], collapse = " ")`: `r n_h10` heads in total. After the first five (`r n_h5` heads, `r 5 - n_h5` tail), the odds of "heads trick" against "fair" have gone from 1 to $`r bf_head`^`r n_h5` \times `r bf_tail`$ = `r num(odds_ht_fair[6], 2)`; after all ten, they are `r num(odds_ht_fair[11], 2)`.
+
+With three hypotheses, the odds between two of them do not give the probabilities directly, but the recipe is the same: multiply each coin's prior by the probability it assigned to the observed flips, then divide by the sum so that the three results add up to one. The three coins assigned the ten flips probabilities of `r signif(cum_lik[11, "tails_trick"], 2)` (tails trick), `r signif(cum_lik[11, "fair"], 2)` (fair), and `r signif(cum_lik[11, "heads_trick"], 2)` (heads trick). Each is multiplied by the same prior of 1/3, so the posterior probabilities are these three numbers divided by their sum. @fig-magician shows this calculation after every flip.
+
+```{r}
+#| label: fig-magician
+#| fig-height: 3.8
+#| code-summary: "Code for the figure"
+#| fig-cap: "Posterior probability of each coin after each of ten flips, starting from equal priors. The dashed line separates the two batches of five flips."
+#| fig-alt: "Line plot with flip number 0 to 10 on the x-axis, each flip labelled H or T, and posterior probability from 0 to 1 on the y-axis. All three lines start at one third. The heads-trick line zigzags, rising with every head and falling with every tail, and ends at about 0.63 after ten flips; the fair-coin line moves the opposite way and ends at about 0.37; and the tails-trick line falls to about 0.01 after five flips and stays near zero."
+magician_long <- data.frame(
+  flip  = rep(0:10, times = 3),
+  coin  = rep(c("Tails trick (20% heads)", "Fair (50% heads)", "Heads trick (80% heads)"), each = 11),
+  prob  = as.vector(post3)
+)
+magician_long$coin <- factor(magician_long$coin, levels = unique(magician_long$coin))
+
+ggplot(magician_long, aes(flip, prob, colour = coin)) +
+  geom_vline(xintercept = 5.5, linetype = "dashed", colour = text_grey, linewidth = 0.4) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  scale_x_continuous(breaks = 0:10, labels = c("start", paste0(1:10, "\n", flips))) +
+  scale_y_continuous(limits = c(0, 1)) +
+  scale_colour_manual(values = c(text_grey, accent_blue, accent_red)) +
+  labs(x = "Flip", y = "Posterior probability", colour = NULL) +
+  theme(legend.position = "top")
+```
+
+After ten flips with `r n_h10` heads, the heads-trick coin has a posterior probability of `r pct(post3[11, "heads_trick"])`, the fair coin `r pct(post3[11, "fair"])`, and the tails-trick coin `r pct(post3[11, "tails_trick"], 2)`. Updating after five flips and then again after five more gives the same answer as updating once after all ten: the posterior after the first batch becomes the prior for the second.
+
+## Many hypotheses: a grid of possible values
+
+```{r}
+#| label: marble-counts
+#| code-summary: "Counting the ways a bag of marbles can produce blue, white, blue"
+theta5 <- (0:4) / 4                                     # 0 to 4 blue marbles out of 4
+ways   <- (4 * theta5) * (4 * (1 - theta5)) * (4 * theta5)
+stopifnot(all.equal(ways / 4^3, theta5^2 * (1 - theta5)))   # counts are the likelihood times 64
+```
+
+The magician's shop is unusually tidy. A real coin can have any bias between 0 and 1, so the number of hypotheses is not three but infinitely many. The bias is a *parameter*, and from here on $\theta$ (theta) stands for it. The probability each coin assigned to the observed flips, which did all the work above, has a name: the *likelihood* of that hypothesis, the probability of the data given the hypothesis.
+
+*Grid approximation* handles many hypotheses the same way the three coins were handled: choose a set of candidate values $\theta_1, \theta_2, \ldots$ (the grid), compute prior × likelihood at each one, and divide by the sum, so that the posterior probabilities over the grid add up to one. That is Bayes' theorem in its usual form, with the sum over the grid in the denominator:
+
+$$
+P(\theta_i \mid \text{data}) = \frac{P(\text{data} \mid \theta_i)\, P(\theta_i)}{\sum_j P(\text{data} \mid \theta_j)\, P(\theta_j)}.
+$$
+
+::: {.callout-tip collapse="true"}
+## Bayesian updating as counting: McElreath's bag of marbles
+
+The second chapter of *Statistical Rethinking* [@mcelreathStatisticalRethinkingBayesian2020] builds Bayes' theorem from counting. A bag holds four marbles, each blue or white, so it can contain 0, 1, 2, 3, or 4 blue marbles: five hypotheses, a grid of five values (0, 0.25, 0.5, 0.75, 1) for the share of blue marbles. You draw three times, putting the marble back each time, and get blue, white, blue. How many ways could each bag have produced this? Suppose the bag holds one blue and three white marbles. The first draw (blue) can be that one blue marble: 1 way. The second (white) can be any of the three white ones: 3 ways. The third (blue): 1 way again. That makes 1 × 3 × 1 = 3 ways. A bag with two blue marbles has 2 × 2 × 2 = 8 ways, a bag with three has 3 × 1 × 3 = 9, and bags with zero or four blue marbles have none. Every draw can be any of the 4 marbles, so there are 4 × 4 × 4 = 64 possible sequences, and the counts `r paste(ways, collapse = ", ")`, divided by 64, are the likelihoods of the five hypotheses. If all five bags were equally plausible beforehand, the posterior is proportional to these counts. Bayesian updating, in McElreath's words, is counting compressed into multiplication.
+:::
+
+```{r}
+#| label: grid-numbers
+#| code-summary: "Grid approximation for 7 heads in 10 flips"
+a0 <- 2.5; b0 <- 1          # prior: Beta(2.5, 1), leaning slightly towards heads
+k  <- 7;   n  <- 10         # data: 7 heads in 10 flips
+a1 <- a0 + k; b1 <- b0 + n - k   # exact posterior: Beta(9.5, 4)
+
+grid_posterior <- function(n_points) {
+  theta <- seq(0, 1, length.out = n_points)
+  unstd <- dbeta(theta, a0, b0) * dbinom(k, n, theta)
+  data.frame(theta = theta, prob = unstd / sum(unstd))
+}
+grids <- lapply(c(5, 20, 100), grid_posterior)
+grid_means <- sapply(grids, function(g) sum(g$theta * g$prob))
+exact_mean <- a1 / (a1 + b1)
+```
+
+Take a concrete case, borrowed from @rouderTeachingBayesTheorem2017: 7 heads in `r n` flips. For the prior, they use a Beta(`r a0`, `r b0`) distribution: a distribution over values of $\theta$ between 0 and 1 that leans gently toward coins favouring heads (the next section explains Beta distributions). For this example, the exact posterior can also be computed with a formula (also in the next section), which shows how good the grid is. @fig-grid compares grids of 5, 20, and 100 points with the exact posterior curve. Five points give only a rough sketch of the shape, although even they put the posterior mean at `r num(grid_means[1], 3)`, close to the exact `r num(exact_mean, 3)`. With 20 points the mean is `r num(grid_means[2], 3)`, and the dots already follow the curve.
+
+```{r}
+#| label: fig-grid
+#| fig-height: 3.4
+#| code-summary: "Code for the figure"
+#| fig-cap: "Grid approximations with 5, 20, and 100 points (blue) against the exact posterior density (grey) for 7 heads in 10 flips and a Beta(2.5, 1) prior. Each grid probability is divided by the distance between grid points to put it on the density scale."
+#| fig-alt: "Three panels side by side, labelled 5, 20, and 100 grid points. Each shows the same grey bell-shaped curve peaking near 0.74 on an x-axis of the probability of heads from 0 to 1. Blue vertical lines with dots mark the grid approximation. With 5 points, only the lines at 0.5 and 0.75 are visibly above zero; with 20 points, the dots follow the curve closely; with 100 points, they trace it almost exactly."
+grid_df <- do.call(rbind, Map(function(g, m) {
+  g$density <- g$prob * (m - 1)              # probability / spacing, spacing = 1 / (m - 1)
+  g$panel   <- paste(m, "grid points")
+  g
+}, grids, c(5, 20, 100)))
+grid_df$panel <- factor(grid_df$panel, levels = unique(grid_df$panel))
+exact_curve <- data.frame(theta = seq(0, 1, length.out = 400))
+exact_curve$density <- dbeta(exact_curve$theta, a1, b1)
+
+ggplot(grid_df, aes(theta, density)) +
+  geom_line(data = exact_curve, colour = text_grey, linewidth = 0.8) +
+  geom_segment(aes(xend = theta, yend = 0), colour = accent_blue, linewidth = 0.5) +
+  geom_point(colour = accent_blue, size = 1.4) +
+  facet_wrap(~ panel) +
+  scale_x_continuous(breaks = c(0, 0.5, 1)) +
+  labs(x = "Probability of heads", y = "Posterior density")
+```
+
+```{r}
+#| label: grid-cost
+#| echo: false
+grid_cost <- 100^c(1, 2, 3, 10)
+```
+
+In one dimension the grid is cheap. Its problem is the number of dimensions. A model with two parameters needs a grid point for every combination of values: with 100 values per parameter, that is `r num(grid_cost[2], 0)` points; with three parameters, `r num(grid_cost[3], 0)`; with ten, $10^{20}$. Even a modest regression has more than ten parameters. Post 5 looks at how computers get around this.
+
+## From a grid to a continuum
+
+If the grid gets finer and finer, the probabilities at the grid points turn into a probability *density*: a curve over all values between 0 and 1, whose area (not height) gives probabilities, so a density can be larger than 1. The sum in the denominator turns into an integral, which is the continuous version of adding up over all values. Bayes' theorem then reads (with a lower-case $p$ for densities)
+
+$$
+p(\theta \mid Y) = \frac{p(Y \mid \theta)\, p(\theta)}{p(Y)}, \qquad p(Y) = \int_0^1 p(Y \mid \theta)\, p(\theta)\, d\theta,
+$$
+
+where $Y$ stands for the data, $p(\theta)$ is the prior density, $p(Y \mid \theta)$ the likelihood, and $p(\theta \mid Y)$ the posterior density.
+
+For a probability like a coin's bias, the usual prior is a *Beta distribution*. A Beta($a$, $b$) distribution lives on the interval from 0 to 1, has mean $a/(a+b)$, and gets narrower as $a + b$ grows. A convenient way to read it: $a$ and $b$ behave roughly like heads and tails you had already seen before the experiment started (the reading gets loose for values below 1). Beta(1, 1) is flat. Beta(20, 20) is concentrated around 0.5 ("probably fair"). Beta(0.5, 0.5) is U-shaped, putting most of its weight near 0 and 1 ("probably a strongly biased coin, but I don't know which way").
+
+The Beta distribution has a property that makes it a good teaching example: with a Beta($a$, $b$) prior and $k$ heads in $n$ flips, the posterior is again a Beta distribution, Beta($a + k$, $b + n - k$). The heads are added to $a$ and the tails to $b$. For the example above, Beta(`r a0`, `r b0`) and `r k` heads in `r n` flips give Beta(`r a1`, `r b1`), the grey curve in @fig-grid. This shortcut works only for particular combinations of prior and likelihood, called *conjugate* pairs, where the posterior belongs to the same family of distributions as the prior; for most models, the posterior has to be approximated.
+
+### Bayes' theorem as an updating factor
+
+```{r}
+#| label: updating-factor
+#| code-summary: "The updating factor and the ratio form"
+uf <- function(theta) dbeta(theta, a1, b1) / dbeta(theta, a0, b0)   # posterior / prior
+p_Y <- choose(n, k) * beta(a1, b1) / beta(a0, b0)                     # marginal p(Y)
+pts <- c(0.75, 0.30)
+pts_tab <- data.frame(theta = pts, prior = dbeta(pts, a0, b0),
+                      post = dbeta(pts, a1, b1), uf = uf(pts),
+                      lik = dbinom(k, n, pts))
+stopifnot(all.equal(pts_tab$uf, pts_tab$lik / p_Y))   # the two sides of the ratio form agree
+
+# where the data increased plausibility (uf > 1), and where they cut it tenfold (uf < 0.1)
+uf_one   <- sapply(list(c(0.3, 0.7), c(0.8, 0.99)), function(r) uniroot(function(t) uf(t) - 1, r)$root)
+uf_tenth <- uniroot(function(t) uf(t) - 0.1, c(0.2, 0.5))$root
+```
+
+@rouderTeachingBayesTheorem2017 recommend dividing both sides of Bayes' theorem by the prior:
+
+$$
+\underbrace{\frac{p(\theta \mid Y)}{p(\theta)}}_{\text{updating factor}}
+\;=\;
+\underbrace{\frac{p(Y \mid \theta)}{p(Y)}}_{\text{relative predictive accuracy}}.
+$$
+
+Take the left side first, the *updating factor*. It says by how much the data changed the plausibility of a value of $\theta$. At $\theta = `r pts[1]`$, the prior density is `r num(pts_tab$prior[1], 2)` and the posterior density `r num(pts_tab$post[1], 2)`; `r num(pts_tab$post[1], 2)` / `r num(pts_tab$prior[1], 2)` is about `r num(pts_tab$uf[1], 1)`, so the data made this value twice as plausible. At $\theta = `r pts[2]`$, the factor is `r num(pts_tab$uf[2], 3)`: the data made this value about 1 / `r num(pts_tab$uf[2], 3)` = `r round(1 / pts_tab$uf[2])` times *less* plausible. The right side says why. The numerator, $p(Y \mid \theta)$, is how probable 7 heads in 10 flips are if the bias is exactly $\theta$. The denominator, $p(Y)$, is how probable 7 heads in 10 flips were *before* the data came in, averaging over all values of $\theta$, weighted by the prior. Rouder and Morey call it the *marginal prediction*; it is the integral from the previous section, which for a Beta prior has a formula (in the code above), and its value here is `r num(p_Y, 3)`. A value of $\theta$ gains plausibility exactly when it predicted the observed data better than this average did, and the ratio on the right is that comparison: how much better (or worse) the value predicted the data than the prior did on average.
+
+This is the Bayes factor of the previous post, applied to every value of $\theta$ at once: each value is compared with the prior's overall prediction. Rouder and Morey call the updating factor the *strength of evidence* the data provide for that value.
+
+```{r}
+#| label: fig-updating
+#| fig-height: 3.6
+#| code-summary: "Code for the figure"
+#| fig-cap: "Left: prior Beta(2.5, 1) (grey) and posterior Beta(9.5, 4) (blue) after 7 heads in 10 flips. Right: the updating factor, posterior divided by prior, on a logarithmic axis (each labelled step is a factor of 10); values above the dashed line became more plausible. Marked: the two examples in the text (after Rouder & Morey, 2019, Figure 2)."
+#| fig-alt: "Two panels. On the left, a grey prior curve rises gently from 0 at the left edge to its maximum at 1; a blue posterior curve is a hump peaking near 0.74. Points mark both curves at 0.30 and 0.75. On the right, a blue curve shows the updating factor on a log scale from 0.001 to 10: it rises from very small values at low probabilities of heads, crosses 1 near 0.51, peaks at about 2.1 near 0.70, and falls back below 1 near 0.85. The points at 0.75 and 0.30 are labelled 1.99 and 0.07."
+theta_fine <- seq(0.005, 0.995, by = 0.005)
+dens_df <- rbind(
+  data.frame(theta = theta_fine, density = dbeta(theta_fine, a0, b0), which = "Prior"),
+  data.frame(theta = theta_fine, density = dbeta(theta_fine, a1, b1), which = "Posterior")
+)
+dens_pts <- rbind(
+  data.frame(theta = pts, density = pts_tab$prior, which = "Prior"),
+  data.frame(theta = pts, density = pts_tab$post,  which = "Posterior")
+)
+dens_df$which  <- factor(dens_df$which,  levels = c("Prior", "Posterior"))
+dens_pts$which <- factor(dens_pts$which, levels = c("Prior", "Posterior"))
+p_left <- ggplot(dens_df, aes(theta, density, colour = which)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = dens_pts, size = 2.2) +
+  scale_colour_manual(values = c(Prior = text_grey, Posterior = accent_blue)) +
+  labs(x = "Probability of heads", y = "Density", colour = NULL) +
+  theme(legend.position = "top")
+
+p_right <- ggplot(data.frame(theta = theta_fine, uf = uf(theta_fine)), aes(theta, uf)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = text_grey) +
+  geom_line(colour = accent_blue, linewidth = 0.9) +
+  geom_point(data = pts_tab, colour = accent_blue, size = 2.2) +
+  geom_text(data = pts_tab, aes(label = num(uf, 2)), colour = text_grey,
+            hjust = c(0.5, -0.3), vjust = c(-1, 1.2), size = 3.6) +
+  scale_y_log10(breaks = c(0.001, 0.01, 0.1, 1, 10),
+                labels = c("0.001", "0.01", "0.1", "1", "10")) +
+  coord_cartesian(ylim = c(1e-3, 10)) +
+  labs(x = "Probability of heads", y = "Updating factor (log scale)")
+
+fig_updating <- p_left + p_right
+fig_updating
+```
+
+@fig-updating shows both views. The data raised the plausibility of every bias between `r num(uf_one[1], 2)` and `r num(uf_one[2], 2)` and lowered it everywhere else; below `r num(uf_tenth, 2)`, they cut it by more than a factor of ten. The prior sets the starting point (left panel) and, through $p(Y)$, the yardstick. Which values gain and which lose depends only on the likelihood: the right panel is the likelihood divided by one constant, $p(Y)$. The posterior is the prior, reweighted by how well each value predicted the data.
+
+### Try it: the beta-binomial explorer
+
+The explorer below does this calculation live, starting from the example above. Choose a prior (presets or the sliders $a$ and $b$) and the number of heads and tails, and read off the four panels. The likelihood panel shows the probability of the data for every value of $\theta$; it is not a distribution over $\theta$, so it is rescaled to an area of 1 to fit the same kind of axis. The table gives the summaries explained in the next section. The lower buttons flip a hidden coin with a randomly drawn bias and add its flips to the data, so you can watch the posterior close in on a value you do not know.
+
+Things to try: choose the flat prior, set both sliders to 0, and flip the hidden coin 10 times, then 100; switch to "Probably fair" with the same data and see how much longer the posterior stays near 0.5; and with the "U-shaped" prior, set 1 head and 0 tails to see a single flip move the posterior a long way.
+
+```{ojs}
+//| echo: false
+import {betaPdf, betaCdf, betaQuantile, betaBinomialMarginal, binomialPmf} from "../_bayes/bayes-lib.js"
+```
+
+```{ojs}
+//| echo: false
+setPrior = (a, b) => {
+  viewof priorA.value = a; viewof priorA.dispatchEvent(new Event("input", {bubbles: true}));
+  viewof priorB.value = b; viewof priorB.dispatchEvent(new Event("input", {bubbles: true}));
+}
+// hidden coin: a new random bias on page load and on every "New coin" click
+trueTheta = { newCoin; return Math.round((0.05 + 0.9 * Math.random()) * 100) / 100; }
+flipCoin = (v, m) => {
+  let h = v.h, t = v.t;
+  for (let i = 0; i < m; i++) { if (Math.random() < trueTheta) h++; else t++; }
+  return {h, t};
+}
+kTot = nHeads + hidden.h
+nTot = nHeads + nTails + hidden.h + hidden.t
+postA = priorA + kTot
+postB = priorB + nTot - kTot
+pY = betaBinomialMarginal(priorA, priorB, kTot, nTot)
+thetaGrid = d3.range(0.0025, 1, 0.005)
+curves = thetaGrid.map((t) => ({
+  t,
+  prior: betaPdf(t, priorA, priorB),
+  lik: betaPdf(t, kTot + 1, nTot - kTot + 1),     // likelihood scaled to area 1
+  post: betaPdf(t, postA, postB),
+  uf: binomialPmf(kTot, nTot, t) / pY
+}))
+f3 = d3.format(".3f")
+```
+
+::: {.explorer}
+
+```{ojs}
+//| echo: false
+viewof presets = Inputs.button([
+  ["Flat", () => setPrior(1, 1)],
+  ["Probably fair", () => setPrior(20, 20)],
+  ["U-shaped", () => setPrior(0.5, 0.5)],
+  ["Beta(2.5, 1)", () => setPrior(2.5, 1)]
+], {label: "Prior presets"})
+```
+
+:::: {.explorer-cols}
+
+```{ojs}
+//| echo: false
+viewof priorA = Inputs.range([0.5, 50], {step: 0.5, value: 2.5, label: "Prior a", width: 300})
+viewof priorB = Inputs.range([0.5, 50], {step: 0.5, value: 1, label: "Prior b", width: 300})
+viewof nHeads = Inputs.range([0, 50], {step: 1, value: 7, label: "Heads", width: 300})
+viewof nTails = Inputs.range([0, 50], {step: 1, value: 3, label: "Tails", width: 300})
+```
+
+```{ojs}
+//| echo: false
+html`<table class="table table-sm explorer-table">
+<tbody>
+<tr><td>Prior</td><td>Beta(${priorA}, ${priorB}), mean ${f3(priorA / (priorA + priorB))}</td></tr>
+<tr><td>Data</td><td><b>${kTot}</b> heads in <b>${nTot}</b> flips${hidden.h + hidden.t > 0 ? ` (${hidden.h + hidden.t} from the hidden coin)` : ""}</td></tr>
+<tr><td>Posterior</td><td>Beta(${postA}, ${postB})</td></tr>
+<tr><td>Posterior mean</td><td><b>${f3(postA / (postA + postB))}</b></td></tr>
+<tr><td>95% credible interval</td><td><b>[${f3(betaQuantile(0.025, postA, postB))}, ${f3(betaQuantile(0.975, postA, postB))}]</b></td></tr>
+<tr><td>P(bias > 0.5)</td><td><b>${f3(1 - betaCdf(0.5, postA, postB))}</b></td></tr>
+<tr><td>Marginal prediction p(Y)</td><td>${d3.format(".3~g")(pY)}</td></tr>
+<tr><td>Hidden coin's bias</td><td>${reveal ? html`<b>${trueTheta}</b>` : "hidden"}</td></tr>
+</tbody></table>`
+```
+
+::::
+
+```{ojs}
+//| echo: false
+viewof newCoin = Inputs.button("New coin", {label: "Hidden coin"})
+viewof hidden = Inputs.button([
+  ["Flip once", (v) => flipCoin(v, 1)],
+  ["Flip 10 times", (v) => flipCoin(v, 10)],
+  ["Flip 100 times", (v) => flipCoin(v, 100)],
+  ["Remove flips", () => ({h: 0, t: 0})]
+], {value: {h: 0, t: 0}, label: "Add flips"})
+viewof reveal = Inputs.toggle({label: "Reveal the hidden bias"})
+```
+
+```{ojs}
+//| echo: false
+panelW = width < 700 ? width : Math.floor((width - 20) / 2)
+densPanel = (key, colour, title) => Plot.plot({
+  width: panelW, height: 190, marginLeft: 40,
+  style: {background: "transparent"},
+  x: {domain: [0, 1], label: "Probability of heads"},
+  y: {label: "Density", domain: [0, Math.max(1, d3.max(curves, (d) => Math.min(d[key], 60)) * 1.05)]},
+  marks: [
+    Plot.areaY(curves, {x: "t", y: (d) => Math.min(d[key], 60), fill: colour, fillOpacity: 0.15, clip: true}),
+    Plot.lineY(curves, {x: "t", y: (d) => Math.min(d[key], 60), stroke: colour, strokeWidth: 2, clip: true}),
+    reveal ? Plot.ruleX([trueTheta], {stroke: "#e15759", strokeDasharray: "4,3"}) : null,
+    Plot.ruleY([0])
+  ]
+})
+html`<div class="explorer-panels">
+<div><h5>Prior</h5>${densPanel("prior", "#8a8f94")}</div>
+<div><h5>Likelihood (scaled to area 1)</h5>${densPanel("lik", "#8a8f94")}</div>
+<div><h5>Posterior</h5>${densPanel("post", "#2780e3")}</div>
+<div><h5>Updating factor = posterior / prior (log scale)</h5>${Plot.plot({
+  width: panelW, height: 190, marginLeft: 40,
+  style: {background: "transparent"},
+  x: {domain: [0, 1], label: "Probability of heads"},
+  y: {type: "log", domain: [0.001, 1000], label: "Factor", tickFormat: "~g"},
+  marks: [
+    Plot.ruleY([1], {stroke: "#8a8f94", strokeDasharray: "4,3"}),
+    Plot.lineY(curves.filter((d) => d.uf > 1e-4 && d.uf < 1e4), {x: "t", y: "uf", stroke: "#2780e3", strokeWidth: 2, clip: true}),
+    reveal ? Plot.ruleX([trueTheta], {stroke: "#e15759", strokeDasharray: "4,3"}) : null
+  ]
+})}</div>
+</div>`
+```
+
+:::
+
+## Summarising a posterior
+
+```{r}
+#| label: posterior-summary
+#| code-summary: "Summaries of the Beta(9.5, 4) posterior"
+post_mean <- a1 / (a1 + b1)
+post_cri  <- qbeta(c(0.025, 0.975), a1, b1)
+post_gt05 <- 1 - pbeta(0.5, a1, b1)
+```
+
+The posterior *is* the result of a Bayesian analysis: a full distribution over the parameter. For reporting, it is usually summarised in a few numbers. For 7 heads in 10 flips and the Beta(`r a0`, `r b0`) prior:
+
+- The **posterior mean**, `r num(post_mean, 3)`, is a natural point estimate.
+- A **95% credible interval** contains 95% of the posterior probability. Cutting 2.5% from each tail gives [`r num(post_cri[1], 3)`, `r num(post_cri[2], 3)`] (post 4 shows another way to choose the interval).
+- A **posterior probability for a statement of interest**, such as "the coin favours heads": $P(\theta > 0.5 \mid Y)$ = `r num(post_gt05, 3)`.
+
+The interval means what most people want an interval to mean: given the model, the prior, and the data, there is a 95% probability that the coin's bias lies in it. A 95% *confidence* interval does not license that sentence. Its 95% belongs to the procedure: across many repetitions of the study, 95% of the intervals computed this way would contain the true value. Researchers routinely read confidence intervals the Bayesian way anyway: @hoekstraRobustMisinterpretationConfidence2014 gave 120 psychology researchers and 442 psychology students six statements about a 95% confidence interval, all of them false. On average, both groups endorsed more than three, and the researchers did hardly better than first-year students without any training in statistical inference.
+
+Two cautions. The 95% holds inside the model: if the flips are not independent, say, the interval inherits that error (McElreath calls such intervals *compatibility intervals* for this reason). And a summary leaves things out; when the posterior is skewed or has two peaks, show the whole curve.
+
+## What a p-value is not
+
+```{r}
+#| label: pvalue-sim
+#| code-summary: "Simulating p-values with and without a true effect"
+set.seed(2026)
+n_sims  <- 10000
+n_group <- 30
+sim_p <- function(d) {
+  x <- matrix(rnorm(n_sims * n_group), n_sims)
+  y <- matrix(rnorm(n_sims * n_group, mean = d), n_sims)
+  sp <- sqrt((apply(x, 1, var) + apply(y, 1, var)) / 2)       # pooled SD, equal n
+  t  <- (rowMeans(y) - rowMeans(x)) / (sp * sqrt(2 / n_group))
+  2 * pt(-abs(t), df = 2 * n_group - 2)
+}
+p_null <- sim_p(0)
+p_alt  <- sim_p(0.5)
+sig_null <- mean(p_null < 0.05)
+sig_alt  <- mean(p_alt < 0.05)
+power_exact <- power.t.test(n = n_group, delta = 0.5)$power
+
+# statement 5: share of significant results that are false positives (as in post 1)
+alpha <- 0.05; power_80 <- 0.80; share_true <- 0.10
+p_h0_given_sig <- alpha * (1 - share_true) / (alpha * (1 - share_true) + power_80 * share_true)
+```
+
+Here is a quiz I use in the first session of an introductory Bayesian statistics course. A study reports $p = .02$. Which of these statements are correct?
+
+1. We can reject H~0~ with good confidence.
+2. The probability that H~0~ is true is .02.
+3. We have conclusive evidence for H~1~.
+4. We can calculate the probability that H~1~ is true from this p-value.
+5. The p-value tells us the probability of making an erroneous inference should we reject H~0~.
+6. When replicating the experiment many times, we should expect a significant result ($p < .05$) in 98% of the cases.
+
+None of them is. Questionnaires of this kind have a long history: in one early study, 70 academic psychologists endorsed on average 2.5 of six false statements about a significant p-value [Oakes, 1986, as cited in @hoekstraRobustMisinterpretationConfidence2014].
+
+A p-value is the probability of data at least as extreme as the observed data, *given that H~0~ is true* (and given the planned design and test). It conditions on H~0~. The test controls how often a true H~0~ is rejected in the long run, not how confident you can be about this one (statement 1). Nor can a p-value be the probability *of* H~0~ (statement 2), for the same reason that the sensitivity of a test, P(positive | condition), is not the probability of having the condition, P(condition | positive): turning one into the other takes a prior and a second prediction, here how probable the data are under H~1~ (statements 2 and 4). Since it says nothing about how well H~1~ predicted the data, it is no evidence *for* H~1~ (statement 3). Whether a rejection is wrong depends on the base rate of true hypotheses (statement 5): with $\alpha$ = `r num(alpha, 2)`, a power of `r pct(power_80, 0)`, and one tested hypothesis in ten true, `r pct(p_h0_given_sig, 0)` of significant results are false positives (the previous post worked through this calculation).
+
+Statement 6 is about replication. @fig-pvalues shows what p-values look like across `r num(n_sims, 0)` simulated two-group studies with `r n_group` participants per group. When H~0~ is true (left), all p-values between 0 and 1 are equally likely: $p$ is uniformly distributed, so a p-value near .02 is exactly as likely as one near .52, and `r pct(sig_null)` of the simulated studies come out significant, which is what $\alpha = .05$ promises. When there is a true effect of half a standard deviation ($d$ = 0.5, right), small p-values pile up near zero, but only `r pct(sig_alt)` of the simulated studies reach significance. That share is the study's *power*, the probability of a significant result when the effect is real; computed exactly rather than simulated, it is `r pct(power_exact)`. Whether an effect replicates depends on its size and the sample size, not on the p-value of the first study.
+
+```{r}
+#| label: fig-pvalues
+#| fig-height: 3.4
+#| code-summary: "Code for the figure"
+#| fig-cap: "Distribution of p-values from 10,000 simulated two-group t-tests with 30 participants per group. Left: no true effect. Right: a true effect of half a standard deviation. Bars left of the dashed line at .05 are significant results."
+#| fig-alt: "Two histograms of p-values from 0 to 1 in bins of 0.05. In the left panel, labelled no effect, all bars have roughly the same height of about 500 studies. In the right panel, labelled true effect, the first bar from 0 to 0.05 is by far the tallest at almost 5,000 studies, and the bars decline steeply toward 1."
+pval_df <- data.frame(
+  p = c(p_null, p_alt),
+  truth = rep(c("No effect (d = 0)", "True effect (d = 0.5)"), each = n_sims)
+)
+ggplot(pval_df, aes(p, fill = p < 0.05)) +
+  geom_histogram(breaks = seq(0, 1, by = 0.05), colour = "white", linewidth = 0.2) +
+  geom_vline(xintercept = 0.05, linetype = "dashed", colour = text_grey) +
+  facet_wrap(~ truth) +
+  scale_fill_manual(values = c(`TRUE` = accent_red, `FALSE` = text_grey), guide = "none") +
+  scale_x_continuous(breaks = c(0, 0.25, 0.5, 0.75, 1)) +
+  labs(x = "p-value", y = "Number of studies")
+```
+
+```{r}
+#| label: stopping-rule
+#| code-summary: "Same data, two sampling plans"
+# 9 heads and 3 tails, tested against a fair coin, one-sided
+p_fixed_n  <- pbinom(8, 12, 0.5, lower.tail = FALSE)          # plan: flip exactly 12 times
+p_until_3t <- pnbinom(8, size = 3, prob = 0.5, lower.tail = FALSE)  # plan: flip until the 3rd tail
+# with a flat prior, both plans give the same posterior, Beta(1 + 9, 1 + 3)
+post_stop <- qbeta(c(0.025, 0.975), 10, 4)
+```
+
+::: {.callout-tip collapse="true"}
+## A stranger property: the same data, two p-values
+
+A p-value depends on data that were never observed, and so on what the researcher *would* have done had the data come out differently. @wagenmakersPracticalSolutionPervasive2007 illustrates this with an example that can be told with a coin. You see 9 heads and 3 tails, the third tail on the last flip, and test whether the coin is fair (one-sided, against "favours heads").
+
+If the plan was to flip exactly 12 times, "at least as extreme" means 9, 10, 11, or 12 heads in 12 flips, and $p$ = `r num(p_fixed_n, 3)`. If the plan was to flip until the third tail, the same sequence is one possible outcome of a different experiment, in which the number of flips varies. "At least as extreme" now means needing 12 or more flips to see the third tail, and $p$ = `r num(p_until_3t, 3)`, significant at .05. The flips are identical; only the set of results that could have happened differs.
+
+The likelihood depends only on the flips that did happen: under both plans it is proportional to $\theta^9 (1-\theta)^3$, so the posterior is the same. With a flat prior, Beta(1, 1), it is Beta(1 + 9, 1 + 3) = Beta(10, 4), with a 95% credible interval of [`r num(post_stop[1], 2)`, `r num(post_stop[2], 2)`].
+:::
+
+None of this makes p-values useless. They control the rate of false positives across many studies, if the procedure is followed exactly. They do not tell you how plausible a hypothesis is, or how strongly the data support one hypothesis over another.
+
+## One formula, two uses
+
+```{r}
+#| label: two-uses
+#| code-summary: "Estimation and model comparison from the same ratio"
+# two point hypotheses: theta = .75 against theta = .30
+bf_points <- dbinom(k, n, 0.75) / dbinom(k, n, 0.30)
+stopifnot(all.equal(bf_points, uf(0.75) / uf(0.30)))
+
+# a general model (theta uniform on 0-1) against a fair-coin model (theta = .5)
+p_Y_general <- 1 / (n + 1)                # uniform prior: every number of heads equally likely
+p_Y_fair    <- dbinom(k, n, 0.5)
+bf_general_fair <- p_Y_general / p_Y_fair
+bf_fair_2 <- dbinom(2, n, 0.5) / p_Y_general   # if only 2 heads had come up
+```
+
+The ratio form has one more consequence, and it sets up the next two posts. Compare two values of $\theta$ directly: divide the updating factor at 0.75 by the one at 0.30. The marginal prediction $p(Y)$ sits in the denominator of both and cancels, and what is left is $p(Y \mid \theta = 0.75) / p(Y \mid \theta = 0.30)$ = `r num(bf_points, 1)` (computed from the unrounded values): the ratio of two predictions, a Bayes factor between two hypotheses about the coin, exactly as in the previous post.
+
+Now compare two *models* rather than two values. A general model says the bias could be anything between 0 and 1, all values equally plausible (a flat Beta(1, 1) prior). A fair-coin model says it is exactly 0.5. Each model makes a prediction for the number of heads in 10 flips (@fig-predictions). The fair coin's prediction is the binomial distribution: 7 heads have probability `r choose(n, k)` / 2^10^ = `r num(p_Y_fair, 3)`, because `r choose(n, k)` of the 1,024 equally likely sequences contain 7 heads. The general model's prediction is the average of the binomial predictions over all values of $\theta$. With a flat prior this average comes out the same for every possible result: each of the 11 outcomes, from 0 to 10 heads, gets probability 1/11 = `r num(p_Y_general, 3)` [@rouderTeachingBayesTheorem2017].
+
+```{r}
+#| label: fig-predictions
+#| fig-height: 3.2
+#| code-summary: "Code for the figure"
+#| fig-cap: "What the fair-coin model (blue) and the general model with a flat prior on the bias (grey) predict for the number of heads in 10 flips. The Bayes factor for a result is the ratio of the two bars at that result; the dashed line marks the observed 7 heads."
+#| fig-alt: "Bar chart with the number of heads from 0 to 10 on the x-axis and predicted probability on the y-axis. Grey bars for the general model all have the same height, about 0.09. Blue bars for the fair coin form a hump peaking at about 0.25 at 5 heads and falling below the grey bars at 0 to 2 and 8 to 10 heads. At 7 heads, marked with a dashed line, the blue bar (about 0.12) is slightly taller than the grey bar."
+pred_df <- data.frame(
+  heads = rep(0:n, 2),
+  model = rep(c("General model (flat prior on the bias)", "Fair coin (bias = 0.5)"), each = n + 1),
+  prob  = c(rep(1 / (n + 1), n + 1), dbinom(0:n, n, 0.5))
+)
+ggplot(pred_df, aes(heads, prob, fill = model)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.75) +
+  geom_vline(xintercept = k, linetype = "dashed", colour = text_grey) +
+  scale_x_continuous(breaks = 0:n) +
+  scale_fill_manual(values = c(accent_blue, text_grey)) +
+  labs(x = "Number of heads in 10 flips", y = "Predicted probability", fill = NULL) +
+  theme(legend.position = "top")
+```
+
+The Bayes factor of the general model against the fair coin is `r num(p_Y_general, 3)` / `r num(p_Y_fair, 3)` = `r num(bf_general_fair, 2)`. So 7 heads in 10 flips favour the *fair* coin, slightly, by `r num(1 / bf_general_fair, 2)` to 1. The general model can accommodate any result, and it pays for that by predicting each particular result less well: its predictions must add up to one, and it spreads them thinly. Had only 2 heads come up, the fair coin would have predicted that with probability `r num(dbinom(2, n, 0.5), 3)`, below the general model's `r num(p_Y_general, 3)`, and the comparison would favour the general model by `r num(1 / bf_fair_2, 1)` to 1.
+
+So estimation and model comparison rest on the same quantity, the probability of the observed data under a hypothesis. Estimation compares every value of a parameter with the model's average prediction; model comparison compares the average predictions of two models. The usual shortcut, "the posterior is proportional to likelihood times prior", drops $p(Y)$ because it is the same for every value of $\theta$, yet model comparison is built on it. Post 3 computes such Bayes factors for t-tests, correlations, and ANOVAs; post 4 estimates parameters with brms.
+
+(A planned companion series on probability distributions starts from a related idea: a distribution is a claim about the process that produced the data, and a likelihood is that claim written as a function of the parameter.)
+
+::: {.callout-note collapse="true"}
+## Under the hood: how the numbers in this post were computed
+
+- **What was computed:** posteriors over three coins, over a grid, and over the continuum; their summaries; $p(Y)$; and Bayes factors.
+- **How:** in closed form, because the Beta prior is conjugate to the binomial likelihood (the explorer uses the same formulas in the browser). The grid in @fig-grid is the series' first numerical method: it replaces the integral by a sum. The p-value distributions are simulated.
+- **Where that stops working:** conjugate pairs exist only for simple models, and the grid needs a point for every combination of parameter values, which is out of reach beyond two or three parameters. Post 5 shows how sampling methods (Markov chain Monte Carlo, MCMC) get around both limits.
+:::
+
+## Where this goes next
+
+| Idea from this post | Where it comes back |
+|---|---|
+| A posterior over every value of a parameter, and its summaries | Post 4: posteriors and intervals for the parameters of a regression model, with brms |
+| The marginal prediction $p(Y)$ and the Bayes factor between models | Post 3: Bayes factors for t-tests, correlations, ANOVAs; post 7: what that kind of prediction rewards |
+| Grid approximation and its cost in many dimensions | Post 5: from a grid to MCMC to amortized inference |
+| A Beta($a$, $b$) prior as "heads and tails seen before" | Post 6: where priors come from and how to check what they imply |
+
+: The ideas of this post and where the series picks them up {#tbl-spine}
+
+The counting view comes from chapter 2 of @mcelreathStatisticalRethinkingBayesian2020 ("Small Worlds and Large Worlds"); chapter 3 ("Sampling the Imaginary") is a good next read on summarising posteriors. His lecture [The Garden of Forking Data](https://www.youtube.com/watch?v=R1vcdhPBlXA&list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus&index=2) (Statistical Rethinking 2023, lecture 2) covers the same ground on video. [Seeing Theory](https://seeing-theory.brown.edu/bayesian-inference/index.html) has an interactive chapter on Bayesian inference with coin flips, and Kristoffer Magnusson's [interactive visualisation](https://rpsychologist.com/d3/bayes/) shows prior, likelihood, and posterior for a normal mean. The ratio form and the idea of evidence as relative predictive accuracy are from @rouderTeachingBayesTheorem2017; @moreyPhilosophyBayesFactors2016 develop the concept of statistical evidence behind it. On p-values, see @wagenmakersPracticalSolutionPervasive2007 and, for real studies where p-values and Bayes factors disagree, @dienesFourReasonsPrefer2018; @kruschkeBayesianDataAnalysis2018 introduce Bayesian data analysis for psychologists with almost no formulas.
+
+{{< include ../_bayes/_series-nav.qmd >}}
+
+```{r}
+#| label: listing-card
+#| include: false
+ggsave("bayes-02-card.png",
+       fig_updating & theme_blog() & theme(legend.position = "top"),
+       width = 7, height = 4.5, dpi = 150, bg = "white")
+```
