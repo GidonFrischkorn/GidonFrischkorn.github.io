@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='504.00pt' height='201.60pt' viewBox='0 0 504.00 201.60'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1MDQuMDB8MC4wMHwyMDEuNjA='>
+    <rect x='0.00' y='0.00' width='504.00' height='201.60' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyMDEuNjA=)'>
+<rect x='0.00' y='0.00' width='504.00' height='201.60' style='stroke-width: 1.26; stroke: none;' />
+</g>
+<defs>
+  <clipPath id='cpOTguNjl8NDk3LjUyfDYuNDh8MTY0LjM5'>
+    <rect x='98.69' y='6.48' width='398.83' height='157.91' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpOTguNjl8NDk3LjUyfDYuNDh8MTY0LjM5)'>
+<rect x='98.69' y='6.48' width='398.83' height='157.91' style='stroke-width: 1.26; stroke: none;' />
+<polyline points='98.69,141.83 497.52,141.83 ' style='stroke-width: 1.26; stroke: #8A8F94; stroke-opacity: 0.25; stroke-linecap: butt;' />
+<polyline points='98.69,104.23 497.52,104.23 ' style='stroke-width: 1.26; stroke: #8A8F94; stroke-opacity: 0.25; stroke-linecap: butt;' />
+<polyline points='98.69,66.63 497.52,66.63 ' style='stroke-width: 1.26; stroke: #8A8F94; stroke-opacity: 0.25; stroke-linecap: butt;' />
+<polyline points='98.69,29.03 497.52,29.03 ' style='stroke-width: 1.26; stroke: #8A8F94; stroke-opacity: 0.25; stroke-linecap: butt;' />
+<polyline points='116.82,164.39 116.82,6.48 ' style='stroke-width: 1.26; stroke: #8A8F94; stroke-opacity: 0.25; stroke-linecap: butt;' />
+<polyline points='237.68,164.39 237.68,6.48 ' style='stroke-width: 1.26; stroke: #8A8F94; stroke-opacity: 0.25; stroke-linecap: butt;' />
+<polyline points='358.54,164.39 358.54,6.48 ' style='stroke-width: 1.26; stroke: #8A8F94; stroke-opacity: 0.25; stroke-linecap: butt;' />
+<polyline points='479.40,164.39 479.40,6.48 ' style='stroke-width: 1.26; stroke: #8A8F94; stroke-opacity: 0.25; stroke-linecap: butt;' />
+<rect x='116.82' y='17.76' width='50.35' height='22.56' style='stroke-width: 1.26; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #2780E3;' />
+<rect x='116.82' y='55.35' width='190.05' height='22.56' style='stroke-width: 1.26; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #2780E3;' />
+<rect x='116.82' y='92.95' width='257.66' height='22.56' style='stroke-width: 1.26; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #2780E3;' />
+<rect x='116.82' y='130.55' width='225.95' height='22.56' style='stroke-width: 1.26; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #2780E3;' />
+<text x='170.16' y='32.70' style='font-size: 10.24px;fill: #8A8F94; font-family: "Arial";' textLength='19.91px' lengthAdjust='spacingAndGlyphs'>2.61</text>
+<text x='309.86' y='70.29' style='font-size: 10.24px;fill: #8A8F94; font-family: "Arial";' textLength='19.91px' lengthAdjust='spacingAndGlyphs'>37.4</text>
+<text x='377.04' y='107.89' style='font-size: 10.24px;fill: #8A8F94; font-family: "Arial";' textLength='17.06px' lengthAdjust='spacingAndGlyphs'>135</text>
+<text x='345.76' y='145.49' style='font-size: 10.24px;fill: #8A8F94; font-family: "Arial";' textLength='19.91px' lengthAdjust='spacingAndGlyphs'>74.1</text>
+</g>
+<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyMDEuNjA=)'>
+<text x='92.87' y='139.93' text-anchor='end' style='font-size: 10.40px;fill: #8A8F94; font-family: "Arial";' textLength='86.39px' lengthAdjust='spacingAndGlyphs'>Training + difficulty</text>
+<text x='92.87' y='151.16' text-anchor='end' style='font-size: 10.40px;fill: #8A8F94; font-family: "Arial";' textLength='56.92px' lengthAdjust='spacingAndGlyphs'>+ interaction</text>
+<text x='92.87' y='107.95' text-anchor='end' style='font-size: 10.40px;fill: #8A8F94; font-family: "Arial";' textLength='86.39px' lengthAdjust='spacingAndGlyphs'>Training + difficulty</text>
+<text x='92.87' y='70.35' text-anchor='end' style='font-size: 10.40px;fill: #8A8F94; font-family: "Arial";' textLength='39.11px' lengthAdjust='spacingAndGlyphs'>Difficulty</text>
+<text x='92.87' y='32.75' text-anchor='end' style='font-size: 10.40px;fill: #8A8F94; font-family: "Arial";' textLength='37.16px' lengthAdjust='spacingAndGlyphs'>Training</text>
+<text x='116.82' y='177.65' text-anchor='middle' style='font-size: 10.40px;fill: #8A8F94; font-family: "Arial";' textLength='5.78px' lengthAdjust='spacingAndGlyphs'>1</text>
+<text x='237.68' y='177.65' text-anchor='middle' style='font-size: 10.40px;fill: #8A8F94; font-family: "Arial";' textLength='11.56px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='358.54' y='177.65' text-anchor='middle' style='font-size: 10.40px;fill: #8A8F94; font-family: "Arial";' textLength='17.34px' lengthAdjust='spacingAndGlyphs'>100</text>
+<text x='479.40' y='177.65' text-anchor='middle' style='font-size: 10.40px;fill: #8A8F94; font-family: "Arial";' textLength='26.02px' lengthAdjust='spacingAndGlyphs'>1,000</text>
+<text x='298.11' y='192.39' text-anchor='middle' style='font-size: 13.00px;fill: #8A8F94; font-family: "Arial";' textLength='282.61px' lengthAdjust='spacingAndGlyphs'>BF10 against the intercept-only model (log scale)</text>
+</g>
+</g>
+</svg>
