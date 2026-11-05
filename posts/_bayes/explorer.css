@@ -21,8 +21,17 @@
 .explorer-cols > * { min-width: 0; }
 .explorer .explorer-readout { font-size: 1.05em; margin: 0; }
 .explorer .explorer-table { margin-bottom: 0; font-size: 0.9em; }
+/* Small-multiple plots inside an explorer: two per row, one on narrow screens. */
+.explorer-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.75rem;
+}
+.explorer-panels > * { min-width: 0; }
+.explorer-panels h5 { font-size: 0.9em; margin: 0 0 0.2rem; color: #8a8f94; }
 @media (max-width: 700px) {
-  .explorer-cols { grid-template-columns: minmax(0, 1fr); }
+  .explorer-cols, .explorer-panels { grid-template-columns: minmax(0, 1fr); }
 }
 /* Observable Inputs buttons: explicit colours per colour scheme (!important beats the
    styles Observable Inputs injects at runtime) */
@@ -34,6 +43,19 @@
   padding: 0.2rem 0.7rem !important;
   margin-right: 0.3rem;
   font-weight: 500;
+}
+/* Button rows: Observable Inputs gives the form a fixed width, so buttons shrink and their
+   labels wrap to different heights. Let the row wrap instead, and give every button the same size. */
+.explorer form:has(> button) {
+  width: auto !important;
+  flex-wrap: wrap;
+  row-gap: 0.3rem;
+}
+.explorer form > button {
+  flex: 0 0 7.5rem;
+  width: 7.5rem;
+  white-space: nowrap;
+  text-align: center;
 }
 .explorer form button:hover {
   background: #2780e3 !important;

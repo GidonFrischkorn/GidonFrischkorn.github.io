@@ -125,6 +125,21 @@ export function betaBinomialUpdate(a, b, k, n) {
   return { a: a + k, b: b + n - k };
 }
 
+// Marginal probability of k successes in n trials under a Beta(a, b) prior on the
+// success probability: p(Y) = choose(n, k) B(a + k, b + n - k) / B(a, b) (post 2).
+export function betaBinomialMarginal(a, b, k, n) {
+  const logChoose = logGamma(n + 1) - logGamma(k + 1) - logGamma(n - k + 1);
+  return Math.exp(logChoose + logBeta(a + k, b + n - k) - logBeta(a, b));
+}
+
+// Binomial probability of k successes in n trials with success probability p.
+export function binomialPmf(k, n, p) {
+  if (p === 0) return k === 0 ? 1 : 0;
+  if (p === 1) return k === n ? 1 : 0;
+  const logChoose = logGamma(n + 1) - logGamma(k + 1) - logGamma(n - k + 1);
+  return Math.exp(logChoose + k * Math.log(p) + (n - k) * Math.log1p(-p));
+}
+
 // ---------------------------------------------------------------------------
 // Normal and logistic (posts 3, 4, 6, 7)
 // ---------------------------------------------------------------------------

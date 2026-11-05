@@ -58,6 +58,24 @@ test("Updating factor 2.0 at theta = .75 and 0.07 at theta = .30", () => {
   near(uf(0.30), 0.07170879122, 1e-9, "UF(.30)");
 });
 
+test("Ratio form: p(Y | theta) / p(Y) equals the updating factor (post 2)", () => {
+  // R: choose(10, 7) * beta(9.5, 4) / beta(2.5, 1) = 0.1255312194
+  const pY = B.betaBinomialMarginal(2.5, 1, 7, 10);
+  near(pY, 0.1255312194, 1e-9, "p(Y), Beta(2.5, 1)");
+  // R: dbinom(7, 10, .75) / pY = 1.993785203 (same as dbeta(.75, 9.5, 4) / dbeta(.75, 2.5, 1))
+  near(B.binomialPmf(7, 10, 0.75) / pY, 1.993785203, 1e-8, "ratio at .75");
+  // R: 1/11 = 0.09090909091 (uniform prior: every outcome of 10 flips equally likely)
+  near(B.betaBinomialMarginal(1, 1, 7, 10), 0.09090909091, 1e-10, "p(Y), uniform");
+  // R: choose(60, 13) * beta(13.5, 47.5) / beta(.5, .5) = 0.01272036651
+  near(B.betaBinomialMarginal(0.5, 0.5, 13, 60), 0.01272036651, 1e-10, "p(Y), Beta(.5, .5)");
+});
+
+test("binomialPmf against R dbinom", () => {
+  near(B.binomialPmf(7, 10, 0.5), 0.1171875, 1e-12, "dbinom(7, 10, .5)");
+  near(B.binomialPmf(40, 100, 0.37), 0.06709430631, 1e-10, "dbinom(40, 100, .37)");
+  near(B.binomialPmf(0, 5, 0), 1, 0, "p = 0");
+});
+
 test("betaPdf / betaCdf / betaQuantile against R", () => {
   near(B.betaPdf(0.75, 9.5, 4), 3.237503691, 1e-8, "dbeta(.75, 9.5, 4)");
   near(B.betaCdf(0.6, 9.5, 4), 0.1952786423, 1e-9, "pbeta(.6, 9.5, 4)");
