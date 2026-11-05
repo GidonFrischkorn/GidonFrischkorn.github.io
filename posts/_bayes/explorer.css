@@ -1,0 +1,6 @@
+/* Let the OJS input panel follow the site's light/dark background
+   (same rule as the inline <style> in posts/2026-07-the-normal-distribution). */
+.quarto-ojs-panel-input, .panel-input {
+  background: transparent !important;
+  border-color: #8a8f9440 !important;
+}

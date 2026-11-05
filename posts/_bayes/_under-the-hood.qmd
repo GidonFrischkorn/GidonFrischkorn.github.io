@@ -1,0 +1,14 @@
+<!--
+Template, not an include. Copy the callout below into each post, just before
+the closing table, and fill the three bullets. Name the computation honestly:
+closed form / numerical integration (BayesFactor) / MCMC (Stan via brms) /
+bridge sampling / amortized inference. Point to post 5 for how it works.
+-->
+
+::: {.callout-note collapse="true"}
+## Under the hood: how the numbers in this post were computed
+
+- **What was computed:** <!-- e.g. posterior odds; a posterior density; a Bayes factor -->
+- **How:** <!-- closed form / numerical integration / MCMC / bridge sampling / amortized -->
+- **Where that stops working:** <!-- one sentence; link to post 5 once it is published -->
+:::
