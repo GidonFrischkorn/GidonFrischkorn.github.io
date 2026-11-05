@@ -7,8 +7,12 @@ csl: ../apa.csl
 link-citations: true
 license: "CC BY 4.0"
 comments: false
+filters:
+  - ../_shared/reading-time.lua
 format:
   html:
+    template-partials:
+      - ../_shared/title-metadata.html
     fig-width: 7
     fig-height: 4.5
     code-fold: true

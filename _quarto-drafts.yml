@@ -1,0 +1,4 @@
+# Profile for previewing drafts locally: quarto preview <file> --profile drafts
+# Not used by CI; the default build keeps draft-mode: gone.
+website:
+  draft-mode: visible
