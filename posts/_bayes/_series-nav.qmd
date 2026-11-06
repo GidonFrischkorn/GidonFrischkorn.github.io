@@ -5,7 +5,7 @@
 1. Bayes' theorem as belief updating: odds, evidence, base rates
 2. From a hypothesis to a parameter: what a posterior is (and what a p-value is not)
 3. Classical tests, Bayesian answers: the BayesFactor package
-4. Estimation with brms: the same model, now with uncertainty
+4. Estimation with brms: the same model, written out
 5. Under the hood: from a grid to MCMC to amortized inference
 6. Choosing priors: four reasons, one check, two sensitivity tools
 7. Two questions a model can be asked: Bayes factors vs posterior predictive assessment

@@ -1,6 +1,6 @@
 ---
-title: "Estimation with brms: The Same Model, Now with Uncertainty"
-description: "A t-test is a regression, and a regression is a model of how the data came about. This post fits the training study from the previous post with brms, reads the posterior as a pile of draws, and asks it the questions a test cannot answer: how large is the effect, how sure can we be, and is it too small to matter?"
+title: "Estimation with brms: The Same Model, Written Out"
+description: "A t-test is a regression, and a regression is a model of how the data came about. This post fits the training study from the previous post with brms, reads the posterior as a pile of draws, asks it how large the effect is and whether it is too small to matter, and ends with the one change that takes the model beyond what BayesFactor can fit: the items of the test, and a baseline for every person."
 date: 2026-11-05
 categories: [statistics, bayesian-statistics, brms, estimation]
 image: bayes-04-card.png
@@ -38,12 +38,14 @@ bf_post3 <- BayesFactor::ttestBF(x = tr, y = co)
 bf01_post3 <- 1 / BayesFactor::extractBF(bf_post3)$bf
 set.seed(2026)
 delta_post3 <- BayesFactor::posterior(bf_post3, iterations = 10000, progress = FALSE)[, "delta"]
+set.seed(2026)
+dp3 <- describe_posterior(bf_post3, ci = 0.95)       # post 3's bayestestR table, difference in points
 p_t <- t.test(tr, co, var.equal = TRUE)$p.value
 ```
 
-The [previous post](../2026-11-bayes-03-bayesfactor/index.qmd) ran a Bayesian t-test on a simulated training study and got a Bayes factor of `r num(bf01_post3, 1)` in favour of the null, although the simulation behind the data adds a real training effect of 4 points. Behind that Bayes factor sat a second answer: the posterior of the effect size, wide enough to contain zero, the true 4 points, and most effects a training study would hope for. The test answered "which model predicted the data better?". The posterior answers "how large is the effect, and how sure can we be?".
+The [previous post](../2026-11-bayes-03-bayesfactor/index.qmd) ran a Bayesian t-test on a simulated training study and got a Bayes factor of `r num(bf01_post3, 1)` in favour of the null, although the simulation behind the data adds a real training effect of 4 points. The same object also held the estimate: a posterior of the effect wide enough to contain zero, the true 4 points, and most effects a training study would hope for, and bayestestR printed the test and the estimate in one table. So the move to a second package is not about getting an estimate. It is about the model. Every model BayesFactor fits is a normal linear model of one number per person, with one prior family (the Cauchy prior of post 3) and, at most, a baseline per person. Many data in psychology are not like that: an answer per item, a response time per trial, a score with a ceiling.
 
-This post is about the second question. The data come from the simulation code in post 3, which writes them to the file `training-study.csv`. It fits the same data with brms [@burknerBrmsPackageBayesian2017], an R package that turns a model formula into a Stan program, runs it, and returns the posterior as a set of draws. The point is less the package than the way of working it supports: write down how the data came about, let the sampler produce the posterior, and then ask that posterior whatever question you have.
+This post fits the same data with brms [@burknerBrmsPackageBayesian2017], an R package that turns a model formula into a Stan program, runs it, and returns the posterior as a set of draws. The data come from the simulation code in post 3, which writes them to the file `training-study.csv`. The point is the way of working: write down how the data came about, let the sampler produce the posterior, and then ask that posterior whatever question you have. The first model is, deliberately, one that BayesFactor could have fitted, so that the only new thing is the way of working. The last section then makes the one change that BayesFactor cannot: it models the items of the memory test, each answer with its own probability of being right, and each person with their own baseline.
 
 ## A t-test is a regression
 
@@ -74,7 +76,7 @@ y_i &\sim \text{Normal}(\mu_i, \sigma) && \text{(likelihood)} \\
 \end{aligned}
 $$
 
-The first line says that scores scatter normally around a mean, with standard deviation $\sigma$. The second says that the mean is $\beta_0$ for the control group and $\beta_0 + \beta_1$ for the training group, so $\beta_1$ is the training effect in test points. The third line states what is plausible before seeing the data; in it, the second number of a normal distribution is its standard deviation, and Exponential(0.1) is an exponential distribution with rate 0.1, that is, with mean 10. Read from the bottom up, the three lines are also a recipe for *simulating* data: draw parameters, compute the means, draw scores. Fitting the model runs the recipe backwards, from scores to parameters. An ANOVA adds more coded predictors, and a regression with a continuous predictor puts a measured variable in place of the 0/1 code; the three-part structure stays the same.
+The first line says that scores scatter normally around a mean, with standard deviation $\sigma$. The second says that the mean is $\beta_0$ for the control group and $\beta_0 + \beta_1$ for the training group, so $\beta_1$ is the training effect in test points. The third line states what is plausible before seeing the data; in it, the second number of a normal distribution is its standard deviation, and Exponential(0.1) is an exponential distribution with rate 0.1, that is, with mean 10. Read from the bottom up, the three lines are also a recipe for *simulating* data: draw parameters, compute the means, draw scores. Fitting the model runs the recipe backwards, from scores to parameters. An ANOVA adds more coded predictors, and a regression with a continuous predictor puts a measured variable in place of the 0/1 code; the three-part structure stays the same. The three lines are also where the freedom of this way of working lives: the first can change (another distribution for the scores), the second can grow (another predictor, or a term for every person), and the third is yours to write.
 
 ## Priors, briefly
 
@@ -90,7 +92,7 @@ priors <- c(
 )
 ```
 
-Without instructions, brms puts a flat prior on the effect (the "(flat)" rows above) and wide Student-t priors, centred on the data, on the intercept and $\sigma$. A flat prior says that an effect of a million points is as plausible as an effect of one, which is false for any test, and it rules out Bayes factors for that effect, which post 7 needs. The priors used here are on the scale of the test. The intercept prior puts the control group's mean between about 10 and 90 points, the effect prior puts 95% of its probability on effects between −20 and +20 points (two standard deviations of the test), and the prior on $\sigma$ expects a spread of about 10 points. With 60 data points, these priors are weak: they rule out absurd values and leave the rest to the data. Post 6 is about where priors come from and how to check them.
+Without instructions, brms puts a flat prior on the effect (the "(flat)" rows above) and wide Student-t priors, centred on the data, on the intercept and $\sigma$. A flat prior says that an effect of a million points is as plausible as an effect of one, which is false for any test, and it rules out Bayes factors for that effect, which post 7 needs. The priors used here are on the scale of the test. The intercept prior puts the control group's mean between about 10 and 90 points, the effect prior puts 95% of its probability on effects between −20 and +20 points (two standard deviations of the test), and the prior on $\sigma$ expects a spread of about 10 points. With 60 data points, these priors are weak: they rule out absurd values and leave the rest to the data. In BayesFactor, the prior family was fixed and only its scale was a choice; here all three lines are yours, which is a freedom and a duty. Post 6 is about where priors come from and how to check them.
 
 ## Fitting the model
 
@@ -204,7 +206,7 @@ h_pos
 pd_group <- p_direction(fit_group, parameters = "b_grouptraining")$pd
 ```
 
-`hypothesis()` evaluates a statement about the parameters on every draw. For "the training effect is positive", `Post.Prob` is the share of draws in which it holds, `r num(h_pos$hypothesis$Post.Prob, 2)`. `Evid.Ratio` is the ratio of the draws for and against, `r num(h_pos$hypothesis$Evid.Ratio, 2)`: the posterior odds that the effect is positive rather than negative. Because the prior on the effect is symmetric around zero, the prior odds were 1, so this ratio is also a Bayes factor, but for "positive" against "negative", not for "an effect" against "no effect".
+`hypothesis()` evaluates a statement about the parameters on every draw. The statement can be any expression in the coefficients, so a difference between two of them, say two slopes, needs no refit. For "the training effect is positive", `Post.Prob` is the share of draws in which it holds, `r num(h_pos$hypothesis$Post.Prob, 2)`. `Evid.Ratio` is the ratio of the draws for and against, `r num(h_pos$hypothesis$Evid.Ratio, 2)`: the posterior odds that the effect is positive rather than negative. Because the prior on the effect is symmetric around zero, the prior odds were 1, so this ratio is also a Bayes factor, but for "positive" against "negative", not for "an effect" against "no effect".
 
 bayestestR [@makowskiBayestestRDescribingEffects2019] calls the same number the *probability of direction*: `p_direction(fit_group)` gives `r pct(pd_group, 1)`, the share of the posterior on the side of zero where the median lies. In the simulations of @makowskiIndicesEffectExistence2019, it corresponded one to one with the classical two-sided p-value, $p \approx 2 \times (1 - \text{pd})$. For the training data, $2 \times (1 - \text{pd})$ = `r num(2 * (1 - pd_group), 2)`, and the t-test in post 3 gave $p$ = `r sub('^0', '', num(p_t, 2))`. It says whether the effect has a direction, not whether it is large enough to matter.
 
@@ -377,6 +379,8 @@ html`<div class="explorer-panels">
 
 Post 3's Bayes factor favoured the null by `r num(bf01_post3, 1)` to 1. The ROPE analysis says "undecided". These are not in conflict, because they answer different questions. The Bayes factor compares two models' predictions: an effect of exactly zero predicted these data better than an alternative spread over a wide range of effects. The posterior describes what is plausible *given* that there is an effect of some size: values from `r num(b_cri[1], 1)` to `r num(b_cri[2], 1)` points remain in the 95% interval, and the data cannot tell a useless training from a useful one. If the question is "should we use this training?", the posterior is the more useful answer, and its answer is "we do not know yet". Post 7 returns to when each question is the right one.
 
+The estimate itself is not what separates the two packages. Post 3's `describe_posterior()` on the BayesFactor object gave a difference of `r num(dp3$Median, 2)` points, 95% CrI `r cri(c(dp3$CI_low, dp3$CI_high))`; brms gives `r num(fe["grouptraining", "Estimate"], 2)`, 95% CrI `r cri(b_cri)`. The same answer, under two different priors (BayesFactor's Cauchy on the standardised effect, this post's Normal(0, 10) on the effect in points). The reason for brms comes at the end of this post, and it is not this number.
+
 ## Does the model describe the data?
 
 ```{r}
@@ -408,9 +412,7 @@ pp_check(fit_group, ndraws = 50) +
 
 A posterior predictive check and the convergence diagnostics answer different questions. Rhat and ESS ask whether the sampler has found the posterior of *this* model. The predictive check asks whether this model is a reasonable description of the data. A perfectly converged sampler can describe a badly wrong model.
 
-## More predictors
-
-### A continuous predictor: the pretest
+## A second predictor: the pretest
 
 ```{r}
 #| label: fit-pretest
@@ -455,37 +457,81 @@ ggplot(ce$pretest, aes(pretest, estimate__)) +
   theme(legend.position = "top")
 ```
 
-### A predictor with three levels
+## One level down: the items of the test
 
 ```{r}
-#| label: fit-three
-#| code-summary: "A third group, and comparisons between any two groups"
-# a third group of 30 people who played a non-memory game instead (simulated, true effect 1 point)
-set.seed(2028)
-pre_a <- rnorm(30, mean = 50, sd = 10)
-active <- data.frame(id = 61:90, group = "active control", pretest = round(pre_a, 1),
-                     posttest = round(50 + 0.6 * (pre_a - 50) + rnorm(30, 0, 8) + 1, 1))
-study3 <- rbind(study, active)
-study3$group <- factor(study3$group, levels = c("control", "active control", "training"))
+#| label: data-items
+#| code-summary: "Simulating the item-level answers (a second data set from the same imagined study)"
+set.seed(2029)
+n_items <- 40
+# each person's ability on the logit scale: the group's mean plus a personal deviation
+# (qlogis(0.5) = 0 is a 50% chance; plogis() goes back from the logit scale to a probability)
+ability <- qlogis(0.5) + 0.35 * (study$group == "training") + rnorm(60, 0, 0.8)
+items <- data.frame(id = rep(study$id, each = n_items), group = rep(study$group, each = n_items),
+                    item = rep(seq_len(n_items), times = 60))
+items$correct <- rbinom(nrow(items), 1, plogis(ability[items$id]))
+acc_person <- aggregate(correct ~ id + group, data = items, FUN = mean)   # each person's accuracy
+```
 
-fit_three <- brm(
-  posttest ~ group + pretest, data = study3, family = gaussian(), prior = priors,
-  chains = 4, iter = 2000, warmup = 1000, seed = 2026,
-  file = "fits/fit-three", file_refit = "on_change", refresh = 0
+A memory test score is, underneath, a count of recalled items. The posttest in the file is a scaled score with a mean near 50, and the models so far take it as a normally distributed number and ignore the items behind it. Suppose the raw answers had been kept: for each of the 60 people (the file's `id` column), `r n_items` answers, each right or wrong. Such answers are not normally distributed. Each is a yes or a no, with a probability that depends on the group and on the person, and writing that down takes one word and one term more than the first model of this post.
+
+The simulation gives every person an ability on the *logit* scale, on which a probability between 0 and 1 becomes a number between minus and plus infinity: 0 is a 50% chance, and `plogis()` turns any value back into a probability. Training adds 0.35 on that scale, which for a person at 50% means `plogis(0.35)` = `r num(plogis(0.35), 2)`, about `r round(100 * (plogis(0.35) - 0.5))` percentage points more. Like the ANOVA examples in post 3, this is a second simulated data set from the same imagined study, on its own scale; it does not reproduce the posttest scores in the file.
+
+```{r}
+#| label: fit-items
+#| code-summary: "The model for the items: a bernoulli likelihood and a baseline per person"
+priors_items <- c(
+  prior(normal(0, 1.5), class = Intercept),   # logit scale: a typical accuracy mostly between 5% and 95%
+  prior(normal(0, 1), class = b),             # a group effect of ±1 is about ±20 percentage points
+  prior(exponential(1), class = sd)           # spread of the personal baselines
 )
-round(fixef(fit_three), 2)
-# brms names a coefficient after the factor and its level, without spaces
-h_three <- hypothesis(fit_three, "grouptraining - groupactivecontrol = 0")
-h_three
+fit_items <- brm(
+  correct ~ group + (1 | id), data = items, family = bernoulli(), prior = priors_items,
+  chains = 4, iter = 2000, warmup = 1000, seed = 2026,
+  file = "fits/fit-items", file_refit = "on_change", refresh = 0
+)
+round(fixef(fit_items), 2)
+round(VarCorr(fit_items)$id$sd, 2)
 ```
 
 ```{r}
-#| label: fit-three-numbers
-#| echo: false
-fe3 <- fixef(fit_three)
+#| label: fit-items-numbers
+#| code-summary: "Predicted accuracies for a typical person, and the sampler checks"
+fe_i <- fixef(fit_items)
+sd_i <- VarCorr(fit_items)$id$sd
+# a "typical person": the personal baseline set to its average, 0 (re_formula = NA drops the (1 | id) term)
+new_groups <- data.frame(group = factor(c("control", "training"), levels = levels(study$group)))
+acc_typical <- posterior_epred(fit_items, newdata = new_groups, re_formula = NA)
+acc_ctrl <- quantile(acc_typical[, 1], c(0.5, 0.025, 0.975))
+acc_train <- quantile(acc_typical[, 2], c(0.5, 0.025, 0.975))
+acc_gain <- quantile(acc_typical[, 2] - acc_typical[, 1], c(0.5, 0.025, 0.975))
+rhat_max_i <- max(rhat(fit_items)[c("b_Intercept", "b_grouptraining", "sd_id__Intercept")])
+ess_min_i <- min(summarise_draws(fit_items, "ess_bulk")$ess_bulk[1:3])
 ```
 
-A factor with three levels gets two coded predictors, each comparing one level with the reference level, the control group; the pretest stays in the model. Suppose the study had a third group of 30 people who spent the same time on a game that does not train memory, an *active control*. The model now has a coefficient for "active control vs control" (`r num(fe3["groupactivecontrol", "Estimate"], 2)` points, 95% CrI `r cri(fe3["groupactivecontrol", c("Q2.5", "Q97.5")])`) and one for "training vs control" (`r num(fe3["grouptraining", "Estimate"], 2)`, 95% CrI `r cri(fe3["grouptraining", c("Q2.5", "Q97.5")])`). The comparison that matters most, training against the active control, is not a parameter. It does not need to be: `hypothesis()` subtracts the two coefficients on every draw and summarises the difference, `r num(h_three$hypothesis$Estimate, 2)` points, 95% CrI `r cri(unlist(h_three$hypothesis[c("CI.Lower", "CI.Upper")]))`. Any contrast between groups works the same way, without refitting. For a point hypothesis such as "the difference is 0", `Post.Prob` and `Evid.Ratio` are `NA`: a single value of a continuous parameter has posterior probability zero, so the draws cannot count it.
+Two things changed. `family = bernoulli()` replaces the normal likelihood: each answer is a coin flip whose probability is the linear predictor passed through the logistic function, so the coefficients are on the logit scale, and so are the priors (post 6 shows what a prior on that scale means for the probabilities). `(1 | id)` adds a baseline for every person, drawn from a normal distribution whose standard deviation the model estimates alongside the group effect: a *multilevel* (or *hierarchical*) model. The sampler's checks read as before (largest Rhat `r num(rhat_max_i, 3)`, smallest bulk ESS `r format(round(ess_min_i), big.mark = ",")`). The training effect is `r num(fe_i["grouptraining", "Estimate"], 2)` on the logit scale, 95% CrI `r cri(fe_i["grouptraining", c("Q2.5", "Q97.5")])`. The second output is the standard deviation of the personal baselines, also on the logit scale: `r num(sd_i[1, "Estimate"], 2)`, 95% CrI `r cri(sd_i[1, c("Q2.5", "Q97.5")])`, an interval that covers the 0.8 the simulation used. Logits are hard to read, but `posterior_epred()` turns every draw into a predicted probability, here for a *typical person*, one whose baseline sits at the group's average: the expected accuracy is `r pct(acc_ctrl[1], 0)` without training and `r pct(acc_train[1], 0)` with it, a gain of `r round(100 * acc_gain[1])` percentage points, 95% CrI `r round(100 * acc_gain[2])` to `r round(100 * acc_gain[3])`, which is the logit interval above translated into percentage points. @fig-items checks the model the way @fig-ppcheck did: data sets simulated from the fitted model should look like the observed one, here in the spread of accuracies across people. If the real people differed more than the model allows, the dark curve would be flatter and wider than the bundle of simulated ones; here it lies inside it.
+
+```{r}
+#| label: fig-items
+#| fig-height: 3.2
+#| code-summary: "Code for the figure"
+#| fig-cap: "Posterior predictive check for the item-level model: the density of per-person accuracies (share of the 40 items recalled) in 50 data sets simulated from the fitted model (light blue) and in the observed data (dark blue), by group."
+#| fig-alt: "Two panels, control and training, each with accuracy per person from 0 to 1 on the x-axis. In each, fifty thin light-blue density curves of simulated per-person accuracy form a broad hump between about 0.1 and 0.9. A thicker dark-blue curve for the observed accuracies lies within the bundle in both panels: in the control panel it peaks near 0.37 with a shoulder near 0.6, in the training panel it peaks near 0.5."
+set.seed(2026)
+y_rep <- posterior_predict(fit_items, ndraws = 50)
+sim_acc <- do.call(rbind, lapply(seq_len(nrow(y_rep)), function(k) {
+  a <- aggregate(y_rep[k, ] ~ items$id + items$group, FUN = mean)
+  data.frame(draw = k, group = a[[2]], acc = a[[3]])
+}))
+ggplot() +
+  geom_density(data = sim_acc, aes(acc, group = draw), colour = "#b3d1f5", linewidth = 0.3) +
+  geom_density(data = acc_person, aes(correct), colour = "#08306b", linewidth = 1) +
+  facet_wrap(~group) +
+  coord_cartesian(xlim = c(0, 1)) +
+  labs(x = "Accuracy per person", y = "Density")
+```
+
+What changed in the code is one word and one term. Everything else works as before: the draws, `hypothesis()`, `describe_posterior()`, `posterior_epred()`, and `pp_check()` take this model as they took the first one. BayesFactor has no function for it. Post 8 develops the per-person terms (a slope per person, and why estimating them together pulls them toward each other), post 9 carries a full accuracy experiment through this kind of model, and the planned distributions series explains why a binomial model is the right description of counted answers.
 
 ## Writing it up
 
@@ -504,18 +550,18 @@ The sentence names the likelihood, the predictors and their coding, the priors, 
 
 ## What brms gives, and what it does not
 
-BayesFactor in post 3 offered a fixed menu of tests with fixed default priors. brms offers a language: any formula, many likelihoods (`family = bernoulli()` for accuracy, `lognormal()` or `shifted_lognormal()` for response times, and others), priors you choose, and structures such as repeated measures (post 8) or predictors on the variance. The cost is that you have to make choices BayesFactor made for you, and that every fit runs a sampler whose output must be checked. It also does not hand you a Bayes factor. For a single parameter, a Bayes factor needs an informative prior on that parameter and a way to compute the marginal prediction from the draws; posts 6 and 7 show how and when to do that.
+BayesFactor covers the normal linear model, tests and estimates and random intercepts alike, with one prior family and no sampler to check, in one line each. Stay with it when the data are one number per person or cell and the question is a standard test. brms is for the two cases outside that, and the item-level model above is the simplest instance of both. The first is another likelihood: `bernoulli()` for single answers or `binomial()` for counts of them, `lognormal()` or `shifted_lognormal()` for response times, `poisson()` for counts, `student()` for scores with outliers, and many more. The second is structure: a slope per person, `(1 + condition | id)`, so that each person has their own effect and not only their own baseline; a baseline per person *and* per item, `(1 | id) + (1 | item)`; or a predictor on the variance, written with brms's formula function as `bf(score ~ group, sigma ~ group)`, when the groups differ in spread. The cost is that you have to make choices BayesFactor made for you, and that every fit runs a sampler whose output must be checked. It also does not hand you a Bayes factor. For a single parameter, a Bayes factor needs an informative prior on that parameter and a way to compute the marginal prediction from the draws; posts 6 and 7 show how and when to do that.
 
 ::: {.callout-tip collapse="true"}
 ## Running the code yourself
 
-The brms output on this page was computed once, when the post was written, and is stored with the site; the website's build does not run R. To reproduce it, you need R with brms (`install.packages("brms")`, which also installs the Stan interface rstan) and a C++ compiler, which on Windows and macOS has to be installed separately; the [brms documentation](https://paulbuerkner.com/brms/) explains how. Compiling each model takes up to a minute; sampling then takes seconds. The data come from the simulation code in [post 3](../2026-11-bayes-03-bayesfactor/index.qmd) (seed 2026), which writes `training-study.csv`. With the same seed, the same brms version, and the same platform, you get the same draws; on another platform, the draws differ in the last digits.
+The brms output on this page was computed once, when the post was written, and is stored with the site; the website's build does not run R. To reproduce it, you need R with brms (`install.packages("brms")`, which also installs the Stan interface rstan) and a C++ compiler, which on Windows and macOS has to be installed separately; the [brms documentation](https://paulbuerkner.com/brms/) explains how. Compiling each model takes up to a minute; sampling then takes seconds for the first two models and about a minute for the item-level model. The data come from the simulation code in [post 3](../2026-11-bayes-03-bayesfactor/index.qmd) (seed 2026), which writes `training-study.csv`. With the same seed, the same brms version, and the same platform, you get the same draws; on another platform, the draws differ in the last digits.
 :::
 
 ::: {.callout-note collapse="true"}
 ## Under the hood: how the numbers in this post were computed
 
-- **What was computed:** the joint posterior of the regression weights and the residual standard deviation, represented by 4,000 draws per model; every summary, interval, probability, contrast, and prediction in this post is a calculation on those draws.
+- **What was computed:** the joint posterior of the regression weights and the residual standard deviation for the two normal models, and of the group effect, the personal baselines, and their standard deviation for the item-level model, each represented by 4,000 draws; every summary, interval, probability, contrast, and prediction in this post is a calculation on those draws.
 - **How:** brms translated each formula into a Stan program, and Stan's No-U-Turn sampler, a form of Markov chain Monte Carlo (MCMC), ran four chains of 1,000 warm-up and 1,000 recorded iterations each. Rhat and ESS check whether these chains agree and how much information they carry; the posterior predictive check asks a different question, whether the model fits the data. The explorer replaces the draws by a normal distribution and is exact for that distribution.
 - **Where that stops working:** the sampler never computes the marginal prediction of the data, the quantity a Bayes factor needs; it can draw from the posterior without it. Post 5 shows why that trick works, and why a sampler sometimes fails (and how Rhat, ESS, and divergent transitions reveal it); post 7 shows how to recover the marginal prediction from the draws.
 :::
@@ -528,7 +574,8 @@ The brms output on this page was computed once, when the post was written, and i
 | The priors were "on the scale of the test" | Post 6: four reasons for a prior, prior predictive checks, and sensitivity |
 | The posterior and the Bayes factor answer different questions | Post 7: prior and posterior predictive assessment, side by side |
 | Posterior predictive checks | Post 7 and post 9: checking models, and a full workflow |
-| One formula for many designs | Post 8: repeated measures with multilevel models |
+| One word changes the likelihood | Post 9: a full accuracy experiment; the distributions series: why the binomial |
+| A term for every person, `(1 \| id)` | Post 8: a slope per person, partial pooling, and the funnels that trouble the sampler |
 
 : The ideas of this post and where the series picks them up {#tbl-spine}
 
