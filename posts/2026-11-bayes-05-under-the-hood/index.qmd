@@ -1,0 +1,747 @@
+---
+title: "Under the Hood: From a Grid to MCMC to Amortized Inference"
+description: "How does brms get a posterior it cannot compute? This post opens the box: why a grid stops working after a few parameters, why a sampler never needs the hard part of Bayes' theorem, why Hamiltonian Monte Carlo beats a random walk, what divergent transitions are, how bridge sampling recovers the Bayes factor, and when a trained neural network can replace the sampler."
+date: 2026-11-06
+categories: [statistics, bayesian-statistics, mcmc, computation]
+image: bayes-05-card.png
+bibliography: references.bib
+css: ../_bayes/explorer.css
+draft: true
+---
+
+*This is post 5 of a series that builds Bayesian statistics from Bayes' theorem to measurement models. Each post stands on its own; the series index is at the end.*
+
+```{r}
+#| label: setup
+#| echo: false
+library(ggplot2)
+library(dplyr)
+library(patchwork)
+library(brms)
+library(posterior)
+library(bridgesampling)
+source("../_bayes/theme.R")
+num <- function(x, digits = 2) formatC(x, format = "f", digits = digits, big.mark = ",")
+pct <- function(x, digits = 1) paste0(formatC(100 * x, format = "f", digits = digits), "%")
+big <- function(x) format(round(x), big.mark = ",")
+```
+
+The [previous post](../2026-11-bayes-04-brms/index.qmd) fitted a regression with brms, and a few seconds later had 4,000 draws from the posterior of three parameters. The post said that four *chains* produced them, that Rhat and ESS check whether the chains worked, and that the details would come later. This is the later post. It is the most technical one in the series; later posts point back to it, but they can be read without it. What it offers is an answer to the question every user of brms eventually asks: what is the program doing while I wait, and what do its warnings mean?
+
+The code uses the data and the fitted model of post 4. The data come from the file `training-study.csv`, which the simulation code in [post 3](../2026-11-bayes-03-bayesfactor/index.qmd) writes.
+
+```{r}
+#| label: data
+#| code-summary: "Data, priors, and the fitted model from post 4"
+study <- read.csv("../2026-11-bayes-03-bayesfactor/training-study.csv")
+study$group <- factor(study$group, levels = c("control", "training"))
+priors <- c(
+  prior(normal(50, 20), class = Intercept),
+  prior(normal(0, 10), class = b),
+  prior(exponential(0.1), class = sigma)
+)
+fit_group <- readRDS("../2026-11-bayes-04-brms/fits/fit-group.rds")   # 4 chains x 1,000 draws
+nuts_effect <- as_draws_df(fit_group)$b_grouptraining                # its training-effect draws
+
+# helper for slow computations: compute once, then read the stored result
+cached <- function(path, expr) {
+  if (file.exists(path)) return(readRDS(path))
+  value <- expr
+  saveRDS(value, path)
+  value
+}
+```
+
+## What the computer has to compute
+
+Bayes' theorem for a parameter $\theta$ and data $Y$ has a numerator and a denominator:
+
+$$
+p(\theta \mid Y) = \frac{p(Y \mid \theta)\, p(\theta)}{p(Y)}, \qquad p(Y) = \int p(Y \mid \theta)\, p(\theta)\, d\theta .
+$$
+
+The numerator is easy. For any value of $\theta$, the likelihood $p(Y \mid \theta)$ says how probable the data are, and the prior $p(\theta)$ how plausible that value was beforehand; both are formulas you can evaluate. The denominator is the problem. $p(Y)$, the *marginal likelihood*, is the probability of the data averaged over all parameter values the prior allows. It is what makes the posterior sum to 1, and it is the quantity a Bayes factor compares between models (post 3). Computing it means integrating over every parameter at once, and for almost every model used in practice, that integral has no formula.
+
+For the post 4 model, the numerator takes a few lines of R. The function below returns its logarithm (logarithms keep the tiny probabilities of 60 data points from rounding to zero) for one set of values of the three parameters:
+
+```{r}
+#| label: log-post
+#| code-summary: "The unnormalised log posterior of the post 4 model"
+y <- study$posttest
+x <- as.numeric(study$group == "training") - 0.5   # centred group code, as brms uses it
+log_post <- function(theta) {        # theta = (intercept, training effect, log sigma)
+  sigma <- exp(theta[3])
+  sum(dnorm(y, theta[1] + theta[2] * x, sigma, log = TRUE)) +            # log likelihood
+    dnorm(theta[1], 50, 20, log = TRUE) + dnorm(theta[2], 0, 10, log = TRUE) +  # log priors
+    dexp(sigma, 0.1, log = TRUE) + theta[3]                             # see text
+}
+log_post(c(50, 2, log(10)))
+```
+
+The function works with $\log \sigma$ instead of $\sigma$, so that every parameter can take any value from minus to plus infinity; the samplers below need that. The final `+ theta[3]` corrects the prior of $\sigma$ for this change of scale (a so-called Jacobian adjustment); brms and Stan make the same change, and the same correction, without being asked, so nothing later depends on the details. The number the function returns means nothing on its own; only differences between such numbers matter, as the next section shows.
+
+### A grid works, for a while
+
+Post 2 computed a posterior on a grid: evaluate the numerator at 100 values of the parameter, add them up, divide. The sum stands in for the integral [chapter 2 of @mcelreathStatisticalRethinkingBayesian2020 introduces posteriors the same way]. With one parameter, 100 evaluations are nothing. With three parameters, a grid of 100 values per parameter has $100^3$ = 1,000,000 points. With twenty, a modest regression, it has $100^{20} = 10^{40}$.
+
+```{r}
+#| label: grid-cost
+#| code-summary: "How long would a grid take?"
+theta_test <- c(50, 2, log(10))
+sec_per_eval <- system.time(for (i in 1:1e5) log_post(theta_test))[["elapsed"]] / 1e5
+grid_cost <- expand.grid(parameters = 1:20, per_axis = c(10, 100))
+grid_cost$seconds <- grid_cost$per_axis^grid_cost$parameters * sec_per_eval
+```
+
+```{r}
+#| label: grid-numbers
+#| echo: false
+sec_3 <- 100^3 * sec_per_eval
+days_10_12 <- 10^12 * sec_per_eval / (24 * 3600)
+years_20 <- 100^20 * sec_per_eval / (365.25 * 24 * 3600)
+```
+
+On the laptop this post was written on, one evaluation of `log_post()` takes `r num(sec_per_eval * 1e6, 1)` microseconds. A 100-point grid for the three parameters of post 4 therefore takes `r num(sec_3, 1)` seconds, which is fine. For twenty parameters it would take about $10^{`r floor(log10(years_20 * 365.25 * 24 * 3600))`}$ seconds, or $10^{`r floor(log10(years_20))`}$ years (@fig-grid). The number of points grows as $k^d$, with $k$ points per parameter and $d$ parameters, and even a coarse grid of 10 values per parameter needs `r num(days_10_12, 0)` days for a dozen parameters. Worse, almost all of these points sit where the posterior is negligible: in many dimensions, the region that holds most of the probability is a thin shell that a regular grid barely touches [@betancourtConceptualIntroductionHamiltonian2018, a preprint].
+
+```{r}
+#| label: fig-grid
+#| fig-height: 3.4
+#| code-summary: "Code for the figure"
+#| fig-cap: "Time a grid needs to evaluate the unnormalised posterior at every point, by number of parameters, for 10 and 100 grid values per parameter (log scale). One evaluation takes as long as one call of log_post() above. Dashed lines mark one second, one day, and one million years."
+#| fig-alt: "Line chart with number of parameters from 1 to 20 on the x-axis and time in seconds on a logarithmic y-axis. Two straight rising lines, a grey one for 10 values per parameter and a steeper blue one for 100 values. The blue line passes one second at 3 parameters, one day between 5 and 6, and one million years between 9 and 10; at 20 parameters it reaches more than 10 to the 34 seconds. The grey line passes one day between 10 and 11 parameters and one million years at about 19."
+ref_lines <- data.frame(seconds = c(1, 24 * 3600, 1e6 * 365.25 * 24 * 3600),
+                        label = c("1 second", "1 day", "1 million years"))
+fig_grid <- ggplot(grid_cost, aes(parameters, seconds, colour = factor(per_axis))) +
+  geom_hline(data = ref_lines, aes(yintercept = seconds), linetype = "dashed", colour = text_grey) +
+  geom_text(data = ref_lines, aes(x = 1, y = seconds * 30, label = label), inherit.aes = FALSE,
+            hjust = 0, size = 3.2, colour = text_grey) +
+  geom_line(linewidth = 1) + geom_point(size = 1.6) +
+  scale_y_log10(labels = scales::label_math(10^.x, format = log10)) +
+  scale_colour_manual(values = c("10" = text_grey, "100" = accent_blue)) +
+  labs(x = "Number of parameters", y = "Seconds (log scale)", colour = "Grid values per parameter") +
+  theme(legend.position = "top")
+fig_grid
+```
+
+## The trick: a sampler never needs the denominator
+
+The way out starts from one observation: $p(Y)$ is a constant. It does not depend on $\theta$, so the numerator $p(Y \mid \theta)\,p(\theta)$, the *unnormalised posterior*, has exactly the shape of the posterior, only on a different scale. Its highest point is the posterior's highest point, and where it is twice as high, the posterior is twice as high. A method that only needs to know *how much more plausible* one value is than another can work with the numerator alone.
+
+The Metropolis algorithm is such a method. It wanders through the parameter space in a chain of small steps:
+
+1. Start somewhere, at a value $\theta$.
+2. Propose a new value $\theta^*$ by adding a small random step.
+3. Compare the heights of the unnormalised posterior at the two values. If the proposal is higher, move there. If it is lower, move there only with probability $\frac{p(Y \mid \theta^*)\,p(\theta^*)}{p(Y \mid \theta)\,p(\theta)}$; otherwise stay where you are, and count the current value again.
+4. Go back to step 2.
+
+In step 3, $p(Y)$ would appear in both the numerator and the denominator of the ratio, and cancels. Run long enough, the chain visits each region of the parameter space in proportion to its posterior probability, so the visited values are draws from the posterior. "Markov chain" means that each step depends only on the current position; "Monte Carlo" means that the posterior is described by random draws. Together: MCMC. Here is the sampler in R, applied to the post 4 model:
+
+```{r}
+#| label: metropolis
+#| code-summary: "Random-walk Metropolis in a dozen lines, and a run on the training study"
+metropolis <- function(log_post, start, step, n_iter) {
+  draws <- matrix(NA, n_iter, length(start))
+  current <- start; lp_current <- log_post(current); accepted <- 0
+  for (i in 1:n_iter) {
+    proposal <- current + rnorm(length(current), 0, step)        # step 2
+    lp_proposal <- log_post(proposal)
+    if (log(runif(1)) < lp_proposal - lp_current) {              # step 3, on the log scale
+      current <- proposal; lp_current <- lp_proposal; accepted <- accepted + 1
+    }
+    draws[i, ] <- current
+  }
+  list(draws = draws, acceptance = accepted / n_iter)
+}
+set.seed(2026)
+run <- metropolis(log_post, start = c(30, -15, log(30)), step = c(1.5, 3, 0.1), n_iter = 20000)
+mh_effect <- run$draws[-(1:2000), 2]      # drop the first 2,000 iterations (warm-up)
+```
+
+```{r}
+#| label: metropolis-numbers
+#| echo: false
+ess_mh <- ess_bulk(mh_effect)
+ess_nuts <- ess_bulk(extract_variable_matrix(fit_group, "b_grouptraining"))
+first_in <- which(run$draws[, 2] > quantile(nuts_effect, 0.025))[1]   # first iteration inside the 95% interval
+```
+
+The chain starts at a deliberately bad place (an intercept of 30, a training effect of −15 points, $\sigma$ = 30) and takes 20,000 steps; the step sizes, one per parameter, were chosen by hand after a few trial runs. `r pct(run$acceptance, 0)` of the proposals were accepted. @fig-metropolis shows the training effect. At iteration `r first_in`, the chain reaches the 95% credible interval of post 4's posterior for the first time, and it then keeps exploring that region. Those first iterations reflect the starting point, not the posterior, and are thrown away, which is the *warm-up* (in older texts, *burn-in*) of post 4. The remaining 18,000 draws give a posterior mean of `r num(mean(mh_effect), 2)` points and a standard deviation of `r num(sd(mh_effect), 2)`; brms gave `r num(mean(nuts_effect), 2)` and `r num(sd(nuts_effect), 2)`. A dozen lines of R and no integral reproduce the posterior. (The code compares logarithms: `log(runif(1)) < lp_proposal - lp_current` is the same test as "a uniform random number is smaller than the ratio of the two heights", which accepts the proposal with exactly the probability in step 3.)
+
+```{r}
+#| label: fig-metropolis
+#| fig-height: 3.2
+#| code-summary: "Code for the figure"
+#| fig-cap: "Left: the first 3,000 iterations of the hand-written Metropolis sampler for the training effect, starting at −15 points; the grey band marks the 2,000 warm-up iterations that are discarded. Right: density of the 18,000 retained draws (blue) and of the 4,000 draws brms produced in post 4 (dashed black)."
+#| fig-alt: "Two panels. On the left, a trace line starts at -15, first drops to about -24, then climbs within the first hundred iterations to the range between about -7 and 10 and zigzags there for the remaining iterations; the first 2,000 iterations are shaded grey. On the right, two nearly identical bell-shaped densities of the training effect, a solid blue one and a dashed black one, both peaking near 1.5 points and spanning about -8 to 10."
+trace_df <- data.frame(iteration = 1:3000, effect = run$draws[1:3000, 2])
+p_trace <- ggplot(trace_df, aes(iteration, effect)) +
+  annotate("rect", xmin = 0, xmax = 2000, ymin = -Inf, ymax = Inf, fill = text_grey, alpha = 0.2) +
+  annotate("text", x = 1000, y = 11, label = "warm-up", size = 3.2, colour = text_grey) +
+  geom_line(colour = accent_blue, linewidth = 0.3) +
+  labs(x = "Iteration", y = "Training effect (points)")
+dens_df <- rbind(data.frame(effect = mh_effect, source = "Metropolis"),
+                 data.frame(effect = nuts_effect, source = "brms (post 4)"))
+p_dens <- ggplot(dens_df, aes(effect, linetype = source, colour = source)) +
+  geom_density(linewidth = 0.8) +
+  scale_colour_manual(values = c("Metropolis" = accent_blue, "brms (post 4)" = "grey15")) +
+  scale_linetype_manual(values = c("Metropolis" = "solid", "brms (post 4)" = "dashed")) +
+  labs(x = "Training effect (points)", y = "Density", colour = NULL, linetype = NULL) +
+  theme(legend.position = "top")
+fig_metropolis <- p_trace + p_dens + plot_layout(widths = c(1.5, 1))
+fig_metropolis
+```
+
+The two densities agree, but the left panel shows a cost. Successive draws hang together: the chain wanders slowly, and its 18,000 draws carry the information of only `r big(ess_mh)` independent ones (the bulk ESS of post 4, computed with `posterior::ess_bulk()`). The 4,000 draws brms produced for the same parameter are worth `r big(ess_nuts)`. Per draw, Metropolis delivered `r num(ess_mh / length(mh_effect), 2)` effective draws, and the sampler inside brms `r num(ess_nuts / length(nuts_effect), 2)`. The next two sections are about where that difference comes from.
+
+## Why a random walk gets slow
+
+Random-walk Metropolis has one setting, the size of its steps, and it is hard to get right [@vanravenzwaaijSimpleIntroductionMarkov2018]. With tiny steps, almost every proposal lands where the posterior is about as high as where the chain stands, so almost all are accepted, but the chain creeps and successive draws are nearly identical. With large steps, most proposals land far out in the tails, where the posterior is low, so most are rejected and the chain stands still, repeating the same value. Good step sizes lie in between.
+
+Two features of real posteriors make it worse. The first is *correlation*. When two parameters trade off against each other, as an intercept and a slope often do, the posterior is a narrow diagonal ridge. A proposal that ignores the correlation has to be small enough to stay on the ridge across its narrow direction, and is then far too small to travel along it [@vanravenzwaaijSimpleIntroductionMarkov2018]. The second is *dimension*. With many parameters, almost every direction a random proposal can take leads away from the region that holds the probability, so a random walk either rejects almost everything or crawls [@betancourtConceptualIntroductionHamiltonian2018, a preprint].
+
+```{r}
+#| label: explorer-check
+#| echo: false
+# R reference values for the explorer (long runs, so they are close to the exact rates)
+target_2d <- function(rho) function(z) -0.5 / (1 - rho^2) * (z[1]^2 - 2 * rho * z[1] * z[2] + z[2]^2)
+rw_ref <- function(rho, step, n = 2e5) {
+  set.seed(1)
+  m <- metropolis(target_2d(rho), c(0, 0), step, n)
+  c(acc = m$acceptance, lag1 = acf(m$draws[, 1], plot = FALSE)$acf[2])
+}
+hmc_ref <- function(rho, eps, L, n = 2e4) {
+  set.seed(1)
+  k <- 1 / (1 - rho^2)
+  U <- function(q) 0.5 * k * (q[1]^2 - 2 * rho * q[1] * q[2] + q[2]^2)
+  grad_U <- function(q) k * c(q[1] - rho * q[2], q[2] - rho * q[1])
+  q <- c(0, 0); acc <- 0; div <- 0; x1 <- numeric(n)
+  for (i in 1:n) {
+    p <- rnorm(2); qn <- q; pn <- p - eps / 2 * grad_U(qn)
+    for (l in 1:L) { qn <- qn + eps * pn; if (l < L) pn <- pn - eps * grad_U(qn) }
+    pn <- pn - eps / 2 * grad_U(qn)
+    dH <- U(qn) + sum(pn^2) / 2 - U(q) - sum(p^2) / 2
+    if (!is.finite(dH) || dH > 1000) div <- div + 1
+    if (is.finite(dH) && log(runif(1)) < -dH) { q <- qn; acc <- acc + 1 }
+    x1[i] <- q[1]
+  }
+  c(acc = acc / n, div = div / n, lag1 = acf(x1, plot = FALSE)$acf[2])
+}
+rw_default <- rw_ref(0, 1.7)
+rw_small   <- rw_ref(0, 0.1)
+rw_large   <- rw_ref(0, 5)
+rw_ridge   <- rw_ref(0.95, 1.7)
+rw_ridge_small <- rw_ref(0.95, 0.3)
+hmc_ridge  <- hmc_ref(0.95, 0.15, 13)   # the explorer's starting values for HMC
+hmc_flip   <- hmc_ref(0, 0.15, 20)      # a trajectory of length 3, about half a swing
+eps_limit  <- 2 * sqrt(1 - 0.98)          # leapfrog becomes unstable above this step size
+hmc_div    <- hmc_ref(0.98, 0.3, 13, n = 2000)
+```
+
+### Try it: a sampler on a two-parameter posterior
+
+The explorer runs a sampler for 1,000 steps on a posterior with two parameters, both standard normal, with an adjustable correlation between them. The grey ellipses enclose the regions of highest posterior density (roughly 39%, 86%, and 99% of the probability). The left panel animates the chain; the right panel is its trace for the first parameter. Every change of a setting starts a new chain; "New chain" draws a different one with the same settings, and "Reset" restores the starting settings and the first chain. The 3-D view shows the same posterior as a landscape: the height is the negative log posterior, so the most plausible values lie at the bottom of a bowl, and a strong correlation turns the bowl into a narrow valley (the two 3-D sliders rotate and tilt it). The readouts summarise all 1,000 steps: the acceptance rate, the correlation between successive draws of the first parameter (lag-1 autocorrelation), and a rough effective sample size computed from it, $n(1-r)/(1+r)$ for $n$ steps and lag-1 autocorrelation $r$, which assumes that the correlation between draws fades geometrically with their distance.
+
+Things to try (the Hamiltonian Monte Carlo option comes after the next section). The default, a Metropolis step size of 1.7 on uncorrelated parameters, accepts about `r pct(rw_default[["acc"]], 0)` of the proposals in the long run (R, 200,000 steps); a single run of 1,000 steps lands near that value. Set the step size to 0.1: the acceptance rate rises to about `r pct(rw_small[["acc"]], 0)`, the lag-1 autocorrelation to `r num(rw_small[["lag1"]], 3)`, and the effective sample size collapses. At 5, only about `r pct(rw_large[["acc"]], 0)` of the proposals are accepted, and the trace shows long flat stretches. Now set the correlation to 0.95 and the step size back to 1.7: the acceptance rate falls to about `r pct(rw_ridge[["acc"]], 0)`, and with a step of 0.3, which fits across the ridge, the chain accepts `r pct(rw_ridge_small[["acc"]], 0)` but crawls along it (lag-1 autocorrelation `r num(rw_ridge_small[["lag1"]], 2)`).
+
+```{ojs}
+//| echo: false
+import {makeRng, metropolisStep, hmcStep, corrNormal2D, acceptanceRate, lag1Autocorr, essAR1} from "../_bayes/bayes-lib.js"
+```
+
+```{ojs}
+//| echo: false
+nSteps = 1000
+isHMC = sampler === "Hamiltonian Monte Carlo"
+target = corrNormal2D(rho)
+chain = {
+  const rng = makeRng(2026 + 7919 * seed)
+  let x = [2, 2]
+  const xs = [x], acc = [], paths = [], energy = []
+  for (let i = 0; i < nSteps; i++) {
+    if (isHMC) {
+      const s = hmcStep(x, target.logp, target.grad, eps, nLeap, rng)
+      x = s.x; acc.push(s.accepted); paths.push(s.path); energy.push(s.energyError)
+    } else {
+      const s = metropolisStep(x, target.logp, stepSize, rng)
+      x = s.x; acc.push(s.accepted); paths.push([s.proposal])
+    }
+    xs.push(x)
+  }
+  return {xs, acc, paths, energy}
+}
+x1 = chain.xs.slice(1).map((d) => d[0])
+accRate = acceptanceRate(chain.acc)
+r1 = lag1Autocorr(x1)
+essPer1000 = essAR1(x1.length, r1) * 1000 / x1.length
+nDiv = chain.energy.filter((e) => !(e <= 1000)).length
+fmt = (f, v) => Number.isFinite(v) ? d3.format(f)(v) : "– (the chain never moved)"
+message = isHMC
+  ? (nDiv > 0 ? "The step size is too large for the narrow direction of the posterior: the simulated trajectories fly off. These are divergent transitions."
+     : accRate < 0.5 ? "Trajectories are accepted less often: the step size is close to what the narrow direction allows."
+     : "HMC follows the geometry: long moves, almost all accepted.")
+  : (accRate > 0.8 ? "Step too small: almost every proposal is accepted, but the chain barely moves."
+     : accRate < 0.15 ? "Step too large: most proposals land where the posterior is low and are rejected; the chain stands still."
+     : rho > 0.8 ? "A narrow ridge: a step that fits across it is far too short to travel along it."
+     : "A workable step size.")
+// "Reset": put every input back to its starting value (the chain returns to seed 0)
+resetAll = () => {
+  const set = (input, value) => { input.value = value; input.dispatchEvent(new Event("input", {bubbles: true})) }
+  set(viewof sampler, "Random-walk Metropolis"); set(viewof rho, 0); set(viewof stepSize, 1.7)
+  set(viewof eps, 0.15); set(viewof nLeap, 13); set(viewof viewMode, "2-D"); set(viewof azim, -40); set(viewof elev, 30)
+}
+frame = {
+  chain;
+  let i = 0
+  while (i < nSteps) {
+    i = Math.min(nSteps, i + (i < 100 ? 1 : 5))
+    yield i
+    await new Promise((resolve) => setTimeout(resolve, 15))
+  }
+}
+```
+
+::: {.explorer}
+
+:::: {.explorer-cols}
+
+```{ojs}
+//| echo: false
+viewof sampler = Inputs.radio(["Random-walk Metropolis", "Hamiltonian Monte Carlo"], {value: "Random-walk Metropolis", label: "Sampler"})
+viewof rho = Inputs.range([0, 0.98], {value: 0, step: 0.01, label: "Correlation", width: 300})
+viewof stepSize = Inputs.range([0.05, 5], {value: 1.7, step: 0.05, label: "Metropolis step size", width: 300})
+viewof eps = Inputs.range([0.02, 1.5], {value: 0.15, step: 0.01, label: "HMC step size ε", width: 300})
+viewof nLeap = Inputs.range([1, 60], {value: 13, step: 1, label: "HMC leapfrog steps L", width: 300})
+viewof viewMode = Inputs.radio(["2-D", "3-D"], {value: "2-D", label: "View"})
+viewof azim = Inputs.range([-180, 180], {value: -40, step: 5, label: "3-D: rotate (°)", width: 300})
+viewof elev = Inputs.range([10, 90], {value: 30, step: 5, label: "3-D: tilt (°)", width: 300})
+viewof seed = Inputs.button([["New chain", (v) => v + 1], ["Reset", () => { resetAll(); return 0 }]], {value: 0})
+```
+
+```{ojs}
+//| echo: false
+html`<table class="table table-sm explorer-table">
+<tbody>
+<tr><td>Acceptance rate</td><td>${d3.format(".1%")(accRate)}</td></tr>
+<tr><td>Lag-1 autocorrelation (first parameter)</td><td>${fmt(".3f", r1)}</td></tr>
+<tr><td>Effective draws per 1,000 steps (rough)</td><td>${fmt(",.0f", essPer1000)}</td></tr>
+<tr><td>Mean and SD of the first parameter (target: 0 and 1)</td><td>${d3.format(".2f")(d3.mean(x1))}, ${d3.format(".2f")(d3.deviation(x1))}</td></tr>
+<tr><td>Divergent transitions</td><td>${isHMC ? nDiv : "–"}</td></tr>
+</tbody></table>
+<p class="explorer-readout">${message}</p>`
+```
+
+::::
+
+```{ojs}
+//| echo: false
+panelW = width < 700 ? width : Math.floor((width - 20) / 2)
+panelH = Math.min(panelW, 330)
+ellipses = [1, 2, 3].flatMap((r) => d3.range(0, 2 * Math.PI + 0.06, 0.05).map((t) => {
+  const a = r * Math.cos(t), b = r * Math.sin(t)
+  return {r, x: a, y: rho * a + Math.sqrt(1 - rho * rho) * b}
+}))
+visited = chain.xs.slice(0, frame + 1).map(([x, y], i) => ({x, y, i}))
+lastPath = chain.paths[frame - 1].filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) < 50 && Math.abs(b) < 50).map(([x, y]) => ({x, y}))
+// 3-D view: height = negative log posterior, cut off 4 SD from the centre (height 0.5 * 4^2 = 8)
+hMax = 8
+project = {
+  const phi = azim * Math.PI / 180, th = elev * Math.PI / 180, zScale = 0.6
+  const c = Math.cos(phi), s = Math.sin(phi), ct = Math.cos(th), st = Math.sin(th)
+  return (x, y, h) => ({sx: x * c - y * s, sy: zScale * h * ct + (x * s + y * c) * st})
+}
+lift = (x, y) => {
+  const h = -target.logp([x, y])
+  return h <= hMax ? project(x, y, h) : {sx: NaN, sy: NaN}
+}
+bowl = {
+  // rings of equal height and lines running up the walls, in the posterior's own (elliptical) coordinates
+  const at = (r, t) => { const a = r * Math.cos(t), b = r * Math.sin(t); return project(a, rho * a + Math.sqrt(1 - rho * rho) * b, 0.5 * r * r) }
+  const pts = []; let g = 0
+  for (const r of d3.range(0.5, 4.01, 0.5)) { for (const t of d3.range(0, 2 * Math.PI + 0.05, Math.PI / 32)) pts.push({...at(r, t), g}); g++ }
+  for (const t of d3.range(0, 2 * Math.PI - 1e-9, Math.PI / 8)) { for (const r of d3.range(0, 4.001, 0.25)) pts.push({...at(r, t), g}); g++ }
+  return pts
+}
+floorAxes = [{...project(-4.5, 0, 0), g: 0}, {...project(4.5, 0, 0), g: 0}, {...project(0, -4.5, 0), g: 1}, {...project(0, 4.5, 0), g: 1}]
+axisLabels = [{...project(5.2, 0, 0), label: "1st"}, {...project(0, 5.2, 0), label: "2nd"}]
+dom3 = {
+  // same units per pixel on both screen axes, so the bowl is not distorted
+  const pts = bowl.concat(floorAxes, axisLabels)
+  const [xa, xb] = d3.extent(pts, (d) => d.sx), [ya, yb] = d3.extent(pts, (d) => d.sy)
+  const w = panelW - 20, h = panelH - 20, k = 1.05 * Math.max((xb - xa) / w, (yb - ya) / h)
+  const cx = (xa + xb) / 2, cy = (ya + yb) / 2
+  return {x: [cx - k * w / 2, cx + k * w / 2], y: [cy - k * h / 2, cy + k * h / 2]}
+}
+plot2d = () => Plot.plot({
+  width: panelW, height: panelH, marginLeft: 40,
+  style: {background: "transparent"},
+  x: {domain: [-4, 4], label: "First parameter"},
+  y: {domain: [-4, 4], label: "Second parameter"},
+  marks: [
+    Plot.line(ellipses, {x: "x", y: "y", z: "r", stroke: "#8a8f94", strokeOpacity: 0.7}),
+    Plot.line(visited, {x: "x", y: "y", stroke: "#2780e3", strokeOpacity: 0.35, strokeWidth: 1, clip: true}),
+    Plot.dot(visited, {x: "x", y: "y", r: 1.5, fill: "#2780e3", fillOpacity: 0.5, clip: true}),
+    isHMC ? Plot.line(lastPath, {x: "x", y: "y", stroke: "#e15759", strokeWidth: 1.5, clip: true})
+          : Plot.dot(lastPath, {x: "x", y: "y", r: 4, stroke: "#e15759", strokeWidth: 1.5, clip: true}),
+    Plot.dot([visited[visited.length - 1]], {x: "x", y: "y", r: 4.5, fill: "#e15759"})
+  ]
+})
+plot3d = () => {
+  const v3 = visited.map((d) => lift(d.x, d.y)), p3 = lastPath.map((d) => lift(d.x, d.y))
+  return Plot.plot({
+    width: panelW, height: panelH, margin: 10,
+    style: {background: "transparent"},
+    x: {domain: dom3.x, axis: null}, y: {domain: dom3.y, axis: null},
+    marks: [
+      Plot.line(floorAxes, {x: "sx", y: "sy", z: "g", stroke: "#8a8f94", strokeDasharray: "3,3"}),
+      Plot.text(axisLabels, {x: "sx", y: "sy", text: "label", fill: "#8a8f94", fontSize: 11}),
+      Plot.line(bowl, {x: "sx", y: "sy", z: "g", stroke: "#8a8f94", strokeOpacity: 0.45, strokeWidth: 0.8}),
+      Plot.line(v3, {x: "sx", y: "sy", stroke: "#2780e3", strokeOpacity: 0.35, strokeWidth: 1, clip: true}),
+      Plot.dot(v3, {x: "sx", y: "sy", r: 1.5, fill: "#2780e3", fillOpacity: 0.5, clip: true}),
+      isHMC ? Plot.line(p3, {x: "sx", y: "sy", stroke: "#e15759", strokeWidth: 1.5, clip: true})
+            : Plot.dot(p3, {x: "sx", y: "sy", r: 4, stroke: "#e15759", strokeWidth: 1.5, clip: true}),
+      Plot.dot([v3[v3.length - 1]], {x: "sx", y: "sy", r: 4.5, fill: "#e15759"})
+    ]
+  })
+}
+html`<div class="explorer-panels">
+<div><h5>${viewMode === "3-D" ? "Height: the negative log posterior (a bowl, cut off 4 SD out)" : "Posterior (ellipses)"} and the chain${isHMC ? "; red: the latest trajectory" : "; red ring: the latest proposal"}</h5>${viewMode === "3-D" ? plot3d() : plot2d()}</div>
+<div><h5>Trace of the first parameter</h5>${Plot.plot({
+  width: panelW, height: panelH, marginLeft: 40,
+  style: {background: "transparent"},
+  x: {domain: [0, nSteps], label: "Step"},
+  y: {domain: [-4, 4], label: "First parameter"},
+  marks: [
+    Plot.ruleY([0], {stroke: "#8a8f94", strokeDasharray: "4,3"}),
+    Plot.line(visited, {x: "i", y: "x", stroke: "#2780e3", strokeWidth: 1, clip: true})
+  ]
+})}</div>
+</div>`
+```
+
+:::
+
+## Hamiltonian Monte Carlo: roll a ball
+
+A random walk proposes blindly and then checks. Hamiltonian Monte Carlo (HMC) uses the shape of the posterior to make proposals that are far away *and* likely to be accepted [@betancourtConceptualIntroductionHamiltonian2018, a preprint]. Picture the negative log posterior as a landscape, as in the explorer's 3-D view: valleys where the posterior is high, slopes rising toward the tails. Put a ball at the current position, give it a push in a random direction (a random *momentum*), and let it roll for a while without friction. It speeds up going downhill and slows down going uphill, so it follows the valley, however it bends, and ends up far from where it started. That end point is the proposal. The slope of the landscape at each point, the *gradient* of the log posterior, is what steers the ball; Stan computes it automatically from the model code (by automatic differentiation).
+
+A computer cannot simulate the motion continuously. It moves the ball in $L$ small *leapfrog* steps of size $\varepsilon$, which is what the red trajectories in the explorer show. If the simulation were exact, the ball's total energy, its height in the landscape plus its energy of motion, would stay constant and every proposal would be accepted. The discrete steps introduce a small energy error, and a final Metropolis check accepts or rejects the end point depending on that error, which keeps the draws exact.
+
+HMC has two settings, $\varepsilon$ and $L$, and is sensitive to both: too few steps and it is back to a random walk, too many and it wastes computation [@hoffmanNoUTurnSamplerAdaptively2014]. The *No-U-Turn Sampler* (NUTS) of @hoffmanNoUTurnSamplerAdaptively2014, the default in Stan [@carpenterStanProbabilisticProgramming2017] and therefore in brms, removes the need to choose $L$: it extends the trajectory, doubling its length each time, until the path starts to turn back on itself. 
+
+The warm-up iterations of post 4 are spent tuning the sampler; for reading output, the settings below matter mainly when Stan warns about them. During warm-up, Stan tunes the step size so that a target share of proposals is accepted, and estimates the scale of each parameter from the warm-up draws, so that one step size suits all of them (the [Stan reference manual](https://mc-stan.org/docs/reference-manual/mcmc.html) describes both). The target acceptance rate is the `adapt_delta` setting in brms, 0.8 by default; raising it forces smaller steps. Each doubling of the trajectory adds one level to a *tree*, and Stan stops at a maximum tree depth of 10 levels, that is, $2^{10} - 1$ = 1,023 leapfrog steps; a warning that the maximum tree depth was reached says that the sampler cut trajectories short to save time. It is a warning about efficiency, not about wrong results.
+
+Back in the explorer, switch to Hamiltonian Monte Carlo, with the correlation still at 0.95 and the starting values of a step size $\varepsilon$ of 0.15 and 13 leapfrog steps (the 3-D view shows the valley best): each red trajectory sweeps along the valley floor, about `r pct(hmc_ridge[["acc"]], 0)` of them are accepted, and the lag-1 autocorrelation is `r num(hmc_ridge[["lag1"]], 2)`, against `r num(rw_ridge[["lag1"]], 2)` for Metropolis with a step of 1.7 on the same posterior. The length of a trajectory, $\varepsilon \times L$, matters: with the correlation at 0 and $L$ = 20, each trajectory is just long enough to carry the ball across the bowl to the opposite side, so successive draws flip sign (lag-1 autocorrelation `r num(hmc_flip[["lag1"]], 2)`). Choosing $L$ by hand is fiddly, which is why NUTS sets it automatically. Finally, set $L$ back to 13, the correlation to 0.98, and $\varepsilon$ to 0.3. The narrow direction of the ridge now has a standard deviation of `r num(sqrt(1 - 0.98), 2)`, and above a step size of `r num(eps_limit, 2)` the simulated trajectory cannot follow it: it flies off the plot, and every transition counts as divergent (`r pct(hmc_div[["div"]], 0)` in R); divergent transitions are the subject of the next section.
+
+## Reading the diagnostics as checks of the sampler
+
+Post 4 introduced the two numbers to look at first. With the samplers in view, they read as follows:
+
+- **Rhat** asks whether several chains, started at different places, ended up exploring the same distribution [@gelmanInferenceIterativeSimulation1992; @vehtariRankNormalizationFoldingLocalization2021]. A chain that is still in its warm-up phase, like the first few hundred iterations in @fig-metropolis, or one that is stuck in a region the others do not visit, pushes it above 1.01, the threshold @vehtariRankNormalizationFoldingLocalization2021 recommend.
+- **ESS** counts how many independent draws the correlated draws are worth. The Metropolis chain above (`r big(ess_mh)` from 18,000 draws) and the NUTS chains of post 4 (`r big(ess_nuts)` from 4,000) show how much it varies between samplers.
+
+HMC adds a third check that random-walk samplers do not have: **divergent transitions**. Where the posterior curves sharply, as it does in the funnels typical of multilevel models (post 8), the leapfrog steps are too coarse to follow it, and the simulated trajectory shoots off toward infinite energy, as in the last setting of the explorer. Stan flags such a transition as *divergent*. Divergences are useful precisely because they are easy to see: they mark regions of the posterior that the sampler cannot explore properly, and any divergence should make you suspicious of the draws [@betancourtConceptualIntroductionHamiltonian2018, a preprint].
+
+To see one, the next model is the post 4 model, refitted with `adapt_delta = 0.3`. That makes Stan accept a much larger step size than the posterior allows. In real analyses divergences come from the shape of the posterior, not from a setting chosen to cause them, but the symptoms are the same.
+
+```{r}
+#| label: fit-divergent
+#| code-summary: "The post 4 model with a deliberately bad sampler setting"
+fit_div <- brm(
+  posttest ~ group, data = study, family = gaussian(), prior = priors,
+  chains = 4, iter = 2000, warmup = 1000, seed = 2026,
+  control = list(adapt_delta = 0.3),        # brms's default is 0.8
+  file = "fits/fit-divergent", file_refit = "on_change", refresh = 0
+)
+```
+
+```{r}
+#| label: tbl-divergent
+#| tbl-cap: "Sampler diagnostics of the post 4 model with the default target acceptance rate (0.8) and with a deliberately low one (0.3). Step size: mean over the four chains after warm-up."
+#| code-summary: "Collecting the diagnostics"
+sampler_checks <- function(fit) {
+  np <- nuts_params(fit)
+  pars <- c("b_Intercept", "b_grouptraining", "sigma")
+  data.frame(
+    divergent = sum(np$Value[np$Parameter == "divergent__"]),
+    step_size = mean(np$Value[np$Parameter == "stepsize__"]),
+    max_rhat = max(rhat(fit)[pars]),
+    min_bulk_ess = min(summarise_draws(fit, "ess_bulk")$ess_bulk[1:3])
+  )
+}
+checks <- rbind(sampler_checks(fit_group), sampler_checks(fit_div))
+checks <- cbind(adapt_delta = c(0.8, 0.3), checks)
+knitr::kable(checks, digits = c(1, 0, 3, 3, 0),
+             col.names = c("adapt_delta", "Divergent transitions", "Step size", "Largest Rhat", "Smallest bulk ESS (of the three parameters)"))
+```
+
+```{r}
+#| label: divergent-numbers
+#| echo: false
+div_n <- checks$divergent[2]
+step_ratio <- checks$step_size[2] / checks$step_size[1]
+n_unique_div <- length(unique(as_draws_df(fit_div)$b_grouptraining))
+```
+
+With the default setting, the four chains ran without a divergent transition. With `adapt_delta = 0.3`, the step size is `r num(step_ratio, 1)` times as large, `r big(div_n)` of the 4,000 transitions diverged, Rhat rises to `r num(checks$max_rhat[2], 3)`, above the 1.01 threshold, and the effective sample size drops to `r big(checks$min_bulk_ess[2])`. R prints a warning at the end of such a fit ("There were `r div_n` divergent transitions after warmup", with a link to the Stan documentation); this website hides warnings, so it does not appear above.
+
+```{r}
+#| label: fig-divergent
+#| fig-height: 3.4
+#| code-summary: "Code for the figure"
+#| fig-cap: "Joint posterior draws of the training effect and the residual standard deviation σ, with the default target acceptance rate of 0.8 (left) and a deliberately low one of 0.3 (right). Red: draws whose transition was divergent."
+#| fig-alt: "Two scatter plots of 4,000 posterior draws each, training effect on the x-axis from about -10 to 12 points and sigma on the y-axis from about 8 to 15. On the left, a round cloud of blue points with no red points. On the right, a sparser cloud of darker points, because many draws repeat the same value, with red points marking divergent transitions scattered through the whole cloud (fewer than 112 are visible because many coincide)."
+div_draws <- function(fit, label) {
+  d <- as_draws_df(fit)
+  np <- nuts_params(fit)
+  data.frame(effect = d$b_grouptraining, sigma = d$sigma,
+             divergent = np$Value[np$Parameter == "divergent__"] == 1, setting = label)
+}
+div_df <- rbind(div_draws(fit_group, "adapt_delta = 0.8"), div_draws(fit_div, "adapt_delta = 0.3"))
+div_df$setting <- factor(div_df$setting, levels = c("adapt_delta = 0.8", "adapt_delta = 0.3"))
+ggplot(div_df, aes(effect, sigma)) +
+  geom_point(data = filter(div_df, !divergent), colour = accent_blue, alpha = 0.15, size = 0.6) +
+  geom_point(data = filter(div_df, divergent), colour = accent_red, size = 1.1) +
+  facet_wrap(~setting) +
+  labs(x = "Training effect (points)", y = expression(sigma ~ "(points)"))
+```
+
+In @fig-divergent, the divergent transitions (red) are scattered through the whole posterior, because the cause here is a step size that is too large everywhere. In a real model they tend to gather in the region the sampler cannot handle, such as the narrow neck of a funnel, and so point to where the problem is. The right panel also looks sparser: of the 4,000 draws, only `r big(n_unique_div)` are distinct values. With steps this large, the simulated trajectories have large energy errors, the sampler often keeps its current value, and the effective sample size collapses.
+
+The fix follows from the cause. When divergences appear, the first step is to raise `adapt_delta` (the Stan documentation suggests 0.9, or at most 0.95), which forces smaller steps; the brms documentation (`?brm`) gives the same advice. If divergences persist with small steps, the problem is the posterior's shape, and the model needs to change: a different but equivalent way of writing it (a *reparameterisation*), or more informative priors [@betancourtConceptualIntroductionHamiltonian2018, a preprint]. What not to do is ignore them because "it is only a few".
+
+## Getting the denominator back: bridge sampling
+
+The sampler's trick has a price. It never computes $p(Y)$, and a Bayes factor is a ratio of two such numbers. BayesFactor in post 3 computed them with numerical integration, which works for the normal linear models it offers. For a model fitted with brms, $p(Y)$ has to be recovered from the posterior draws. *Bridge sampling* does this [@gronauTutorialBridgeSampling2017]. In brief, it fits a simple distribution, such as a normal distribution, to the posterior draws. The simple distribution's normalising constant (the number that makes it sum to 1) is known; the posterior's is $p(Y)$. Comparing how the two distributions rate each other's draws then gives an estimate of $p(Y)$. The estimate is itself a random number: run it twice and the results differ slightly. @gronauTutorialBridgeSampling2017 suggest reporting its error as a coefficient of variation, the standard deviation of the estimate relative to its size, which the bridgesampling package computes.
+
+In brms, `bayes_factor(fit_0, fit_1)` runs bridge sampling on both models and divides, giving the evidence for `fit_0` over `fit_1`; with the model without an effect first, that is BF01. Two things must be done when the models are fitted. `save_pars = save_pars(all = TRUE)` keeps all the parameter draws bridge sampling needs. And the models need many more draws than estimation: the brms documentation suggests about ten times the default 4,000, because with too few draws the estimate "tends to be unstable". The code below fits the post 4 model and a model without the group effect five times, each with 40,000 draws (4 chains of 11,000 iterations minus 1,000 warm-up) and a different seed, and runs bridge sampling each time.
+
+```{r}
+#| label: bridge
+#| code-summary: "Five Bayes factors from scratch, with bridge sampling"
+priors_0 <- c(prior(normal(50, 20), class = Intercept), prior(exponential(0.1), class = sigma))
+bridge_runs <- cached("fits/bridge-runs.rds", {
+  fit_1 <- brm(posttest ~ group, data = study, prior = priors, save_pars = save_pars(all = TRUE),
+               chains = 4, iter = 11000, warmup = 1000, seed = 1, refresh = 0)
+  fit_0 <- brm(posttest ~ 1, data = study, prior = priors_0, save_pars = save_pars(all = TRUE),
+               chains = 4, iter = 11000, warmup = 1000, seed = 1, refresh = 0)
+  do.call(rbind, lapply(1:5, function(run) {
+    if (run > 1) {                      # new chains, same model (no recompilation)
+      fit_1 <- update(fit_1, seed = run, refresh = 0)
+      fit_0 <- update(fit_0, seed = run, refresh = 0)
+    }
+    set.seed(run)
+    ml_1 <- bridge_sampler(fit_1, silent = TRUE)    # bayes_factor(fit_0, fit_1) does
+    ml_0 <- bridge_sampler(fit_0, silent = TRUE)    # these two steps and the division
+    data.frame(run = run, bf01 = exp(ml_0$logml - ml_1$logml),
+               cv_1 = error_measures(ml_1)$cv, cv_0 = error_measures(ml_0)$cv)
+  }))
+})
+```
+
+```{r}
+#| label: bridge-exact
+#| code-summary: "Optional: the exact Bayes factor, by numerical integration"
+# Given sigma, the regression weights can be integrated out exactly (the data are then
+# multivariate normal); the remaining integral over sigma is done numerically.
+log_marginal <- function(X, prior_mean, prior_cov) {
+  integrand <- function(s) sapply(s, function(si) {
+    V <- si^2 * diag(length(y)) + X %*% prior_cov %*% t(X)
+    exp(mvtnorm::dmvnorm(y, X %*% prior_mean, V, log = TRUE) + dexp(si, 0.1, log = TRUE) + 230)
+  })   # + 230 rescales the integrand to avoid underflow; subtracted again below
+  log(integrate(integrand, 0.01, 200, rel.tol = 1e-10)$value) - 230
+}
+logml_1 <- log_marginal(cbind(1, x), c(50, 0), diag(c(20^2, 10^2)))
+logml_0 <- log_marginal(matrix(1, length(y), 1), 50, matrix(20^2))
+bf01_exact <- exp(logml_0 - logml_1)
+```
+
+```{r}
+#| label: post3-bf
+#| echo: false
+# post 3's default Bayes factor on the same data, recomputed (same call as in post 3)
+bf01_post3 <- 1 / BayesFactor::extractBF(BayesFactor::ttestBF(
+  x = y[study$group == "training"], y = y[study$group == "control"]))$bf
+```
+
+```{r}
+#| label: tbl-bridge
+#| echo: false
+#| tbl-cap: "Bayes factors for the model without a training effect against the post 4 model (BF01), from five independent fits with bridge sampling, and the exact value. CV: coefficient of variation of the bridge sampling estimate of p(Y) for each model."
+bridge_tab <- data.frame(Run = c(as.character(bridge_runs$run), "exact"),
+                         BF01 = c(num(bridge_runs$bf01, 3), num(bf01_exact, 3)),
+                         `CV, model with effect` = c(pct(bridge_runs$cv_1, 2), "–"),
+                         `CV, model without effect` = c(pct(bridge_runs$cv_0, 2), "–"),
+                         check.names = FALSE)
+knitr::kable(bridge_tab, align = "lrrr")
+```
+
+For this small model, the five estimates (@tbl-bridge) range from `r num(min(bridge_runs$bf01), 3)` to `r num(max(bridge_runs$bf01), 3)`, and the exact value, computed by integrating over the parameters directly, is `r num(bf01_exact, 3)`. The noise is far too small to matter here, but it grows with the number of parameters and shrinks with the number of draws, so the practical rule is to run `bayes_factor()` more than once and report a Bayes factor only once repeated runs agree. The data favour the model without a training effect by about `r num(bf01_exact, 1)` to 1, less than the `r num(bf01_post3, 2)` of post 3, because the prior on the effect is different (post 3 used a Cauchy prior on the standardised effect, this model a Normal(0, 10) prior on the effect in points). How the prior moves a Bayes factor is a topic of post 6, and when to compute one at all, of post 7.
+
+## Amortized inference: train once, infer in a fraction of a second
+
+Everything so far needs the likelihood: a formula that says how probable the data are for given parameter values. For some models in psychology, no such formula is practical. Models defined as a computer simulation of a cognitive process, and some extensions of the diffusion model (a model that splits response times and accuracy into components such as the speed of processing, caution, and the time needed for encoding and responding), can easily *generate* data, but evaluating the probability of observed data is slow or impossible [@radevBayesFlowLearningComplex2022]. And even when the likelihood exists, every new data set means a new MCMC run.
+
+*Amortized Bayesian inference* takes a different route [@radevBayesFlowLearningComplex2022]. Instead of analysing one data set, it trains neural networks on a large number of simulated pairs: draw parameters from the prior, simulate a data set with them, repeat many times. A *summary network* learns to compress each data set into a few informative numbers, and an *inference network* learns to turn those numbers into the posterior of the parameters. After training, analysing a new data set is a single pass through the networks, which takes a fraction of a second. The training cost is paid once and then spread, or *amortized*, over all later analyses, and only a simulator is needed, no likelihood.
+
+When does this pay? When the likelihood is missing or expensive, and when the same model has to be fitted many times. @vonkrauseMentalSpeedHigh2022 fitted a diffusion model to the response times of 1.2 million participants this way: responses slow down from about age 20, but because people become more cautious and slower at encoding and responding, while mental speed itself declines only after about age 60. @schaeferAmortizedBayesianWorkflow2026a applied it to a diffusion model for conflict tasks (such as the flanker task, where distracting stimuli flank the target) whose parameters are hard to estimate with standard methods: the trained networks gave well-calibrated posteriors and estimated individual parameters as accurately as the standard methods did, at a fraction of the runtime once training was done. Recent work extends the approach to multilevel models (@habermannAmortizedBayesianInference2026, a preprint). When does it not pay? For one ordinary regression like the one in this post, which Stan fits in seconds with an exact likelihood, training a network would be all cost and no gain.
+
+The main software for this is BayesFlow, a Python library [CITATION NEEDED: Kühmichel et al., 2026, "BayesFlow 2", a preprint, arXiv:2602.07098]. The callout shows a simpler model in it: the scores of one group, with an unknown mean and standard deviation.
+
+::: {.callout-note collapse="true"}
+## A BayesFlow sketch of a two-parameter normal model (not run)
+
+This code was **not run** for this post; it follows the API of BayesFlow 2.1 as shown in the [project's tutorial notebooks](https://github.com/bayesflow-org/bayesflow) (checked November 2026). BayesFlow needs Python 3.12 or 3.13, `pip install "bayesflow>=2.0"`, and one of the machine-learning backends JAX, PyTorch, or TensorFlow (its README recommends JAX).
+
+```python
+import os
+os.environ["KERAS_BACKEND"] = "jax"   # BayesFlow runs on Keras 3: JAX, PyTorch or TensorFlow
+import numpy as np
+import bayesflow as bf
+
+# 1. The model as a simulator: draw parameters from the prior, then data
+def prior():
+    return dict(mu=np.random.normal(50, 20), sigma=np.random.exponential(10))
+
+def likelihood(mu, sigma):
+    return dict(y=np.random.normal(mu, sigma, size=30))
+
+simulator = bf.make_simulator([prior, likelihood])
+
+# 2. Which quantities are parameters, and which are data
+adapter = (
+    bf.Adapter()
+    .as_set("y")                       # 30 exchangeable scores
+    .constrain("sigma", lower=0)
+    .concatenate(["mu", "sigma"], into="inference_variables")
+    .rename("y", "summary_variables")
+)
+
+# 3. Summary network (data -> learned statistics) and inference network (-> posterior)
+workflow = bf.BasicWorkflow(
+    simulator=simulator,
+    adapter=adapter,
+    summary_network=bf.networks.DeepSet(summary_dim=8),
+    inference_network=bf.networks.CouplingFlow(),
+    standardize=["inference_variables", "summary_variables"],
+)
+
+# 4. Training: the expensive part, done once
+history = workflow.fit_online(epochs=50, batch_size=64, num_batches_per_epoch=200)
+
+# 5. Check calibration on fresh simulations (see the next section)
+figures = workflow.plot_default_diagnostics(test_data=300)
+
+# 6. Any new data set: one pass through the networks
+y_obs = {"y": np.random.normal(48, 11, size=(1, 30))}   # stands in for real scores
+draws = workflow.sample(conditions=y_obs, num_samples=4000)
+```
+
+Note the change of perspective: the model is not written as a likelihood but as a program that simulates data. The prior is the same as for the control group's mean and the residual SD in post 4 (NumPy's `exponential(10)` has mean 10, like Exponential(0.1) in brms).
+:::
+
+## One check for every method: simulation-based calibration
+
+A grid, a hand-written sampler, Stan, bridge sampling, and a trained network can all be wrong: a bug in the model code, a sampler that has not converged, a network that was trained too briefly. One check applies to all of them. Pick parameter values from the prior, simulate a data set with them, and compute the posterior. If the computation is correct, the true values behave like one more draw from that posterior. Repeat this many times and record, each time, the *rank* of the true value among the posterior draws: how many draws are smaller than it. If the posteriors are right, every rank is equally likely, and a histogram of the ranks is flat. This is *simulation-based calibration* (SBC), proposed by @taltsValidatingBayesianInference2018 (a preprint) and refined by @modrakSimulationBasedCalibrationChecking2025. The pattern of a non-flat histogram tells you what went wrong: a ∪ shape means the computed posteriors are too narrow, a ∩ shape too wide, and a tilt that they are shifted.
+
+The code below runs SBC for the simplest model in this post, 30 normally distributed scores with unknown mean and standard deviation and the priors of post 4. It checks two methods on the same 200 simulated data sets: brms with its default settings, and the hand-written Metropolis sampler run for only 200 steps, without warm-up, from a fixed starting point.
+
+```{r}
+#| label: sbc
+#| code-summary: "Simulation-based calibration for brms and for a too-short Metropolis run"
+sbc_ranks <- cached("fits/sbc-ranks.rds", {
+  fit_base <- brm(y ~ 1, data = data.frame(y = rnorm(30, 50, 10)),
+                  prior = c(prior(normal(50, 20), class = Intercept), prior(exponential(0.1), class = sigma)),
+                  chains = 2, iter = 1000, warmup = 500, seed = 2026, refresh = 0)
+  set.seed(2026)
+  do.call(rbind, lapply(1:200, function(i) {
+    mu <- rnorm(1, 50, 20); sigma <- rexp(1, 0.1)       # 1. parameters from the prior
+    y_sim <- rnorm(30, mu, sigma)                        # 2. a data set from the model
+    # 3a. brms: 1,000 draws, keep every 10th (99 draws) so they are nearly independent
+    d <- as_draws_df(update(fit_base, newdata = data.frame(y = y_sim), seed = i, refresh = 0))
+    keep <- seq(10, 990, by = 10)              # 99 draws, so ranks run from 0 to 99
+    # 3b. Metropolis, 200 steps from (50, 10), no warm-up; keep every 2nd (99 draws)
+    lp <- function(th) sum(dnorm(y_sim, th[1], exp(th[2]), log = TRUE)) +
+      dnorm(th[1], 50, 20, log = TRUE) + dexp(exp(th[2]), 0.1, log = TRUE) + th[2]
+    m <- metropolis(lp, c(50, log(10)), c(1, 0.1), 200)$draws[seq(2, 198, by = 2), ]
+    # 4. rank of the true value among the draws (0 to 99)
+    data.frame(method = c("brms (NUTS)", "brms (NUTS)", "Metropolis, 200 steps", "Metropolis, 200 steps"),
+               parameter = c("mean", "sigma", "mean", "sigma"),
+               rank = c(sum(d$b_Intercept[keep] < mu), sum(d$sigma[keep] < sigma),
+                        sum(m[, 1] < mu), sum(exp(m[, 2]) < sigma)))
+  }))
+})
+```
+
+```{r}
+#| label: sbc-numbers
+#| echo: false
+sbc_bins <- sbc_ranks |>
+  mutate(bin = cut(rank, breaks = seq(-0.5, 99.5, by = 10), labels = FALSE)) |>
+  count(method, parameter, bin)
+band <- qbinom(c(0.005, 0.995), 200, 0.1)
+low_sigma_mh <- sum(sbc_ranks$method == "Metropolis, 200 steps" & sbc_ranks$parameter == "sigma" & sbc_ranks$rank < 10)
+outside <- sbc_bins |> group_by(method, parameter) |> summarise(n_out = sum(n < band[1] | n > band[2]), .groups = "drop")
+```
+
+```{r}
+#| label: fig-sbc
+#| fig-height: 4.2
+#| code-summary: "Code for the figure"
+#| fig-cap: "Simulation-based calibration on 200 simulated data sets: histograms of the rank of the true parameter value among 99 posterior draws, in 10 bins. The grey band is the range in which 99% of the bin counts fall if the ranks are uniform. Top: brms. Bottom: the Metropolis sampler from this post, run for only 200 steps from a fixed start."
+#| fig-alt: "Four histograms in a two-by-two grid, columns for the mean and sigma, rows for brms and for the short Metropolis run. Each has 10 bars over ranks 0 to 99 and a horizontal grey band around 20. The two brms histograms and the Metropolis histogram for the mean stay mostly inside the band. The Metropolis histogram for sigma has a first bar far above the band, at about 60, and its three rightmost bars fall just below the band."
+ggplot(sbc_bins, aes((bin - 0.5) * 10, n)) +
+  annotate("rect", xmin = 0, xmax = 100, ymin = band[1], ymax = band[2], fill = text_grey, alpha = 0.25) +
+  geom_col(width = 9, fill = accent_blue) +
+  facet_grid(method ~ parameter) +
+  labs(x = "Rank of the true value among 99 posterior draws", y = "Data sets")
+```
+
+For brms, the histograms stay within the band expected from chance, as they should (@fig-sbc; bins outside the band: `r outside$n_out[outside$method == "brms (NUTS)" & outside$parameter == "mean"]` of 10 for the mean, `r outside$n_out[outside$method == "brms (NUTS)" & outside$parameter == "sigma"]` of 10 for $\sigma$). The short Metropolis run looks acceptable for the mean, but for $\sigma$, `r low_sigma_mh` of the 200 true values were smaller than at least 90 of the 99 posterior draws, where 20 would be expected (the tall bar at the left of the bottom-right histogram). The chain started at $\sigma$ = 10, and whenever the true $\sigma$ was much smaller, 200 steps were not enough to get down there: its draws are too large. SBC found a problem that a single fit would not reveal, without anyone knowing the true posterior. @modrakSimulationBasedCalibrationChecking2025 show that the check becomes more sensitive when, besides the parameters, it also ranks quantities that depend on the data, such as the log likelihood. The same idea, under the name *calibration*, is how BayesFlow's diagnostics check a trained network (step 5 in the sketch above).
+
+## The methods side by side
+
+| Method | What it needs | What it returns | Where it fails |
+|---|---|---|---|
+| Grid | Likelihood and prior at every grid point | The posterior on the grid, and $p(Y)$ | Beyond a few parameters, the number of points explodes |
+| Random-walk Metropolis | Likelihood and prior at any point | Correlated draws from the posterior | Many or correlated parameters; the step size must be tuned |
+| HMC with NUTS (Stan, brms) | Likelihood, prior, and their gradient; continuous parameters | Draws with little autocorrelation | Sharply curved regions (divergent transitions) |
+| Bridge sampling (bridgesampling, `bayes_factor()`) | Posterior draws, likelihood, and prior | An estimate of $p(Y)$, hence Bayes factors | Too few draws; the estimate is noisy and must be repeated |
+| Amortized inference (BayesFlow) | A simulator; no likelihood needed | Posterior draws for any new data set in a fraction of a second | Data unlike the training simulations; a network that is not calibrated |
+
+: Five ways to compute with a posterior {#tbl-methods}
+
+::: {.callout-tip collapse="true"}
+## Running the code yourself
+
+The R output on this page was computed once, when the post was written, and is stored with the site; the website's build does not run R. To reproduce it, you need R with brms and bridgesampling (`install.packages(c("brms", "bridgesampling"))`) and a C++ compiler for Stan (see the [brms documentation](https://paulbuerkner.com/brms/)), plus the CSV file that the simulation in [post 3](../2026-11-bayes-03-bayesfactor/index.qmd) writes. The bridge sampling and SBC chunks take a few minutes; their results are stored in files (`cached()`), so later runs read them instead of recomputing. The timing in the grid section depends on your computer.
+:::
+
+::: {.callout-note collapse="true"}
+## Under the hood: how the numbers in this post were computed
+
+- **What was computed:** posteriors of the post 4 model (by a hand-written Metropolis sampler and by Stan's NUTS through brms), the marginal likelihood $p(Y)$ of two models (by bridge sampling and, for comparison, exactly), and rank histograms for simulation-based calibration.
+- **How, and where each method appears in the series:** closed form (posts 1 and 2, the conjugate beta-binomial); a grid (post 2); numerical integration inside `BayesFactor::ttestBF()`, `lmBF()`, and `anovaBF()` (post 3), Monte Carlo integration in `anovaBF()`'s case, which is why its results vary slightly between runs; MCMC with NUTS in every `brm()` call (posts 4 and 6 to 10); bridge sampling in `bayes_factor()` and `bridgesampling::bridge_sampler()` (posts 7 and 9); amortized inference only in the sketch above. The explorer runs random-walk Metropolis and plain HMC in your browser.
+- **Where that stops working:** each method's limits are in @tbl-methods; SBC checks any of them, at the cost of fitting the model many times.
+:::
+
+## Where this goes next
+
+| Idea from this post | Where it comes back |
+|---|---|
+| Bridge sampling recovers $p(Y)$, and the prior moves it | Post 6: the prior's influence on Bayes factors; post 7: when to compute one |
+| Divergent transitions and reparameterisation | Post 8: multilevel models, where funnels cause them |
+| Rhat, ESS, divergences, and SBC as routine checks | Post 9: a full workflow on a simulated experiment |
+| Simulation-based inference for models without a likelihood | Post 10: measurement models, and amortized estimation of them |
+
+: The ideas of this post and where the series picks them up {#tbl-spine}
+
+@vanravenzwaaijSimpleIntroductionMarkov2018 is a short introduction to MCMC for psychologists, with code. @betancourtConceptualIntroductionHamiltonian2018, a preprint, explains why HMC works and when it fails, with pictures instead of differential geometry. Richard McElreath's lecture 8, [MCMC](https://www.youtube.com/watch?v=rZk2FqX2XnY&list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus&index=8), covers the same ground as this post's first half [it follows chapter 9 of @mcelreathStatisticalRethinkingBayesian2020]. Chi Feng's [Markov-chain Monte Carlo Interactive Gallery](https://chi-feng.github.io/mcmc-demo/) animates many more samplers, including NUTS, on harder posteriors than the explorer above. The [Stan reference manual](https://mc-stan.org/docs/reference-manual/mcmc.html) documents NUTS, its warm-up, and divergent transitions; its chapter on [posterior analysis](https://mc-stan.org/docs/reference-manual/analysis.html) documents Rhat and ESS. @gronauTutorialBridgeSampling2017 is the tutorial on bridge sampling, and @radevBayesFlowLearningComplex2022 introduce amortized inference with BayesFlow, whose [documentation](https://bayesflow.org) and [repository](https://github.com/bayesflow-org/bayesflow) have tutorials for psychological models.
+
+{{< include ../_bayes/_series-nav.qmd >}}
+
+```{r}
+#| label: listing-card
+#| include: false
+ggsave("bayes-05-card.png", fig_metropolis & theme_blog(),
+       width = 7, height = 4.5, dpi = 150, bg = "white")
+```
