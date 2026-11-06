@@ -26,7 +26,7 @@ apa_p  <- function(p, digits = 2) sub("^0", "", formatC(p, format = "f", digits 
 
 The [previous post](../2026-11-bayes-02-posterior/index.qmd) ended with a coin and two models of it: a fair coin, and a coin whose bias could be anything. Each model made a prediction for the number of heads, and the Bayes factor was the ratio of the two predictions at the observed result. That is all a Bayesian hypothesis test is. What makes it hard in practice is the second model. "There is an effect" does not predict anything until it says *how large* the effect might be.
 
-This post works through the tests psychologists run every day (the t-test, a correlation, a regression, and an ANOVA) with the R package BayesFactor [@moreyBayesFactorComputationBayes2026]. Each test takes one line of code. What the result means depends on a choice the package makes for you, the prior on the effect size, so most of the post is about that choice.
+This post works through the tests psychologists run every day (the t-test, a correlation, a regression, and an ANOVA) with the R package BayesFactor [@moreyBayesFactorComputationBayes2026]. Each test takes one line of code. What the result means depends on a choice the package makes for you, the prior on the effect size, so most of the post is about that choice. The object that holds the Bayes factor also holds the posterior of the effect, so the post shows the estimate next to the test, and it ends with what the package can and cannot model.
 
 ## The example: a simulated training study
 
@@ -348,7 +348,7 @@ ggplot(aov_tab, aes(bf, label)) +
 
 With more than two factors, the number of models grows quickly, and a question such as "how much evidence is there for the training effect?" has several answers, one per pair of models. `bayestestR::bayesfactor_inclusion()` [@makowskiBayestestRDescribingEffects2019] condenses them into one *inclusion Bayes factor* per term. With `match_models = TRUE`, it compares only models that differ in that term alone, so an interaction is never weighed against a model that lacks its main effects. For training, that means the two models with a training effect (training; training + difficulty) against the two without it (intercept only; difficulty): (`r num(aov_tab$bf[1], 2)` + `r num(aov_tab$bf[3], 1)`) / (1 + `r num(aov_tab$bf[2], 1)`) = `r num(incl_train_hand, 2)`, where 1 is the intercept-only model compared with itself. The inclusion Bayes factors are `r num(incl_bf[["training"]], 2)` for training, `r num(incl_bf[["difficulty"]], 1)` for difficulty, and `r num(incl_bf[["difficulty:training"]], 2)` for the interaction. The classical ANOVA calls the training effect significant, $p$ = `r apa_p(p_aov[1], 3)`, while its inclusion Bayes factor is below 4, a pattern that @rouderBayesianTestsAccepting2009 describe as significance tests overstating the evidence against the null.
 
-## The estimate behind the test
+## The estimate behind the test, and how to report it
 
 ```{r}
 #| label: posterior
@@ -358,7 +358,19 @@ delta_draws <- posterior(bf_t, iterations = 10000)[, "delta"]
 delta_ci <- quantile(delta_draws, c(0.025, 0.975))
 ```
 
-Back to the training study, where the Bayes factor favoured the null although the true effect is 0.4. `posterior()` returns the posterior of $\delta$ under the alternative, that is, assuming there is an effect of some size: the estimate the Bayes factor never shows. Its mean is `r num(mean(delta_draws), 2)`, and the 95% credible interval runs from `r num(delta_ci[1], 2)` to `r num(delta_ci[2], 2)`. The interval contains zero, but it also contains the true 0.4 and most effects a training study would hope for. The two numbers answer different questions. The Bayes factor says that zero predicted this sample better than the default alternative did; the interval says that, given the alternative, the effect is still poorly pinned down. A Bayes factor of `r num(bf01, 1)` against a default alternative is not a demonstration that the training does nothing. Post 4 takes up estimation properly.
+Back to the training study, where the Bayes factor favoured the null although the true effect is 0.4. `posterior()` returns the posterior of $\delta$ under the alternative, that is, assuming there is an effect of some size: the estimate the Bayes factor never shows. Its mean is `r num(mean(delta_draws), 2)`, and the 95% credible interval runs from `r num(delta_ci[1], 2)` to `r num(delta_ci[2], 2)`. The interval contains zero, but it also contains the true 0.4 and most effects a training study would hope for. The two numbers answer different questions. The Bayes factor says that zero predicted this sample better than the default alternative did; the interval says that, given the alternative, the effect is still poorly pinned down. A Bayes factor of `r num(bf01, 1)` against a default alternative is not a demonstration that the training does nothing. The two numbers belong together in a report, and the package bayestestR [@makowskiBayestestRDescribingEffects2019] prints them together. Its function `describe_posterior()` reads the same object and describes the posterior of the difference between the groups, this time in test points rather than in standard deviation units (multiply $\delta$ by the standard deviation of the scores, about 10, to move between the two), with the test underneath.
+
+```{r}
+#| label: describe
+#| code-summary: "Estimate and test from one object, with bayestestR and report"
+rope_half <- 0.1 * sd(study$posttest)       # a region of effects too small to matter: ±0.1 SD
+set.seed(2026)
+dp <- describe_posterior(bf_t, ci = 0.95, rope_range = c(-rope_half, rope_half))
+dp
+report::report(bf_t)
+```
+
+The first block gives the median of the difference (`r num(dp$Median, 2)` points), a 95% credible interval (`r num(dp$CI_low, 2)` to `r num(dp$CI_high, 2)`), the *probability of direction* (`r pct(dp$pd, 2)`: the share of the posterior that lies on the same side of zero as its median, here the positive side), and the share of the interval that falls inside a *region of practical equivalence*, effects between −`r num(rope_half, 2)` and +`r num(rope_half, 2)` points that would be too small to matter. The interval reaches well beyond that region on both sides, so the data do not settle whether the effect matters; post 4 explains both quantities and how to choose the region. The second block repeats the Bayes factor as $\text{BF}_{10}$ (`r num(1 / bf01, 2)`, the inverse of the `r num(bf01, 2)` above), with the prior it was computed under. `report::report()` turns the test into a sentence, and in doing so flips the direction to $\text{BF}_{01}$ and attaches one of the labels from Jeffreys's scale, which is why the checklist below asks for the number, the direction, and the comparison rather than the label. A BayesFactor analysis does not have to stop at the Bayes factor: the estimate, its interval, and the test come from one object, and a results section can report them side by side. Post 4 estimates the same difference with brms, under a different prior, and sets the two results next to each other.
 
 ## What a Bayes factor can do that a p-value cannot
 
@@ -420,13 +432,43 @@ Monitoring does not make a Bayes factor infallible. Data can point the wrong way
 6. **Report the number, not the category,** and show how it changes across reasonable prior scales.
 7. **Do not mistake weak evidence for absence.** A Bayes factor between 1/3 and 3 says the data do not discriminate between the models.
 
-The Bayes factor also inherits the rest of the model. The t-test, Bayesian or not, assumes normally distributed scores with equal variances in both groups; a planned companion post on the normal distribution looks at what that assumption claims.
+## What else is on the menu, and where it ends
+
+The four functions above are not the whole package. `regressionBF()` and `generalTestBF()` compute Bayes factors for every subset of a set of predictors, `proportionBF()` tests a single proportion, `contingencyTableBF()` a frequency table, and `meta.ttestBF()` combines $t$ statistics from several studies. The [package documentation](https://cran.r-project.org/package=BayesFactor) has a worked example for each.
+
+Repeated-measures designs, the most common design in experimental psychology, are covered too. Suppose the 2 × 2 experiment had been run within subjects: every person takes both the easy and the hard test, once before training (the `control` condition) and once after it (`training`). The participant factor goes into the formula and is declared random with `whichRandom`, which lets each person have their own baseline and gives those baselines their own, wider prior (BayesFactor calls its scale "nuisance", because the differences between people are not the question). The comparison of two such models is the Bayesian counterpart of a repeated-measures ANOVA.
+
+```{r}
+#| label: within
+#| code-summary: "A within-subject design with a random intercept per person"
+set.seed(2027)
+within <- expand.grid(id = factor(1:20), training = c("control", "training"), difficulty = c("easy", "hard"))
+person <- rnorm(20, 0, 6)                            # each person's own baseline
+within$score <- round(55 + 4 * (within$training == "training") - 6 * (within$difficulty == "hard") +
+                        person[within$id] + rnorm(nrow(within), 0, 8), 1)
+within$training <- factor(within$training); within$difficulty <- factor(within$difficulty)
+
+set.seed(2027)
+bf_w1 <- lmBF(score ~ training + difficulty + id, data = within, whichRandom = "id", progress = FALSE)
+bf_w0 <- lmBF(score ~ difficulty + id, data = within, whichRandom = "id", progress = FALSE)
+bf_w1 / bf_w0
+```
+
+```{r}
+#| label: within-numbers
+#| echo: false
+bf_within <- extractBF(bf_w1 / bf_w0)$bf
+```
+
+The output names the model on top of the ratio; the model underneath differs from it only in the training term, so the ratio is the Bayes factor for that term. For this simulated version with 20 people, the training effect, true size 4 points again, gets $\text{BF}_{10}$ = `r num(bf_within, 2)`: the data do not discriminate. `anovaBF(score ~ training * difficulty + id, data = within, whichRandom = "id")` does the same for every model of the design at once.
+
+Every one of these models, though, is a variation of one model: a normal linear model for one number per person or per cell (the proportion and the frequency table are the only functions that step outside it). The prior family is fixed, a Cauchy distribution on standardised effects, and only its scale is yours to set. Random effects are intercepts only: each person may have their own baseline, but not their own training effect. And the likelihood cannot be changed. The Bayesian t-test, like the classical one, assumes normally distributed scores with equal variances in both groups (a planned companion post on the normal distribution looks at what that assumption claims), and nothing in the package lets you say otherwise. Accuracy recorded item by item, response times, scores with a ceiling, counts, groups that differ in spread: none of these can be written down in BayesFactor. That boundary is the reason the next post switches to brms. Not because BayesFactor cannot estimate, as this post has shown, but because it cannot write those models. brms starts from the model written out, with the likelihood, the structure, and the priors as yours to choose, and fits it by sampling.
 
 ::: {.callout-note collapse="true"}
 ## Under the hood: how the numbers in this post were computed
 
 - **What was computed:** Bayes factors, that is, ratios of the marginal predictions of two models, for a t-test, a correlation, regression models, and an ANOVA; and posterior draws for $\delta$ and $\rho$.
-- **How:** BayesFactor integrates over the effects, the mean, and the variance in closed form. What is left is an integral over the prior scale $g$ that turns a normal prior into a Cauchy, and the package computes it numerically: as a one-dimensional integral for the t-test, and by Monte Carlo sampling of $g$ when a model has several effects [@rouderBayesianTestsAccepting2009; @rouderDefaultBayesFactors2012]. That is where the "±%" in the output comes from. No Markov chain is needed for the Bayes factor itself; `posterior()` does use MCMC. The explorer uses the closed-form normal–normal model and the Savage–Dickey ratio.
+- **How:** BayesFactor integrates over the effects, the mean, and the variance in closed form. What is left is an integral over the prior scale $g$ that turns a normal prior into a Cauchy, and the package computes it numerically: as a one-dimensional integral for the t-test, and by Monte Carlo sampling of $g$ when a model has several effects [@rouderBayesianTestsAccepting2009; @rouderDefaultBayesFactors2012]. That is where the "±%" in the output comes from, and why it is larger for the ANOVA and the within-subject models than for the t-test. No Markov chain is needed for the Bayes factor itself; `posterior()` does use MCMC, and so does `describe_posterior()`, which calls it. The explorer uses the closed-form normal–normal model and the Savage–Dickey ratio.
 - **Where that stops working:** These integrals are tractable because the default models are simple and their priors were chosen for it. For models with many parameters, or priors chosen for their content rather than their convenience, the marginal prediction has to be estimated from posterior draws, for example by bridge sampling. Post 5 shows how such methods work; post 7 returns to Bayes factors for models fitted with brms.
 :::
 
@@ -435,7 +477,8 @@ The Bayes factor also inherits the rest of the model. The t-test, Bayesian or no
 | Idea from this post | Where it comes back |
 |---|---|
 | A Bayes factor compares the predictions of two models | Post 7: what that kind of prediction rewards, and when to ask a different question |
-| The posterior of the effect behind the test | Post 4: estimating the training effect with brms, on the same data |
+| Every model here is a normal linear model of one number per person | Post 4: writing the model out with brms, on the same data, and the one change that takes it beyond this package's reach |
+| A random intercept per person with `whichRandom` | Post 8: a slope per person, and why estimating them together pulls them toward each other |
 | The prior on the effect is part of the hypothesis | Post 6: where priors come from, and how to check a Bayes factor's sensitivity to them |
 | Numerical integration of the marginal prediction | Post 5: from a grid to MCMC to amortized inference |
 
