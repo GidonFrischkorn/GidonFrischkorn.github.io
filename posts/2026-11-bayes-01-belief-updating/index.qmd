@@ -11,6 +11,15 @@ draft: true
 
 *This is post 1 of a series that builds Bayesian statistics from Bayes' theorem to measurement models. Each post stands on its own; the series index is at the end.*
 
+::: {.objectives}
+**After this post you can**
+
+- explain why a test's sensitivity is not the probability of having the condition after a positive result, and name the missing ingredient
+- compute the Bayes factors of a positive and a negative result from sensitivity and specificity, and turn prior odds into a posterior probability
+- predict how the meaning of a positive and a negative result changes with the base rate
+- explain the Bayes factor of a measured value as the ratio of two densities at that value
+:::
+
 ```{r}
 #| label: setup
 #| echo: false
@@ -40,7 +49,7 @@ screen_prev <- 0.01
 screen_post <- update(screen_prev, bfp)
 ```
 
-Suppose a test for some condition has a sensitivity of `r pct(sens, 0)` and a specificity of `r pct(spec, 0)`. Of the people who have the condition, `r pct(sens, 0)` test positive; of the people who do not, `r pct(spec, 0)` test negative. You take the test as part of a population screening, where everyone is tested whether or not they have symptoms, and in this population `r pct(screen_prev, 0)` of people have the condition. That share is the *base rate*. Your result is positive. How likely is it that you have the condition?
+Suppose a test for some condition has a sensitivity of `r pct(sens, 0)` and a specificity of `r pct(spec, 0)`. Of the people who have the condition, `r pct(sens, 0)` test positive; of the people who do not, `r pct(spec, 0)` test negative. You take the test as part of a population screening, where everyone is tested whether or not they have symptoms, and in this population `r pct(screen_prev, 0)` of people have the condition. That share is the *base rate*. Your result is positive. How likely is it that you have the condition? Write down your answer before you read on.
 
 The tempting answer is `r pct(sens, 0)`, because that is the number on the box. The correct answer is `r pct(screen_post)`: worse than a coin flip. Nothing is wrong with the test. The sensitivity answers a different question from the one you asked. Writing $C$ for "has the condition", $+$ for "tests positive", and reading the vertical bar as "given", the sensitivity is $P(+ \mid C)$: the probability of a positive result given the condition. You wanted the reverse, $P(C \mid +)$: the probability of the condition given a positive result. Getting from one to the other takes a second ingredient, the base rate, and a rule for combining the two. That rule is Bayes' theorem, and the working for `r pct(screen_post)` follows below.
 
@@ -48,7 +57,7 @@ This post writes Bayes' theorem in a form that keeps the two ingredients apart: 
 
 ## Odds turn updating into multiplication
 
-The usual way of writing a probability is as a share of all possible outcomes. The probability of rolling a six with a fair die is one outcome out of six, $1/6 \approx 0.17$. The same information can be written as *odds*: favourable outcomes against unfavourable ones, one against five, written $1:5$. Note that odds of $1:5$ are not the fraction $1/5$: they say one favourable outcome for every five unfavourable ones. To go from odds back to a probability, divide the first number by the sum of both:
+The usual way of writing a probability is as a share of all possible outcomes. The probability of rolling a six with a fair die is one outcome out of six, $1/6 \approx 0.17$. The same information can be written as *odds*: favourable outcomes against unfavourable ones, one against five, written $1:5$. Note that odds of $1:5$ are not a probability of $1/5$: they say one favourable outcome for every five unfavourable ones. To go from odds back to a probability, divide the first number by the sum of both:
 
 $$
 a:b \;\Rightarrow\; P = \frac{a}{a+b}, \qquad \text{so } 1:5 \;\Rightarrow\; \frac{1}{1+5} = \frac{1}{6}.
@@ -60,16 +69,26 @@ $$
 O = \frac{P}{1-P}, \qquad P = \frac{O}{O+1}.
 $$
 
-For the die, $O = (1/6) / (5/6) = 0.2$, and back again, $P = 0.2 / 1.2 = 1/6$.
+For the die, $O = (1/6) / (5/6) = 0.2$, and back again, $P = 0.2 / 1.2 = 1/6$. To multiply odds written as $a:b$ by a number, multiply the favourable side: $1:5$ times 2 is $2:5$, the same as $0.2 \times 2 = 0.4$.
 
 Probabilities range from 0 to 1, odds from 0 to infinity. For updating, odds have a practical advantage: taking new information into account is a single multiplication. On the probability scale, the same update is a fraction with a sum in the denominator, which is the usual textbook form of Bayes' theorem (written out in the next section).
 
-You can move between the two scales with the converter below. Slide to a probability and read off its odds. Try 10%, 50%, 90%, and 99%: the odds go from $1:9$ to $1:1$ to $9:1$ to $99:1$, slowly up to 50% and fast beyond it.
+You can move between the two scales with the converter below.
 
 ```{ojs}
 //| echo: false
 import {probToOdds, oddsToProb, bfFromSensSpec, posteriorProb} from "../_bayes/bayes-lib.js"
 ```
+
+::: {.explorer-task}
+**Predict first.** Which odds belong to a probability of 20%, and which to 80%? Write each as $a:b$ and as a single number.
+
+**Then try.** Set the slider to 20, then to 80, then to 50, then to 99.
+
+:::: {.callout-tip collapse="true" title="What you should see"}
+20% is odds of $1:`r num(1 / prob_to_odds(0.2), 0)`$, or `r num(prob_to_odds(0.2), 2)` as a single number; 80% is $`r num(prob_to_odds(0.8), 0)`:1$, or `r num(prob_to_odds(0.8), 0)`. The two are the same pair of numbers the other way round, because the odds against an event are the reciprocal of the odds for it. 50% is $1:1$, or 1. At 99% the odds are $`r num(prob_to_odds(0.99), 0)`:1$: below 50% the single number stays between 0 and 1, above 50% it runs from 1 towards infinity, and it grows fast near the top.
+::::
+:::
 
 ::: {.explorer}
 :::: {.explorer-cols}
@@ -99,7 +118,13 @@ $$
 P(C \mid +) = \frac{P(+ \mid C)\,P(C)}{P(+)}, \qquad P(+) = P(+ \mid C)\,P(C) + P(+ \mid \neg C)\,P(\neg C),
 $$
 
-where $\neg C$ means "does not have the condition" and $P(+)$ is the overall probability of a positive result, among people with and without the condition. Write the same equation for $\neg C$ instead of $C$ and divide the first equation by the second. The awkward denominator $P(+)$ appears in both and cancels:
+where $\neg C$ means "does not have the condition" and $P(+)$ is the overall probability of a positive result: the positives among people with the condition plus the positives among people without it. The same equation holds for $\neg C$,
+
+$$
+P(\neg C \mid +) = \frac{P(+ \mid \neg C)\,P(\neg C)}{P(+)},
+$$
+
+with the same denominator. Divide the first equation by this one, and $P(+)$ cancels:
 
 $$
 \underbrace{\frac{P(C \mid +)}{P(\neg C \mid +)}}_{\text{posterior odds}}
@@ -109,7 +134,7 @@ $$
 \underbrace{\frac{P(C)}{P(\neg C)}}_{\text{prior odds}}.
 $$
 
-That is the whole of Bayes' theorem in odds form. The prior odds are what you believed before the result. The posterior odds are what you should believe after it. The factor in the middle, the *Bayes factor*, is the ratio of two predictions (a hypothesis "predicts" a result by assigning it a probability): how probable was this result if you have the condition, compared with how probable it was if you do not? A result that both hypotheses predicted equally well has a Bayes factor of 1 and should not change your mind at all. A result that one hypothesis predicted much better than the other moves the odds toward it, by exactly that ratio.
+That is the whole of Bayes' theorem in odds form. The prior odds are what you believed before the result; for a test, they are the base rate written as odds. The posterior odds are what you should believe after it. The factor in the middle, the *Bayes factor*, is the ratio of two predictions (a hypothesis "predicts" a result by assigning it a probability): how probable was this result if you have the condition, compared with how probable it was if you do not? A result that both hypotheses predicted equally well has a Bayes factor of 1 and should not change your mind at all. A result that one hypothesis predicted much better than the other moves the odds toward it, by exactly that ratio.
 
 For a diagnostic test, the two predictions are printed on the box. A positive result has probability $P(+ \mid C)$, the sensitivity, if you have the condition, and probability $P(+ \mid \neg C) = 1 - \text{specificity}$ if you do not. A negative result has probabilities $1 - \text{sensitivity}$ and specificity. So
 
@@ -119,6 +144,22 @@ $$
 $$
 
 For the test above, a positive result has a Bayes factor of `r num(bfp, 0)` and a negative result one of `r num(1 - sens, 2)` / `r num(spec, 2)` = `r num(bfn, 3)`, which is to say that a negative result divides the odds by about `r num(1 / bfn, 1)`. The two Bayes factors depend on different properties of the test: the positive one mostly on the specificity (the `r pct(1 - spec, 0)` false-positive rate sits in its denominator), the negative one mostly on the sensitivity. A test can therefore be good at confirming a condition and poor at ruling it out: with `r pct(0.6, 0)` sensitivity and `r pct(0.995, 1)` specificity, a positive result multiplies the odds by `r num(bf_pos(0.6, 0.995), 0)`, but a negative result only divides them by `r num(1 / bf_neg(0.6, 0.995), 1)`.
+
+```{r}
+#| label: opening-odds
+#| echo: false
+screen_odds_inv <- 1 / prob_to_odds(screen_prev)   # prior odds as 1 : x
+# the opening case as counts: 10,000 people give whole numbers
+n_open <- 10000
+open_true_pos  <- n_open * screen_prev * sens
+open_false_pos <- n_open * (1 - screen_prev) * (1 - spec)
+stopifnot(all.equal(open_true_pos / (open_true_pos + open_false_pos), screen_post))
+```
+
+The opening example works this way. Screening prior odds of $1:`r num(screen_odds_inv, 0)`$, multiplied by a Bayes factor of `r num(bfp, 0)`, give posterior odds of $`r num(bfp, 0)`:`r num(screen_odds_inv, 0)`$ (multiply the favourable side by `r num(bfp, 0)`), which is a probability of $`r num(bfp, 0)` / (`r num(bfp, 0)` + `r num(screen_odds_inv, 0)`)$ = `r pct(screen_post)`. The test did what it should and multiplied the odds by `r num(bfp, 0)`; the odds were simply very low to begin with.
+
+::: {.callout-note collapse="true"}
+## Another worked example: a symptom instead of a test
 
 ```{r}
 #| label: symptom-example
@@ -131,27 +172,44 @@ prior_odds_d <- 0.1
 post_odds_d  <- prior_odds_d * bf_symptom
 ```
 
-The same logic applies to anything you observe, not only to lab tests. Suppose `r pct(p_symptom_given_d, 0)` of people with depression report listlessness and `r pct(p_symptom_given_notd, 0)` of people without depression do. Listlessness then has a Bayes factor of `r num(bf_symptom, 0)` for depression. If the prior odds of depression for a given person are `r num(prior_odds_d, 1)` (a probability of `r num(prior_odds_d, 1)` / `r num(1 + prior_odds_d, 1)` = `r pct(odds_to_prob(prior_odds_d))`, not 10%), the posterior odds after hearing about the listlessness are `r num(prior_odds_d, 1)` × `r num(bf_symptom, 0)` = `r num(post_odds_d, 1)`, a probability of `r num(post_odds_d, 1)` / `r num(1 + post_odds_d, 1)` = `r pct(odds_to_prob(post_odds_d))`. The odds went up `r num(bf_symptom, 0)`-fold and the probability `r num(odds_to_prob(post_odds_d) / odds_to_prob(prior_odds_d), 1)`-fold, and it is still more likely than not that this person is not depressed.
-
-The opening example works the same way. Screening prior odds of $1:99$, multiplied by a Bayes factor of `r num(bfp, 0)`, give posterior odds of $90:99$ (multiply the favourable side by 90), which is a probability of $90 / (90 + 99)$ = `r pct(screen_post)`. The test did what it should and multiplied the odds by `r num(bfp, 0)`; the odds were simply very low to begin with.
+The same logic applies to anything you observe, not only to lab tests. Suppose `r pct(p_symptom_given_d, 0)` of people with depression report listlessness and `r pct(p_symptom_given_notd, 0)` of people without depression do. Listlessness then has a Bayes factor of `r num(bf_symptom, 0)` for depression. If the prior odds of depression for a given person are `r num(prior_odds_d, 1)` (a probability of `r num(prior_odds_d, 1)` / `r num(1 + prior_odds_d, 1)` = `r pct(odds_to_prob(prior_odds_d))`, not `r pct(prior_odds_d, 0)`), the posterior odds after hearing about the listlessness are `r num(prior_odds_d, 1)` × `r num(bf_symptom, 0)` = `r num(post_odds_d, 1)`, a probability of `r num(post_odds_d, 1)` / `r num(1 + post_odds_d, 1)` = `r pct(odds_to_prob(post_odds_d))`. The odds went up `r num(bf_symptom, 0)`-fold and the probability `r num(odds_to_prob(post_odds_d) / odds_to_prob(prior_odds_d), 1)`-fold, and it is still more likely than not that this person is not depressed.
+:::
 
 ```{r}
-#| label: exam-example
-#| code-summary: "Exam example"
-p_fail          <- 0.20   # share of students who fail the exam
-p_ex_given_pass <- 0.90   # did all exercises, among those who pass
-p_ex_given_fail <- 0.30   # did all exercises, among those who fail
-exam_prior_odds <- (1 - p_fail) / p_fail
-exam_bf         <- p_ex_given_pass / p_ex_given_fail
-exam_post_odds  <- exam_prior_odds * exam_bf
+#| label: check-new-test
+#| echo: false
+nt_sens <- 0.95; nt_spec <- 0.98; nt_prev <- 0.005
+nt_bf   <- bf_pos(nt_sens, nt_spec)
+nt_post <- update(nt_prev, nt_bf)
+nt_post_no_base_rate <- update(0.5, nt_bf)   # what base-rate neglect gives
 ```
 
-::: {.callout-tip collapse="true"}
-## Try it yourself: a non-medical example
+::: {.check}
+**Check yourself.** A new rapid test has a sensitivity of `r pct(nt_sens, 0)` and a specificity of `r pct(nt_spec, 0)`. It is used in a screening where `r pct(nt_prev, 1)` of people have the condition. Your result is positive. Roughly how likely is it that you have the condition?
 
-In a typical year, `r pct(p_fail, 0)` of students fail an introductory statistics exam. Of the students who pass, `r pct(p_ex_given_pass, 0)` worked through all the weekly exercises; of the students who fail, `r pct(p_ex_given_fail, 0)` did. What is the probability of passing for a student who did all the exercises?
+A) about `r pct(nt_sens, 0)`
+B) about `r pct(nt_spec, 0)`
+C) about `r pct(nt_post, 0)`
+D) about `r pct(nt_prev, 1)`
 
-Prior odds of passing: `r pct(1 - p_fail, 0)` against `r pct(p_fail, 0)`, which is `r num(exam_prior_odds, 0)`. Bayes factor of "did the exercises": `r num(p_ex_given_pass, 2)` / `r num(p_ex_given_fail, 2)` = `r num(exam_bf, 0)`. Posterior odds: `r num(exam_prior_odds, 0)` × `r num(exam_bf, 0)` = `r num(exam_post_odds, 0)`, a probability of `r num(exam_post_odds, 0)`/`r num(exam_post_odds + 1, 0)` = `r pct(odds_to_prob(exam_post_odds))`. (This says nothing about whether the exercises *cause* passing. The Bayes factor only describes how differently the two groups behave.)
+*And why?* Pick one answer from A to D and one reason from (a) to (d).
+
+(a) The prior odds from the base rate are multiplied by the Bayes factor of the result.
+(b) The sensitivity is itself the probability of the condition after a positive result.
+(c) At a base rate this low, the prior odds outweigh any Bayes factor a test can have.
+(d) The specificity sets the false-positive rate, so it is the probability that a positive is right.
+
+:::: {.callout-tip collapse="true" title="Answer"}
+**C**, with reason (a). The Bayes factor of a positive result is `r pct(nt_sens, 0)` / `r pct(1 - nt_spec, 0)` = `r num(nt_bf, 1)`. Prior odds of `r pct(nt_prev, 1)` against `r pct(1 - nt_prev, 1)` are about $1:`r num(1 / prob_to_odds(nt_prev), 0)`$; times `r num(nt_bf, 1)` that is about $`r num(nt_bf, 1)`:`r num(1 / prob_to_odds(nt_prev), 0)`$, a probability of `r pct(nt_post)`.
+
+- A, reason (b): `r pct(nt_sens, 0)` is $P(+ \mid C)$, the share of people *with* the condition who test positive. You asked the reverse question, $P(C \mid +)$.
+- B, reason (d): the specificity is the share of people *without* the condition who test negative; it says nothing on its own about the people who test positive. B is also roughly what you get if you leave out the base rate and start from even odds (`r pct(nt_post_no_base_rate)`).
+- D, reason (c): the base rate is low, but the result still multiplies the odds by `r num(nt_bf, 1)`. A low prior keeps the posterior modest; it does not stop the result from moving it.
+
+An answer paired with a reason other than its own (C with (c), say) means the number was right for the wrong reason, or the reason right and the arithmetic off.
+
+Reread: [The Bayes factor: how much a result should move you](#the-bayes-factor-how-much-a-result-should-move-you).
+::::
 :::
 
 ## The same test at three base rates
@@ -164,7 +222,7 @@ post_pos <- update(base_rates, bfp)
 post_neg <- update(base_rates, bfn)
 ```
 
-A Bayes factor is a property of the test and the result. It does not depend on who takes the test. The posterior does, because it also contains the prior. Take the test from above into three settings: a population screening where `r pct(base_rates[["screening"]], 0)` have the condition, a clinic where people come in with symptoms and `r pct(base_rates[["symptomatic"]], 0)` have it, and a group of close contacts of confirmed cases, where `r pct(base_rates[["contact"]], 0)` have it. The same positive result means `r pct(post_pos[["screening"]])`, `r pct(post_pos[["symptomatic"]])`, and `r pct(post_pos[["contact"]])`. The same negative result means `r pct(post_neg[["screening"]], 2)`, `r pct(post_neg[["symptomatic"]], 2)`, and `r pct(post_neg[["contact"]])`.
+A Bayes factor is a property of the test and the result. It does not depend on who takes the test. The posterior does, because it also contains the prior. Take the test from above into three settings: a population screening where `r pct(base_rates[["screening"]], 0)` have the condition, a clinic where people come in with symptoms and `r pct(base_rates[["symptomatic"]], 0)` have it, and a group of close contacts of confirmed cases, where `r pct(base_rates[["contact"]], 0)` have it. The same positive result means `r pct(post_pos[["screening"]])`, `r pct(post_pos[["symptomatic"]])`, and `r pct(post_pos[["contact"]])`. The same negative result means `r pct(post_neg[["screening"]], 2)`, `r pct(post_neg[["symptomatic"]], 2)`, and `r pct(post_neg[["contact"]])`. A negative result does not rule the condition out; how far it reassures depends on the base rate.
 
 ```{r}
 #| label: fig-three-tests
@@ -218,10 +276,21 @@ contact_neg_weak <- update(base_rates[["contact"]], bf_neg(tests$sens[1], tests$
 
 @fig-three-tests shows the whole curve for the test from above (blue) and for two others: a weaker one with `r pct(tests$sens[1], 0)` sensitivity and `r pct(tests$spec[1], 0)` specificity (grey) and a stronger one with `r pct(tests$sens[3], 0)` and `r pct(tests$spec[3], 1)` (red). The base-rate axis is logarithmic, so that the low base rates are not squeezed into the left edge. After a positive result (left), the posterior at a low base rate depends mostly on the specificity: when few people have the condition, even a small false-positive rate among the many healthy people produces more positives than the few true cases. At the screening base rate of `r pct(base_rates[["screening"]], 0)`, a positive result means `r pct(screen_three[1])` for the weak test, `r pct(screen_three[2])` for the blue one, and `r pct(screen_three[3])` for the strong one. After a negative result (right; note the different y-axis), all three curves stay close to zero until the base rate is high. That is reassuring in a screening and much less so among close contacts, where a negative result from the weak test still leaves a probability of `r pct(contact_neg_weak)` of having the condition.
 
-The explorer below lets you set the base rate, the sensitivity, and the specificity yourself. The grid shows 1,000 people at the current base rate, coloured by whether they have the condition and what the test says. The button "Test again" tests the people who were positive a second time. Their base rate is now the posterior from the first round, so the grid then shows 1,000 people like those who already had one positive result. Using the posterior from one result as the prior for the next is what is meant by *Bayesian updating*.
+The explorer below lets you set the base rate, the sensitivity, and the specificity yourself. The grid shows 1,000 people at the current base rate, coloured by whether they have the condition and what the test says. The button "Test again" tests the people who were positive a second time. Their base rate is now the posterior from the first round, so the grid then shows 1,000 people like those who already had one positive result. Using the posterior from one result as the prior for the next is what is meant by *Bayesian updating*. It is only allowed when the second test's mistakes are unrelated to the first's: a different test of the same accuracy, not the same kit run twice on the same sample (the note below the explorer explains why).
 
-Three things to try: set the base rate to 1% and press "Test again" once or twice to see how fast a second positive result settles the question; lower the sensitivity to 60% and watch the negative-result row stop moving; and set the base rate to 50% to see the result decided by the Bayes factor alone.
-
+```{r}
+#| label: explorer-task-numbers
+#| echo: false
+et_low  <- 0.01
+et_high <- 0.50
+et_sens_low <- 0.60
+et_first    <- update(et_low, bfp)
+et_second   <- update(et_first, bfp)
+et_half_pos <- update(et_high, bfp)
+et_half_neg <- update(et_high, bfn)
+et_half_neg_lowsens <- update(et_high, bf_neg(et_sens_low, spec))
+et_grid_false_pos <- 1000 * (1 - et_low) * (1 - spec)   # not a whole number
+```
 
 ```{ojs}
 //| echo: false
@@ -247,6 +316,18 @@ cats = ["Has it, tests positive", "Has it, tests negative",
 people = counts.flatMap((c, j) => d3.range(c).map(() => cats[j])).map((cat, i) => ({i, cat}))
 pct = (x) => x < 0.001 ? "< 0.1%" : d3.format(".1%")(x)
 ```
+
+::: {.explorer-task}
+**Predict first.** Keep the test from the opening (sensitivity `r pct(sens, 0)`, specificity `r pct(spec, 0)`). At a base rate of `r pct(et_low, 0)`, one positive result gives `r pct(et_first)`. (1) If the people with one positive result are tested again, with a second test of the same accuracy whose mistakes are unrelated to the first, and are positive again, do they end up nearer 60%, 80%, or 99%? (2) At a base rate of `r pct(et_high, 0)`, what does a single positive result give, and what does a negative one leave? (3) Still at `r pct(et_high, 0)`: if the sensitivity drops to `r pct(et_sens_low, 0)`, does a negative result leave under 5%, about 10%, or nearer 30%?
+
+**Then try.** Type `r num(100 * et_low, 0)` into the number box next to the "Base rate (%)" slider and read the row "After a positive result". Press "Test again" once and read it again. Press "Reset", type `r num(100 * et_high, 0)` as the base rate, and read both result rows. Finally, leave the base rate at `r num(100 * et_high, 0)`, set the sensitivity to `r num(100 * et_sens_low, 0)`, and read the row "After a negative result".
+
+:::: {.callout-tip collapse="true" title="What you should see"}
+- At `r pct(et_low, 0)`: `r pct(et_first)` after a positive result. (The grid of 1,000 people has to round `r num(et_grid_false_pos, 1)` false positives to a whole number, so its count of positives is slightly off the exact share.) After "Test again", the group's base rate is `r pct(et_first)`, and a second positive result gives `r pct(et_second)`. Two independent positives multiply the odds by `r num(bfp, 0)` × `r num(bfp, 0)` = `r num(bfp^2, 0)`.
+- At `r pct(et_high, 0)`: `r pct(et_half_pos)` after a positive and `r pct(et_half_neg)` after a negative result. The prior odds are 1, so the posterior odds equal the Bayes factor: the result alone decides.
+- At a base rate of `r pct(et_high, 0)` with the sensitivity at `r pct(et_sens_low, 0)`, a negative result still leaves `r pct(et_half_neg_lowsens)`. A negative result is only as convincing as the test's sensitivity: it does not rule the condition out.
+::::
+:::
 
 ::: {.explorer}
 :::: {.explorer-cols}
@@ -289,7 +370,11 @@ Plot.plot({
 
 :::
 
-The button rests on an assumption. Multiplying by the same Bayes factor twice assumes that the two tests do not make the same mistakes on the same people. Formally: among people who have the condition, and separately among people who do not, the second result must be independent of the first. A second, different test on a fresh sample comes close. The same kit run twice on the same swab does not, because whatever made the first result a false positive (cross-reacting material in the sample, say) will often do it again. Where the assumption fails, multiplying twice overstates the evidence.
+::: {.callout-note collapse="true"}
+## Testing twice: when the Bayes factor may be multiplied again
+
+The "Test again" button rests on an assumption. Multiplying by the same Bayes factor twice assumes that the two tests do not make the same mistakes on the same people. Formally: among people who have the condition, and separately among people who do not, the second result must be independent of the first. A second, different test on a fresh sample comes close. The same kit run twice on the same swab does not, because whatever made the first result a false positive (cross-reacting material in the sample, say) will often do it again. Where the assumption fails, multiplying twice overstates the evidence.
+:::
 
 ## Natural frequencies: the same answer by counting
 
@@ -309,9 +394,9 @@ stopifnot(all.equal(cov_post_neg, update(cov_prev, bfn)))
 cov_post_odds_inv <- 1 / (prob_to_odds(cov_prev) * bfn)   # posterior odds as 1 : x
 ```
 
-The grid in the explorer is a second route to the same numbers. Instead of conditional probabilities, imagine `r num(n_people, 0)` concrete people and count. @gigerenzerHowImproveBayesian1995 showed that people solve problems like the opening one far more often when the information comes as such *natural frequencies* than as probabilities: in their first study, 16% of the solutions given by participants without statistical training followed a Bayesian algorithm when the problems were stated as probabilities, and 46% when the same problems were stated as frequencies.
+The grid in the explorer is a second route to the same numbers. Instead of conditional probabilities, imagine `r num(n_people, 0)` concrete people and count. @gigerenzerHowImproveBayesian1995 showed that people solve problems like the opening one far more often when the information comes as such *natural frequencies* than as probabilities: in their first study, 16% of the solutions given by students unfamiliar with Bayes' theorem followed a Bayesian algorithm when the problems were stated as probabilities, and 46% when the same problems were stated as frequencies.
 
-Take someone with cold symptoms who tests negative, in a setting where `r pct(cov_prev, 0)` of people with such symptoms have the infection. Of `r num(n_people, 0)` such people, `r num(n_c, 0)` are infected and `r num(n_notc, 0)` are not. Of the `r num(n_c, 0)` infected, the test catches `r num(n_c_pos, 0)` and misses `r num(n_c_neg, 0)`. Of the `r num(n_notc, 0)` uninfected, it wrongly flags `r num(n_notc_pos, 0)` and correctly clears `r num(n_notc_neg, 0)`. A negative result puts you among the `r num(n_c_neg + n_notc_neg, 0)` people who tested negative, of whom `r num(n_c_neg, 0)` are infected: `r num(n_c_neg, 0)`/`r num(n_c_neg + n_notc_neg, 0)` = `r pct(cov_post_neg, 2)`.
+Take the test from the opening (sensitivity `r pct(sens, 0)`, specificity `r pct(spec, 0)`), now used for an infection, and someone with cold symptoms who tests negative, in a setting where `r pct(cov_prev, 0)` of people with such symptoms have the infection. Of `r num(n_people, 0)` such people, `r num(n_c, 0)` are infected and `r num(n_notc, 0)` are not. Of the `r num(n_c, 0)` infected, the test catches `r num(n_c_pos, 0)` and misses `r num(n_c_neg, 0)`. Of the `r num(n_notc, 0)` uninfected, it wrongly flags `r num(n_notc_pos, 0)` and correctly clears `r num(n_notc_neg, 0)`. A negative result puts you among the `r num(n_c_neg + n_notc_neg, 0)` people who tested negative, of whom `r num(n_c_neg, 0)` are infected: `r num(n_c_neg, 0)`/`r num(n_c_neg + n_notc_neg, 0)` = `r pct(cov_post_neg, 2)`.
 
 ```{r}
 #| label: fig-frequency-tree
@@ -368,7 +453,46 @@ ggplot() +
   theme_void()
 ```
 
-The answer is the one the odds form gives: prior odds of $1:9$, divided by about `r num(1 / bfn, 1)`, are odds of $1:`r num(cov_post_odds_inv, 1)`$ (exactly `r num(n_c_neg, 0)` : `r num(n_notc_neg, 0)`, the two highlighted leaves), a probability of `r pct(cov_post_neg, 2)`. The tree shows the same formula: the base rate is the first split, sensitivity and specificity are the second, and the posterior is a share of the right-hand column.
+The answer is the one the odds form gives: prior odds of $1:`r num(1 / prob_to_odds(cov_prev), 0)`$, divided by about `r num(1 / bfn, 1)`, are odds of $1:`r num(cov_post_odds_inv, 1)`$ (exactly `r num(n_c_neg, 0)` : `r num(n_notc_neg, 0)`, the two highlighted leaves), a probability of `r pct(cov_post_neg, 2)`. The tree shows the same formula: the base rate is the first split, sensitivity and specificity are the second, and the posterior is a share of the right-hand column.
+
+```{r}
+#| label: exam-example
+#| echo: false
+# Translated from the Lucerne Statistik I exercises (Übung 5), extended to both results
+p_fail          <- 0.20   # share of students who fail the exam
+p_ex_given_pass <- 0.90   # did all exercises, among those who pass
+p_ex_given_fail <- 0.30   # did all exercises, among those who fail
+exam_prior_odds <- (1 - p_fail) / p_fail
+exam_bf_did     <- p_ex_given_pass / p_ex_given_fail
+exam_bf_didnt   <- (1 - p_ex_given_pass) / (1 - p_ex_given_fail)
+exam_post_did   <- update(1 - p_fail, exam_bf_did)
+exam_post_didnt <- update(1 - p_fail, exam_bf_didnt)
+# the same as counts of 1,000 students
+n_st <- 1000
+n_pass <- n_st * (1 - p_fail);            n_fail <- n_st * p_fail
+n_pass_did <- n_pass * p_ex_given_pass;   n_pass_didnt <- n_pass - n_pass_did
+n_fail_did <- n_fail * p_ex_given_fail;   n_fail_didnt <- n_fail - n_fail_did
+stopifnot(all.equal(exam_post_did, n_pass_did / (n_pass_did + n_fail_did)),
+          all.equal(exam_post_didnt, n_pass_didnt / (n_pass_didnt + n_fail_didnt)))
+```
+
+::: {.check}
+**Check yourself.** In a typical year, `r pct(p_fail, 0)` of students fail an introductory statistics exam. Of the students who pass, `r pct(p_ex_given_pass, 0)` worked through all the weekly exercises; of the students who fail, `r pct(p_ex_given_fail, 0)` did. Treat "did all the exercises" as a test result for passing (which share plays the part of the sensitivity, and which of 1 − specificity?). What are the Bayes factors for passing of "did all the exercises" and of "did not", and what is the probability of passing in each case? Work it out before you open the answer, once with odds and once by counting `r num(n_st, 0)` students.
+
+:::: {.callout-tip collapse="true" title="Answer"}
+The prior odds belong to the hypothesis in the question, passing: `r pct(1 - p_fail, 0)` against `r pct(p_fail, 0)`, not the other way round. In the language of the test, "sensitivity" is the share of passing students who did all the exercises (`r pct(p_ex_given_pass, 0)`), and "specificity" is the share of failing students who did not (`r pct(1 - p_ex_given_fail, 0)`).
+
+| | With odds | By counting `r num(n_st, 0)` students |
+|---|---|---|
+| Before | Prior odds of passing `r pct(1 - p_fail, 0)` : `r pct(p_fail, 0)` = `r num(exam_prior_odds, 0)` | `r num(n_pass, 0)` pass, `r num(n_fail, 0)` fail |
+| Did all the exercises | BF = `r num(p_ex_given_pass, 2)` / `r num(p_ex_given_fail, 2)` = `r num(exam_bf_did, 0)`; posterior odds `r num(exam_prior_odds, 0)` × `r num(exam_bf_did, 0)` = `r num(exam_prior_odds * exam_bf_did, 0)`, a probability of `r pct(exam_post_did)` | `r num(n_pass_did, 0)` passing and `r num(n_fail_did, 0)` failing students did; `r num(n_pass_did, 0)` / `r num(n_pass_did + n_fail_did, 0)` = `r pct(exam_post_did)` |
+| Did not | BF = `r num(1 - p_ex_given_pass, 2)` / `r num(1 - p_ex_given_fail, 2)` = `r num(exam_bf_didnt, 3)`; posterior odds `r num(exam_prior_odds * exam_bf_didnt, 3)`, a probability of `r pct(exam_post_didnt)` | `r num(n_pass_didnt, 0)` passing and `r num(n_fail_didnt, 0)` failing students did not; `r num(n_pass_didnt, 0)` / `r num(n_pass_didnt + n_fail_didnt, 0)` = `r pct(exam_post_didnt)` |
+
+A common slip is to take the Bayes factor of "did not" as one over `r num(exam_bf_did, 0)`. It is `r num(exam_bf_didnt, 3)`, not `r num(1 / exam_bf_did, 3)`, because the two results depend on different shares, as with the `r pct(0.6, 0)` / `r pct(0.995, 1)` test in the Bayes-factor section. Skipping exercises is the stronger signal here: it divides the odds by `r num(1 / exam_bf_didnt, 1)`, while doing them multiplies the odds by only `r num(exam_bf_did, 0)`. This says nothing about whether the exercises *cause* passing. The Bayes factor only describes how differently the two groups behave.
+
+Reread: [The Bayes factor: how much a result should move you](#the-bayes-factor-how-much-a-result-should-move-you) for the two formulas, and the frequency tree above for the counting route.
+::::
+:::
 
 ## Evidence from a measurement, not a yes-or-no result
 
@@ -387,20 +511,25 @@ sleep_bf <- function(x) {
 }
 bf_obs    <- sleep_bf(sleep_obs)
 post_obs  <- update(sleep_prior, bf_obs)
-bf_short  <- sleep_bf(5.5)
-bf_long   <- sleep_bf(7.5)
+sleep_x_short <- 5.5
+sleep_x_long  <- 7.5
+bf_short  <- sleep_bf(sleep_x_short)
+bf_long   <- sleep_bf(sleep_x_long)
+# where the two curves cross (BF = 1) between the group means
+sleep_cross <- uniroot(\(x) sleep_bf(x) - 1,
+                       c(sleep_dep[["mean"]], sleep_none[["mean"]]))$root
 ```
 
-So far every observation has been binary: positive or negative, symptom or no symptom. Most data in psychology are not. Suppose a large study found that people with depression sleep on average `r sleep_dep[["mean"]]` hours a night (variance `r sleep_dep[["var"]]`) and people without depression `r sleep_none[["mean"]]` hours (variance `r sleep_none[["var"]]`), both roughly normally distributed. A patient reports `r sleep_obs` hours on average over the last four weeks, and the base rate of depression among patients like them is `r pct(sleep_prior, 0)`. What does the sleep report tell you?
+So far every observation has been binary: positive or negative, symptom or no symptom. Most data in psychology are not. Suppose a large study found that people with depression sleep on average `r sleep_dep[["mean"]]` hours a night (variance `r sleep_dep[["var"]]`) and people without depression `r sleep_none[["mean"]]` hours (variance `r sleep_none[["var"]]`), both roughly normally distributed across people. A patient reports sleeping `r sleep_obs` hours a night on average over the last four weeks, and the base rate of depression among patients like them is `r pct(sleep_prior, 0)`. What does the sleep report tell you?
 
-The Bayes factor is still a ratio of two predictions: how well did each hypothesis predict a report of `r sleep_obs` hours? For a continuous measurement, the prediction of each hypothesis is a probability *density*, so the Bayes factor is the ratio of the heights of the two curves at the observed value (@fig-sleep). A density is not itself a probability (the probability of exactly 6.5000 hours is zero), but the height of the curve tells you how much probability sits in a tiny interval around 6.5 hours, and that interval is the same width under both hypotheses, so it cancels in the ratio.
+The Bayes factor is still a ratio of two predictions: how well did each hypothesis predict a report of `r sleep_obs` hours? For a continuous measurement, the prediction of each hypothesis is a probability *density*, so the Bayes factor is the ratio of the heights of the two curves at the observed value (@fig-sleep). A density is not itself a probability (the probability of exactly 6.5000 hours is zero), but the height of the curve tells you how much probability sits in a tiny interval around 6.5 hours, and that interval is the same width under both hypotheses, so it cancels in the ratio. Each height is a normal density with the group's mean and standard deviation; the study reports variances, so the standard deviations are $\sqrt{`r sleep_dep[["var"]]`}$ and $\sqrt{`r sleep_none[["var"]]`}$ (in R, `dnorm(x, mean, sd)`, as in the folded code above).
 
 ```{r}
 #| label: fig-sleep
 #| echo: false
 #| fig-height: 3.8
 #| fig-cap: "Predicted nightly sleep under two hypotheses: depression (red; mean 6.2 h, variance 0.4) and no depression (blue; mean 7.1 h, variance 0.5). At the reported 6.5 hours, the depression curve is higher; the ratio of the two heights is the Bayes factor."
-#| fig-alt: "Two overlapping bell curves over hours of sleep from 4 to 9.5. The red curve for depression peaks at 6.2 hours; the blue curve for no depression peaks at 7.1 hours. A vertical line at 6.5 hours meets the red curve slightly higher than the blue curve; a label gives the ratio of the two heights as 1.43."
+#| fig-alt: !expr 'sprintf("Two overlapping bell curves over hours of sleep from 4 to 9.5. The red curve for depression peaks at 6.2 hours; the blue curve for no depression peaks at 7.1 hours. The curves cross at %s hours: below it the red curve is higher, above it the blue curve. A vertical line at 6.5 hours meets the red curve slightly higher than the blue curve; a label gives the ratio of the two heights as %s.", num(sleep_cross, 2), num(bf_obs, 2))'
 sleep_grid <- data.frame(h = seq(4, 9.5, length.out = 400))
 sleep_long <- rbind(
   data.frame(h = sleep_grid$h, group = "Depression",
@@ -430,9 +559,43 @@ ggplot(sleep_long, aes(h, dens, colour = group)) +
   theme(legend.position = "top")
 ```
 
-The Bayes factor is `r num(bf_obs, 2)`. Prior odds of $1:9$ times `r num(bf_obs, 2)` give a posterior probability of `r pct(post_obs)`, up from `r pct(sleep_prior, 0)`. The report is weak evidence: `r sleep_obs` hours is a plausible night for people in both groups, so neither hypothesis predicted it much better than the other. (The study reports variances, so the standard deviations of the two curves are $\sqrt{`r sleep_dep[["var"]]`}$ and $\sqrt{`r sleep_none[["var"]]`}$.)
+The Bayes factor is `r num(bf_obs, 2)`. Prior odds of $1:`r num(1 / prob_to_odds(sleep_prior), 0)`$ times `r num(bf_obs, 2)` give a posterior probability of `r pct(post_obs)`, up from `r pct(sleep_prior, 0)`. The report is weak evidence: at `r sleep_obs` hours the two curves are almost equally high, so neither hypothesis predicted it much better than the other.
 
-What is new here is that the Bayes factor depends on *which* value was observed. A report of 5.5 hours would have given a Bayes factor of `r num(bf_short, 1)`, and a report of 7.5 hours one of `r num(bf_long, 2)`, evidence *against* depression. With a binary test, there are only two possible results and so only two possible Bayes factors. With a measurement, every possible value has its own, read off the two curves.
+What is new here is that the Bayes factor depends on *which* value was observed. A report of `r sleep_x_short` hours would have given a Bayes factor of `r num(bf_short, 1)`, and a report of `r sleep_x_long` hours one of `r num(bf_long, 2)`, evidence *against* depression. With a binary test, there are only two possible results and so only two possible Bayes factors. With a measurement, every possible value has its own, read off the two curves. Where the curves cross, both hypotheses predicted the value equally well and the Bayes factor is 1; on either side of the crossing, the evidence favours the hypothesis whose curve is higher. Over the hours people actually sleep, these two curves cross once, at `r num(sleep_cross, 2)` hours.
+
+```{r}
+#| label: check-sleep
+#| echo: false
+sleep_x_check <- 7.0
+bf_check   <- sleep_bf(sleep_x_check)
+post_check <- update(sleep_prior, bf_check)
+```
+
+::: {.check}
+**Check yourself.** Another patient, from the same population, reports sleeping `r num(sleep_x_check, 1)` hours a night. What does this report say about depression?
+
+A) It is evidence for depression.
+B) It is evidence against depression.
+C) It is no evidence either way.
+D) It cannot be weighed before the base rate is known.
+
+*And why?* Pick one answer from A to D and one reason from (a) to (d).
+
+(a) `r num(sleep_x_check, 1)` hours is a plausible night's sleep in both groups.
+(b) Evidence for one patient depends on the base rate among such patients.
+(c) `r num(sleep_x_check, 1)` hours lies above the value where the two curves cross.
+(d) `r num(sleep_x_check, 1)` hours is below the average sleep of people without depression.
+
+:::: {.callout-tip collapse="true" title="Answer"}
+**B**, with reason (c). The Bayes factor is the ratio of the two heights at the observed value, `r num(bf_check, 2)`, so the report multiplies the odds of depression by `r num(bf_check, 2)` (the probability goes from `r pct(sleep_prior, 0)` to `r pct(post_check)`). The curves cross at `r num(sleep_cross, 2)` hours; above that the no-depression curve is higher, as at `r sleep_x_long` hours in the text.
+
+- A, reason (d): the average of one group is not the comparison. What counts is how well *each* hypothesis predicted `r num(sleep_x_check, 1)` hours, and at that value the no-depression curve is higher, even though `r num(sleep_x_check, 1)` is below its mean of `r sleep_none[["mean"]]`.
+- C, reason (a): plausible under both is not the same as equally probable under both. The Bayes factor is 1 only where the curves cross.
+- D, reason (b): the base rate is needed for the posterior, not for the evidence. The Bayes factor is read off the two curves alone, which is the point of writing Bayes' theorem in odds form.
+
+Reread: [Evidence from a measurement, not a yes-or-no result](#evidence-from-a-measurement-not-a-yes-or-no-result).
+::::
+:::
 
 This leads to the next post. Here the two hypotheses were two fixed curves. In most research questions the hypotheses are not two but infinitely many: every possible value of a mean, a difference, or a correlation is a hypothesis of its own, and each makes its own prediction for the data. Bayes' theorem still applies to every one of them in exactly the form above, and the result is a whole curve of posterior beliefs.
 
@@ -446,18 +609,68 @@ power <- 0.80
 bf_sig <- power / alpha
 true_share <- c(0.10, 0.50)
 post_sig <- update(true_share, bf_sig)
+# a field of long shots: less power, fewer true hypotheses
+ls_power <- 0.50
+ls_share <- 0.05
+ls_bf    <- ls_power / alpha
+ls_post  <- update(ls_share, ls_bf)
 ```
 
 The odds form separates two things that are easy to run together: the evidence a result carries, which belongs to the data and the hypotheses, and what you believe after it, which also depends on what you believed before. Two people who agree on what each hypothesis predicts will agree on the Bayes factor, and can still end up with different posteriors because they started from different priors.
 
-The same calculation can be applied, roughly, to significance tests. Treat "the result was significant" as a positive test result. If the tested effect is real, its probability is the power of the study, say `r pct(power, 0)` (the sensitivity of the procedure); if there is no effect, its probability is the significance level $\alpha$ = `r num(alpha, 2)` (the false-positive rate). The Bayes factor of a significant result is then `r num(power, 2)` / `r num(alpha, 2)` = `r num(bf_sig, 0)`. If half of the hypotheses a field tests are true (prior odds 1), a significant result means posterior odds of `r num(bf_sig, 0)`, a `r pct(post_sig[2])` chance that the effect is real. If one in ten is (prior odds $1:9$), the posterior odds are `r num(bf_sig, 0)`/9 and the chance is `r pct(post_sig[1])`. The base rate of true hypotheses matters for p-values as much as the base rate of a disease matters for a test. This calculation throws away most of the information in the data (it uses only "significant or not", not the size of the effect or the exact p-value), and the next post looks more carefully at what a p-value does and does not say.
+The same calculation can be applied, roughly, to significance tests. Treat "the result was significant" as a positive test result. If the tested effect is real, its probability is the power of the study for an assumed effect size, say `r pct(power, 0)` (the sensitivity of the procedure); if there is no effect, its probability is the significance level $\alpha$ = `r num(alpha, 2)` (the false-positive rate). The Bayes factor of a significant result is then `r num(power, 2)` / `r num(alpha, 2)` = `r num(bf_sig, 0)`. If half of the hypotheses a field tests are true (prior odds 1), a significant result means posterior odds of `r num(bf_sig, 0)`, a `r pct(post_sig[2])` chance that the effect is real. If one in ten is (prior odds $1:`r num(1 / prob_to_odds(true_share[1]), 0)`$), the posterior odds are `r num(bf_sig, 0)`/`r num(1 / prob_to_odds(true_share[1]), 0)` and the chance is `r pct(post_sig[1])`.
+
+With less power and longer shots, the picture turns: at `r pct(ls_power, 0)` power the Bayes factor is `r num(ls_power, 2)` / `r num(alpha, 2)` = `r num(ls_bf, 0)`, and if one in `r num(1 / ls_share, 0)` tested hypotheses is true (prior odds $1:`r num(1 / prob_to_odds(ls_share), 0)`$), a significant effect is real with a probability of only `r pct(ls_post)`. It is then more likely a false positive than not. Whether a significant effect is probably real therefore depends on the power and on the share of true hypotheses; a significant result alone does not settle it. None of these numbers is `r pct(1 - alpha, 0)`. $\alpha$ is the probability of a significant result *if there is no effect*; the probability that a significant effect is real is a different quantity. The base rate of true hypotheses matters for p-values as much as the base rate of a disease matters for a test. This calculation throws away most of the information in the data (it uses only "significant or not", not the size of the effect or the exact p-value), and the next post looks more carefully at what a p-value does and does not say.
+
+```{r}
+#| label: check-kprim
+#| echo: false
+kp_spec_new <- 0.999
+kp_sens_new <- 0.99
+kp_spec_up <- update(base_rates[["screening"]], bf_pos(sens, kp_spec_new))
+kp_sens_up <- update(base_rates[["screening"]], bf_pos(kp_sens_new, spec))
+kp_clinics <- c(low = 0.05, high = 0.20)
+kp_clin_neg <- update(kp_clinics, bfn)
+kp_neg_threshold <- 0.01
+kp_group <- 0.30
+kp_group_neg <- update(kp_group, bfn)
+kp_power <- 0.35
+kp_share <- 0.10
+kp_bf    <- kp_power / alpha
+kp_post  <- update(kp_share, kp_bf)
+```
+
+::: {.check}
+**Check yourself.** Take the test from this post (sensitivity `r pct(sens, 0)`, specificity `r pct(spec, 0)`) and the significance calculation above. True or false? For each false statement, work out the right number.
+
+1. Two clinics use this test. In one, `r pct(kp_clinics[["low"]], 0)` of patients have the condition; in the other, `r pct(kp_clinics[["high"]], 0)`. A negative result leaves a lower probability of having the condition in the first clinic.
+2. At the screening base rate, raising the specificity from `r pct(spec, 0)` to `r pct(kp_spec_new, 1)` does more for a positive result than raising the sensitivity from `r pct(sens, 0)` to `r pct(kp_sens_new, 0)`.
+3. In a group where `r pct(kp_group, 0)` have the condition, a negative result from this test leaves less than a `r pct(kp_neg_threshold, 0)` chance of having it.
+4. In a field where one in `r num(1 / kp_share, 0)` tested hypotheses is true and studies have `r pct(kp_power, 0)` power, a significant result ($\alpha$ = `r num(alpha, 2)`) makes it more likely than not that the effect is real.
+
+:::: {.callout-tip collapse="true" title="Answer"}
+1. **True.** The Bayes factor of a negative result is `r num(bfn, 3)` in both clinics; the prior differs. A negative result leaves `r pct(kp_clin_neg[["low"]], 2)` in the first clinic and `r pct(kp_clin_neg[["high"]], 2)` in the second.
+2. **True.** With few true cases, false positives among the many healthy people dominate, so the specificity matters most: `r pct(kp_spec_up)` with the better specificity, `r pct(kp_sens_up)` with the better sensitivity.
+3. **False.** A negative result divides the odds by `r num(1 / bfn, 1)`, but here the odds started at `r num(prob_to_odds(kp_group), 2)`; `r pct(kp_group_neg)` remain (among close contacts, `r pct(post_neg[["contact"]])`). A negative result reassures only as far as the base rate and the sensitivity allow.
+4. **False.** The Bayes factor of a significant result is `r num(kp_power, 2)` / `r num(alpha, 2)` = `r num(kp_bf, 0)`; prior odds of $1:`r num(1 / prob_to_odds(kp_share), 0)`$ times `r num(kp_bf, 0)` are `r num(kp_bf, 0)`:`r num(1 / prob_to_odds(kp_share), 0)`, a probability of `r pct(kp_post, 2)`. A significant result raised the odds, but from so low a start that a false positive is still the likelier explanation.
+
+Reread: [The same test at three base rates](#the-same-test-at-three-base-rates) and [What this already says about statistics](#what-this-already-says-about-statistics).
+::::
+:::
+
+## What to take away
+
+- The `r pct(sens, 0)` on the box is the sensitivity, $P(+ \mid C)$. The opening asked for the reverse, $P(C \mid +)$, and the missing ingredient was the base rate: at `r pct(screen_prev, 0)`, a positive result means `r pct(screen_post)`.
+- A result moves the odds by its Bayes factor: sensitivity / (1 − specificity) = `r num(bfp, 0)` for a positive result, (1 − sensitivity) / specificity = `r num(bfn, 3)` for a negative one. Prior odds of $1:`r num(screen_odds_inv, 0)`$ times `r num(bfp, 0)` give $`r num(bfp, 0)`:`r num(screen_odds_inv, 0)`$, which is `r pct(screen_post)`; counting `r num(n_open, 0)` people (`r num(open_true_pos, 0)` true and `r num(open_false_pos, 0)` false positives) gives the same number.
+- The Bayes factor stays the same, and what the result means changes with the base rate: the same positive result means `r pct(post_pos[["screening"]])` in the screening and `r pct(post_pos[["contact"]])` among close contacts, and a negative result among contacts still leaves `r pct(post_neg[["contact"]])`. A significant result is a test result of the same kind: with `r pct(ls_power, 0)` power and one true hypothesis in `r num(1 / ls_share, 0)`, it leaves the effect real with a probability of only `r pct(ls_post)`.
+- The screening test has two possible Bayes factors, one per result. A measurement has one at every value: the ratio of the heights of the two predicted curves. The `r sleep_obs` hours of sleep gave `r num(bf_obs, 2)`, weak evidence for depression; any report above the crossing at `r num(sleep_cross, 2)` hours counts against it.
 
 ::: {.callout-note collapse="true"}
 ## Under the hood: how the numbers in this post were computed
 
 - **What was computed:** posterior odds and probabilities for two competing hypotheses, Bayes factors as ratios of two probabilities (binary results) or two densities (sleep duration).
 - **How:** by hand. Every number is a product or a ratio; the R chunks and the explorer evaluate the same formulas.
-- **Where that stops working:** as soon as the hypotheses form a continuum (post 2), the "probability of the data" turns into an average over all of them, an integral that is easy for simple models and impossible to do by hand for most realistic ones. How computers get around that is the subject of post 5.
+- **Where that stops working:** as soon as the hypotheses form a continuum (post 2), the overall probability of the result turns into an average over all of them, an integral that is easy for simple models and impossible to do by hand for most realistic ones. How computers get around that is the subject of post 5.
 :::
 
 ## Where this goes next
