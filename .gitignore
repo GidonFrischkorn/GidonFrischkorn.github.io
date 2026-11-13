@@ -19,3 +19,6 @@
 
 # private application CV variants (rendered next to the source; never publish)
 /cv/cv-de-data.pdf
+
+# Quarto VS Code extension scratch files
+**/.vdoc.*
