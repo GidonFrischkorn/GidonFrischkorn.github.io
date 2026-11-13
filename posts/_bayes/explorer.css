@@ -72,3 +72,26 @@ body.quarto-dark .explorer form button:hover {
   border-color: #2780e3 !important;
   color: #ffffff !important;
 }
+
+/* Teaching blocks (plan § 11c; template in _teaching-blocks.qmd).
+   Colours come from the Bootstrap variables, so light and dark mode follow the site theme. */
+.objectives {
+  border-left: 4px solid var(--bs-primary, #2780e3);
+  background: color-mix(in srgb, var(--bs-primary, #2780e3) 7%, transparent);
+  border-radius: 0 6px 6px 0;
+  padding: 0.7rem 1rem 0.3rem;
+  margin: 1.25rem 0 1.75rem;
+}
+.objectives > p:first-child { margin-bottom: 0.35rem; }
+.objectives ul { margin-bottom: 0.4rem; padding-left: 1.2rem; }
+
+.check, .explorer-task {
+  border: 1px solid #8a8f9440;
+  border-left: 4px solid var(--bs-success, #3fb618);
+  border-radius: 0 6px 6px 0;
+  padding: 0.75rem 1rem 0.1rem;
+  margin: 1.5rem 0;
+}
+.explorer-task { border-left-color: var(--bs-primary, #2780e3); margin-bottom: 0.75rem; }
+.check .callout, .explorer-task .callout { margin: 0.75rem 0; }
+.check ol, .check ul { margin-bottom: 0.6rem; }

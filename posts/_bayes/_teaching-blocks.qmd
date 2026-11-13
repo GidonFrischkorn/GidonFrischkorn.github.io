@@ -1,0 +1,108 @@
+<!--
+Template, not an include. Copy the blocks you need into a post and fill them in.
+Markup is fixed so that local/bayes-teach-audit.py can count the blocks
+(plan § 11c). Objectives come verbatim from plan § 12; do not invent new ones
+in a post, propose changes in the review sheet.
+
+Placement:
+  1. Objectives: directly under the italic series line.
+  2. Checks: at the end of the section that teaches the objective, before the
+     next H2. One check per objective; more where a section runs long (R4).
+  3. Explorer task: directly before the explorer's {.explorer} div. It replaces
+     the "Things to try" paragraph.
+  4. "What to take away": after the last content section, before the
+     "Under the hood" callout and "## Where this goes next".
+
+Check formats (compile-teaching-materials/references/mc-exams.md):
+  Typ A (one best answer, 4 options), Kprim (4 true/false statements),
+  two-tier (answer + reason), Typ B (matching), or a short calculation.
+  Distractors are the post's target misconceptions (plan § 12), options of
+  similar length, no "all/none of the above", no "always/never".
+  The answer says why the key is right AND why each distractor is wrong,
+  and names the section to reread. Numbers come from R chunks (`r ...`).
+-->
+
+<!-- 1. Objectives ------------------------------------------------------- -->
+
+::: {.objectives}
+**After this post you can**
+
+- explain …
+- compute …
+- predict …
+:::
+
+<!-- 2a. Check, Typ A or two-tier ---------------------------------------- -->
+
+::: {.check}
+**Check yourself.** <!-- the question, with a concrete case -->
+
+A) …
+B) …
+C) …
+D) …
+
+<!-- two-tier only: -->
+*And why?* (a) … (b) … (c) …
+
+:::: {.callout-tip collapse="true" title="Answer"}
+**C** (with reason b). <!-- why C is right, in one or two sentences -->
+
+- A: <!-- the misconception behind A, and why it fails -->
+- B: …
+- D: …
+
+Reread: [section name](#anchor).
+::::
+:::
+
+<!-- 2b. Check, Kprim ---------------------------------------------------- -->
+
+::: {.check}
+**Check yourself.** <!-- the case --> True or false?
+
+1. …
+2. …
+3. …
+4. …
+
+:::: {.callout-tip collapse="true" title="Answer"}
+1. **True.** …
+2. **False.** …
+3. **False.** …
+4. **True.** …
+::::
+:::
+
+<!-- 2c. Check, calculation ---------------------------------------------- -->
+
+::: {.check}
+**Check yourself.** <!-- the numbers --> What is …? Work it out before you open the answer.
+
+:::: {.callout-tip collapse="true" title="Answer"}
+<!-- the worked solution, step by step, numbers from R chunks -->
+::::
+:::
+
+<!-- 3. Explorer task ---------------------------------------------------- -->
+
+::: {.explorer-task}
+**Predict first.** <!-- a question about what the explorer will show, answerable from the text so far -->
+
+**Then try.** <!-- the exact settings to enter, in order -->
+
+:::: {.callout-tip collapse="true" title="What you should see"}
+<!-- the readouts at those settings (from R), and what they mean -->
+::::
+:::
+
+<!-- 4. Closing ------------------------------------------------------------ -->
+
+## What to take away
+
+<!-- One point per objective, in the same order, each returning to the opening
+case of the post. No new content. -->
+
+- …
+- …
+- …

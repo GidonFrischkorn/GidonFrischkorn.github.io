@@ -9,9 +9,10 @@ are copied to `_site/` only when a post references them.
 | `bayes-lib.js` | Dependency-free ES module with the explorer math (odds, Beta, normal, logistic, normal-normal, Savage–Dickey, exact LOO for known σ, seeded RNG, Metropolis, leapfrog/HMC, chain summaries). |
 | `bayes-lib.test.mjs` | `node posts/_bayes/bayes-lib.test.mjs`. Reference values come from R (the R expression is next to each assertion). Run it whenever the library changes. |
 | `theme.R` | Palette (`accent_blue`, `accent_red`, `text_grey`) and `theme_blog()`, copied from the normal-distribution post. Calls `theme_set()`. |
-| `explorer.css` | Transparent OJS input panel (light/dark). |
+| `explorer.css` | Transparent OJS input panel (light/dark), explorer boxes, and the teaching blocks (`.objectives`, `.check`, `.explorer-task`). |
 | `_series-nav.qmd` | "The series" section, included at the end of every post. Replace a title with a link once its post is published. |
 | `_under-the-hood.qmd` | Template for the collapsed "Under the hood" callout. Copy it into the post and fill it in; do not include it. |
+| `_teaching-blocks.qmd` | Template for the teaching blocks: objectives div, `.check` (question + collapsed "Answer"), `.explorer-task` (predict, try, collapsed "What you should see"), and "What to take away". Copy, do not include. The audit script in the gitignored `local/` counts these blocks, so keep the markup exact. |
 
 ## Wiring a post
 
