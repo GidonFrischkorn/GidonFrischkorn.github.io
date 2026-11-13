@@ -11,6 +11,15 @@ draft: true
 
 *This is post 2 of a series that builds Bayesian statistics from Bayes' theorem to measurement models. Each post stands on its own; the series index is at the end.*
 
+::: {.objectives}
+**After this post you can**
+
+- compute a posterior over a set of values as prior × likelihood, normalised, and the beta-binomial update Beta(a + k, b + n − k)
+- interpret a posterior's mean, 95% credible interval and P(θ > 0.5), and contrast the interval with a 95% confidence interval
+- identify what a p-value conditions on, and which conclusions it cannot support
+- explain why a model that allows every outcome predicts each particular outcome less well, using the marginal prediction p(Y)
+:::
+
 ```{r}
 #| label: setup
 #| echo: false
@@ -21,13 +30,20 @@ pct <- function(x, digits = 1) paste0(formatC(100 * x, format = "f", digits = di
 num <- function(x, digits = 2) formatC(x, format = "f", digits = digits, big.mark = ",")
 ```
 
-The [previous post](../2026-11-bayes-01-belief-updating/index.qmd) ended with a person who reported sleeping 6.5 hours a night and two hypotheses about them: depressed or not. Most research questions are not of that kind. How large is an effect? How strongly do two measures correlate? Each has infinitely many possible answers, and every one of them is a hypothesis of its own.
+```{r}
+#| label: opening
+#| echo: false
+open_k <- 7; open_n <- 10                               # the coin used throughout the post
+p_open <- binom.test(open_k, open_n, p = 0.5)$p.value   # two-sided test of "the coin is fair"
+```
 
-This post applies Bayes' theorem to all of them at once. The result is a *posterior distribution*, a curve that says how plausible each possible value is after seeing the data. Getting there takes three steps: from two hypotheses to three, from three to a grid of many, and from a grid to a continuum. Along the way: how to summarise a posterior, and what a p-value says by comparison.
+The [previous post](../2026-11-bayes-01-belief-updating/index.qmd) ended with a person who reported sleeping 6.5 hours a night and two hypotheses about them: depressed or not. Most research questions have more than two possible answers. Here is a small one. You flip a coin `r open_n` times and get `r open_k` heads. How biased is the coin? Its *bias*, the probability that it lands heads, could be any number between 0 and 1, and every one of those numbers is a hypothesis of its own. A significance test of "the coin is fair" gives $p$ = `r num(p_open, 2)`. Does that tell you how plausible a fair coin is now, or a bias of 0.7? And do `r open_k` heads in `r open_n` count for or against a fair coin? Write down your answers before you read on.
+
+This post applies Bayes' theorem to all the possible values of the bias at once. The result is a *posterior distribution*, a curve that says how plausible each value is after seeing the data. Getting there takes three steps: from two hypotheses to three, from three to a grid of many, and from a grid to a continuum. Along the way: how to summarise a posterior, and what the p-value says by comparison.
 
 ## Two meanings of "probability"
 
-In the previous post, every probability could be read as a frequency: a sensitivity of 90% means that 90 of every 100 people with the condition test positive. Now take one particular coin and its *bias*, the probability that it lands heads. A statement such as "the probability that this coin's bias is above 0.5 is 90%" is a different kind of number. There is only one coin, and its bias either is above 0.5 or it is not. Classical (frequentist) statistics therefore never puts a probability on a hypothesis or a parameter, only on data, given a hypothesis.
+In the previous post, every probability could be read as a frequency: a sensitivity of 90% means that 90 of every 100 people with the condition test positive. Now take one particular coin and its bias. A statement such as "the probability that this coin's bias is above 0.5 is 90%" is a different kind of number. There is only one coin, and its bias either is above 0.5 or it is not. Classical (frequentist) statistics therefore never puts a probability on a hypothesis or a parameter, only on data, given a hypothesis.
 
 Bayesian statistics uses a second meaning: probability as a degree of belief, or plausibility, given the information you have. A probability then describes the state of your knowledge, not a property of the coin. McElreath puts it bluntly: "randomness is always a property of information, never of the real world" [@mcelreathStatisticalRethinkingBayesian2020, p. 50]. Once probability means plausibility, hypotheses and parameters can have probabilities, and Bayes' theorem becomes a rule for updating them.
 
@@ -51,15 +67,14 @@ bf_head <- coins[["heads_trick"]] / coins[["fair"]]                # BF of one h
 bf_tail <- (1 - coins[["heads_trick"]]) / (1 - coins[["fair"]])    # BF of one tail
 odds_ht_fair <- cum_lik[, "heads_trick"] / cum_lik[, "fair"]       # prior odds are 1
 n_h5  <- sum(is_h[1:5]);  n_h10 <- sum(is_h)
+stopifnot(n_h10 == open_k, length(flips) == open_n)   # the flips from the opening
 ```
 
-A shop for magicians sells three kinds of coins: fair coins, and two kinds of trick coins, one that lands heads `r pct(coins[["heads_trick"]], 0)` of the time and one that lands tails `r pct(1 - coins[["tails_trick"]], 0)` of the time. A friend gives you a coin from this shop but does not say which kind. With no other information, give each kind a prior probability of 1/3. Then flip.
+Start with a simpler version of the opening question. Suppose the coin came from a shop for magicians that sells three kinds of coins: fair coins, and two kinds of trick coins, one that lands heads `r pct(coins[["heads_trick"]], 0)` of the time and one that lands tails `r pct(1 - coins[["tails_trick"]], 0)` of the time. A friend gave you the coin but did not say which kind it is. With no other information, give each kind a prior probability of 1/3. Then flip.
 
-The odds form from the previous post handles this directly. Compare "heads trick" with "fair". A head is predicted with probability `r coins[["heads_trick"]]` by the trick coin and `r coins[["fair"]]` by the fair one, so each head has a Bayes factor of `r coins[["heads_trick"]]` / `r coins[["fair"]]` = `r num(bf_head, 1)` for the trick coin. A tail has probability `r 1 - coins[["heads_trick"]]` against `r 1 - coins[["fair"]]`, a Bayes factor of `r num(bf_tail, 1)`. Each flip multiplies the odds by one of these two numbers.
+The odds form from the previous post compares two of them directly, say "heads trick" against "fair". A head has probability `r coins[["heads_trick"]]` under the trick coin and `r coins[["fair"]]` under the fair one, a Bayes factor of `r num(bf_head, 1)`; a tail has `r 1 - coins[["heads_trick"]]` against `r 1 - coins[["fair"]]`, a Bayes factor of `r num(bf_tail, 1)`. Each flip multiplies the odds by one of these two numbers. Say the ten flips from the opening came in the order `r paste(flips[1:5], collapse = " ")` and then `r paste(flips[6:10], collapse = " ")`. After the first five, the odds of "heads trick" against "fair" have gone from 1 to $`r bf_head`^`r n_h5` \times `r bf_tail`$ = `r num(odds_ht_fair[6], 2)`; after all ten, they are `r num(odds_ht_fair[11], 2)`.
 
-Say the ten flips are `r paste(flips[1:5], collapse = " ")` and then `r paste(flips[6:10], collapse = " ")`: `r n_h10` heads in total. After the first five (`r n_h5` heads, `r 5 - n_h5` tail), the odds of "heads trick" against "fair" have gone from 1 to $`r bf_head`^`r n_h5` \times `r bf_tail`$ = `r num(odds_ht_fair[6], 2)`; after all ten, they are `r num(odds_ht_fair[11], 2)`.
-
-With three hypotheses, the odds between two of them do not give the probabilities directly, but the recipe is the same: multiply each coin's prior by the probability it assigned to the observed flips, then divide by the sum so that the three results add up to one. The three coins assigned the ten flips probabilities of `r signif(cum_lik[11, "tails_trick"], 2)` (tails trick), `r signif(cum_lik[11, "fair"], 2)` (fair), and `r signif(cum_lik[11, "heads_trick"], 2)` (heads trick). Each is multiplied by the same prior of 1/3, so the posterior probabilities are these three numbers divided by their sum. @fig-magician shows this calculation after every flip.
+With three hypotheses, the odds between two of them do not give the probabilities directly, but the recipe is the same: multiply each coin's prior by the probability it assigned to the observed flips, then divide by the sum so that the three results add up to one. Each coin's probability for the ten flips is the product of its ten single-flip probabilities: `r format(signif(cum_lik[11, "tails_trick"], 2), scientific = FALSE)` (tails trick), `r format(signif(cum_lik[11, "fair"], 2), scientific = FALSE)` (fair), and `r format(signif(cum_lik[11, "heads_trick"], 2), scientific = FALSE)` (heads trick). Each is multiplied by the same prior of 1/3, so the posterior probabilities are these three numbers divided by their sum. @fig-magician shows this calculation after every flip.
 
 ```{r}
 #| label: fig-magician
@@ -87,6 +102,26 @@ ggplot(magician_long, aes(flip, prob, colour = coin)) +
 
 After ten flips with `r n_h10` heads, the heads-trick coin has a posterior probability of `r pct(post3[11, "heads_trick"])`, the fair coin `r pct(post3[11, "fair"])`, and the tails-trick coin `r pct(post3[11, "tails_trick"], 2)`. Updating after five flips and then again after five more gives the same answer as updating once after all ten: the posterior after the first batch becomes the prior for the second.
 
+```{r}
+#| label: check-three-heads
+#| echo: false
+ca_lik  <- coins^3                        # P(H, H, H | coin)
+ca_post <- ca_lik * prior3 / sum(ca_lik * prior3)
+```
+
+::: {.check}
+**Check yourself.** Another coin from the same shop, again with a prior of 1/3 for each kind, lands heads three times in a row. What is the posterior probability of each kind of coin? Work it out before you open the answer.
+
+:::: {.callout-tip collapse="true" title="Answer"}
+Multiply each prior by the probability the coin gives to three heads, then divide by the sum.
+
+1. Likelihoods: `r coins[["tails_trick"]]`^3^ = `r num(ca_lik[["tails_trick"]], 3)` (tails trick), `r coins[["fair"]]`^3^ = `r num(ca_lik[["fair"]], 3)` (fair), `r coins[["heads_trick"]]`^3^ = `r num(ca_lik[["heads_trick"]], 3)` (heads trick).
+2. Times the prior of 1/3 each, and divided by the sum of the three products. The 1/3 cancels, so the posterior is each likelihood divided by `r num(sum(ca_lik), 3)`: `r pct(ca_post[["tails_trick"]])`, `r pct(ca_post[["fair"]])`, and `r pct(ca_post[["heads_trick"]])`.
+
+If you got numbers that do not add up to 100%, the normalising step is missing. Reread: [The magician's coin: three hypotheses](#the-magicians-coin-three-hypotheses).
+::::
+:::
+
 ## Many hypotheses: a grid of possible values
 
 ```{r}
@@ -97,7 +132,7 @@ ways   <- (4 * theta5) * (4 * (1 - theta5)) * (4 * theta5)
 stopifnot(all.equal(ways / 4^3, theta5^2 * (1 - theta5)))   # counts are the likelihood times 64
 ```
 
-The magician's shop is unusually tidy. A real coin can have any bias between 0 and 1, so the number of hypotheses is not three but infinitely many. The bias is a *parameter*, and from here on $\theta$ (theta) stands for it. The probability each coin assigned to the observed flips, which did all the work above, has a name: the *likelihood* of that hypothesis, the probability of the data given the hypothesis.
+The magician's shop is unusually tidy. A real coin can have any bias between 0 and 1, so the number of hypotheses is not three but infinitely many. The bias is a *parameter*, and from here on $\theta$ (theta) stands for it. The probability each coin assigned to the observed flips, which did all the work above, has a name: the *likelihood* of that hypothesis, the probability of the data given the hypothesis. From here on the data are the number of heads. For `r open_k` heads in `r open_n` flips and a bias $\theta$, the likelihood is the *binomial* probability: $\theta^{`r open_k`}(1-\theta)^{`r open_n - open_k`}$ for one particular order of heads and tails, times the `r choose(open_n, open_k)` orders in which `r open_k` heads can fall among `r open_n` flips (R: `choose(10, 7)`).
 
 *Grid approximation* handles many hypotheses the same way the three coins were handled: choose a set of candidate values $\theta_1, \theta_2, \ldots$ (the grid), compute prior × likelihood at each one, and divide by the sum, so that the posterior probabilities over the grid add up to one. That is Bayes' theorem in its usual form, with the sum over the grid in the denominator:
 
@@ -117,6 +152,7 @@ The second chapter of *Statistical Rethinking* [@mcelreathStatisticalRethinkingB
 a0 <- 2.5; b0 <- 1          # prior: Beta(2.5, 1), leaning slightly towards heads
 k  <- 7;   n  <- 10         # data: 7 heads in 10 flips
 a1 <- a0 + k; b1 <- b0 + n - k   # exact posterior: Beta(9.5, 4)
+prior_gt05 <- 1 - pbeta(0.5, a0, b0)   # the prior's mass above 0.5
 
 grid_posterior <- function(n_points) {
   theta <- seq(0, 1, length.out = n_points)
@@ -128,7 +164,7 @@ grid_means <- sapply(grids, function(g) sum(g$theta * g$prob))
 exact_mean <- a1 / (a1 + b1)
 ```
 
-Take a concrete case, borrowed from @rouderTeachingBayesTheorem2017: 7 heads in `r n` flips. For the prior, they use a Beta(`r a0`, `r b0`) distribution: a distribution over values of $\theta$ between 0 and 1 that leans gently toward coins favouring heads (the next section explains Beta distributions). For this example, the exact posterior can also be computed with a formula (also in the next section), which shows how good the grid is. @fig-grid compares grids of 5, 20, and 100 points with the exact posterior curve. Five points give only a rough sketch of the shape, although even they put the posterior mean at `r num(grid_means[1], 3)`, close to the exact `r num(exact_mean, 3)`. With 20 points the mean is `r num(grid_means[2], 3)`, and the dots already follow the curve.
+Back to the opening coin, now with any bias allowed: `r k` heads in `r n` flips, which is also the example in @rouderTeachingBayesTheorem2017. For the prior, they use a Beta(`r a0`, `r b0`) distribution, which leans toward coins favouring heads (`r pct(prior_gt05, 0)` of its mass lies above 0.5); the next section explains Beta distributions and gives the exact posterior, which shows how good the grid is. @fig-grid compares grids of 5, 20, and 100 points with it. Even five points put the posterior mean at `r num(grid_means[1], 3)`, close to the exact `r num(exact_mean, 3)`; with 20, the dots follow the curve.
 
 ```{r}
 #| label: fig-grid
@@ -154,17 +190,11 @@ ggplot(grid_df, aes(theta, density)) +
   labs(x = "Probability of heads", y = "Posterior density")
 ```
 
-```{r}
-#| label: grid-cost
-#| echo: false
-grid_cost <- 100^c(1, 2, 3, 10)
-```
-
-In one dimension the grid is cheap. Its problem is the number of dimensions. A model with two parameters needs a grid point for every combination of values: with 100 values per parameter, that is `r num(grid_cost[2], 0)` points; with three parameters, `r num(grid_cost[3], 0)`; with ten, $10^{20}$. Even a modest regression has more than ten parameters. Post 5 looks at how computers get around this.
+In one dimension the grid is cheap; with many parameters it is not (see "Under the hood" at the end).
 
 ## From a grid to a continuum
 
-If the grid gets finer and finer, the probabilities at the grid points turn into a probability *density*: a curve over all values between 0 and 1, whose area (not height) gives probabilities, so a density can be larger than 1. The sum in the denominator turns into an integral, which is the continuous version of adding up over all values. Bayes' theorem then reads (with a lower-case $p$ for densities)
+If the grid gets finer and finer, the probabilities at the grid points turn into a probability *density*: a curve over all values between 0 and 1, whose area (not height) gives probabilities, so a density can be larger than 1, and a single value, which has no width, has probability 0. The sum in the denominator turns into an integral, which is the continuous version of adding up over all values. Bayes' theorem then reads (with a lower-case $p$ for densities)
 
 $$
 p(\theta \mid Y) = \frac{p(Y \mid \theta)\, p(\theta)}{p(Y)}, \qquad p(Y) = \int_0^1 p(Y \mid \theta)\, p(\theta)\, d\theta,
@@ -175,6 +205,24 @@ where $Y$ stands for the data, $p(\theta)$ is the prior density, $p(Y \mid \thet
 For a probability like a coin's bias, the usual prior is a *Beta distribution*. A Beta($a$, $b$) distribution lives on the interval from 0 to 1, has mean $a/(a+b)$, and gets narrower as $a + b$ grows. A convenient way to read it: $a$ and $b$ behave roughly like heads and tails you had already seen before the experiment started (the reading gets loose for values below 1). Beta(1, 1) is flat. Beta(20, 20) is concentrated around 0.5 ("probably fair"). Beta(0.5, 0.5) is U-shaped, putting most of its weight near 0 and 1 ("probably a strongly biased coin, but I don't know which way").
 
 The Beta distribution has a property that makes it a good teaching example: with a Beta($a$, $b$) prior and $k$ heads in $n$ flips, the posterior is again a Beta distribution, Beta($a + k$, $b + n - k$). The heads are added to $a$ and the tails to $b$. For the example above, Beta(`r a0`, `r b0`) and `r k` heads in `r n` flips give Beta(`r a1`, `r b1`), the grey curve in @fig-grid. This shortcut works only for particular combinations of prior and likelihood, called *conjugate* pairs, where the posterior belongs to the same family of distributions as the prior; for most models, the posterior has to be approximated.
+
+```{r}
+#| label: check-beta-update
+#| echo: false
+cb_a <- 2; cb_b <- 2; cb_k <- 6; cb_n <- 8
+cb_a1 <- cb_a + cb_k; cb_b1 <- cb_b + cb_n - cb_k
+cb_mean <- cb_a1 / (cb_a1 + cb_b1)
+```
+
+::: {.check}
+**Check yourself.** Another coin: your prior for its bias is Beta(`r cb_a`, `r cb_b`), and it lands heads `r cb_k` times in `r cb_n` flips. Which Beta distribution is the posterior, and what is its mean? Has the mean moved from the prior's toward the share of heads in the data, or past it? Work it out before you open the answer.
+
+:::: {.callout-tip collapse="true" title="Answer"}
+Add the heads to $a$ and the tails to $b$: Beta(`r cb_a` + `r cb_k`, `r cb_b` + `r cb_n - cb_k`) = Beta(`r cb_a1`, `r cb_b1`). Its mean is `r cb_a1` / (`r cb_a1` + `r cb_b1`) = `r num(cb_mean, 3)`. The prior's mean was `r num(cb_a / (cb_a + cb_b), 1)` and the share of heads in the data `r num(cb_k / cb_n, 2)`: the posterior mean lies between the two, closer to the data, because the data (`r cb_n` flips) weigh more than the prior ($a + b$ = `r cb_a + cb_b`). It never goes past the data's share.
+
+If you added `r cb_k` to $a$ and `r cb_n` to $b$, you added all flips as tails; $b$ gets only the $n - k$ tails. Reread: [From a grid to a continuum](#from-a-grid-to-a-continuum).
+::::
+:::
 
 ### Bayes' theorem as an updating factor
 
@@ -192,6 +240,7 @@ stopifnot(all.equal(pts_tab$uf, pts_tab$lik / p_Y))   # the two sides of the rat
 # where the data increased plausibility (uf > 1), and where they cut it tenfold (uf < 0.1)
 uf_one   <- sapply(list(c(0.3, 0.7), c(0.8, 0.99)), function(r) uniroot(function(t) uf(t) - 1, r)$root)
 uf_tenth <- uniroot(function(t) uf(t) - 0.1, c(0.2, 0.5))$root
+uf_07 <- uf(0.7); uf_05 <- uf(0.5)
 ```
 
 @rouderTeachingBayesTheorem2017 recommend dividing both sides of Bayes' theorem by the prior:
@@ -202,9 +251,14 @@ $$
 \underbrace{\frac{p(Y \mid \theta)}{p(Y)}}_{\text{relative predictive accuracy}}.
 $$
 
-Take the left side first, the *updating factor*. It says by how much the data changed the plausibility of a value of $\theta$. At $\theta = `r pts[1]`$, the prior density is `r num(pts_tab$prior[1], 2)` and the posterior density `r num(pts_tab$post[1], 2)`; `r num(pts_tab$post[1], 2)` / `r num(pts_tab$prior[1], 2)` is about `r num(pts_tab$uf[1], 1)`, so the data made this value twice as plausible. At $\theta = `r pts[2]`$, the factor is `r num(pts_tab$uf[2], 3)`: the data made this value about 1 / `r num(pts_tab$uf[2], 3)` = `r round(1 / pts_tab$uf[2])` times *less* plausible. The right side says why. The numerator, $p(Y \mid \theta)$, is how probable 7 heads in 10 flips are if the bias is exactly $\theta$. The denominator, $p(Y)$, is how probable 7 heads in 10 flips were *before* the data came in, averaging over all values of $\theta$, weighted by the prior. Rouder and Morey call it the *marginal prediction*; it is the integral from the previous section, which for a Beta prior has a formula (in the code above), and its value here is `r num(p_Y, 3)`. A value of $\theta$ gains plausibility exactly when it predicted the observed data better than this average did, and the ratio on the right is that comparison: how much better (or worse) the value predicted the data than the prior did on average.
+Take the left side first, the *updating factor*. It says by how much the data changed the plausibility of a value of $\theta$. The right side says why. The numerator, $p(Y \mid \theta)$, is how probable `r k` heads in `r n` flips are if the bias is exactly $\theta$. The denominator, $p(Y)$, is how probable `r k` heads in `r n` flips were *before* the data came in, averaging over all values of $\theta$, weighted by the prior. Rouder and Morey call it the *marginal prediction*; it is the integral from the previous section (for a Beta prior it has a closed formula, in the folded code above), here `r num(p_Y, 3)`. A value of $\theta$ gains plausibility exactly when it predicted the observed data better than this average did: a bias of 0.7, for example, became `r num(uf_07, 1)` times as plausible.
 
 This is the Bayes factor of the previous post, applied to every value of $\theta$ at once: each value is compared with the prior's overall prediction. Rouder and Morey call the updating factor the *strength of evidence* the data provide for that value.
+
+::: {.callout-tip collapse="true"}
+## The updating factor as a curve, with two values worked through
+
+At $\theta = `r pts[1]`$, the prior density is `r num(pts_tab$prior[1], 2)` and the posterior density `r num(pts_tab$post[1], 2)`; `r num(pts_tab$post[1], 2)` / `r num(pts_tab$prior[1], 2)` is about `r num(pts_tab$uf[1], 1)`, so the data made this value twice as plausible. At $\theta = `r pts[2]`$, the factor is `r num(pts_tab$uf[2], 3)`: about `r round(1 / pts_tab$uf[2])` times *less* plausible.
 
 ```{r}
 #| label: fig-updating
@@ -245,13 +299,50 @@ fig_updating <- p_left + p_right
 fig_updating
 ```
 
-@fig-updating shows both views. The data raised the plausibility of every bias between `r num(uf_one[1], 2)` and `r num(uf_one[2], 2)` and lowered it everywhere else; below `r num(uf_tenth, 2)`, they cut it by more than a factor of ten. The prior sets the starting point (left panel) and, through $p(Y)$, the yardstick. Which values gain and which lose depends only on the likelihood: the right panel is the likelihood divided by one constant, $p(Y)$. The posterior is the prior, reweighted by how well each value predicted the data.
+@fig-updating shows both views. The data raised the plausibility of every bias between `r num(uf_one[1], 2)` and `r num(uf_one[2], 2)` and lowered it everywhere else. The right panel is the likelihood divided by one constant, $p(Y)$, so the likelihood alone decides how the values rank; the prior decides, through $p(Y)$, where the line at 1 falls, and so which values count as gaining. The posterior is the prior, reweighted by how well each value predicted the data.
+:::
+
+## Summarising a posterior
+
+```{r}
+#| label: posterior-summary
+#| code-summary: "Summaries of the Beta(9.5, 4) posterior"
+post_mean <- a1 / (a1 + b1)
+post_cri  <- qbeta(c(0.025, 0.975), a1, b1)
+post_gt05 <- 1 - pbeta(0.5, a1, b1)
+```
+
+The posterior *is* the result of a Bayesian analysis: a full distribution over the parameter. For reporting, it is usually summarised in a few numbers. For 7 heads in 10 flips and the Beta(`r a0`, `r b0`) prior:
+
+- The **posterior mean**, `r num(post_mean, 3)`, is a natural point estimate.
+- A **95% credible interval** contains 95% of the posterior probability. Cutting 2.5% from each tail (an *equal-tailed* interval) gives [`r num(post_cri[1], 3)`, `r num(post_cri[2], 3)`] (post 4 shows another way to choose the interval).
+- A **posterior probability for a statement of interest**, such as "the coin favours heads": $P(\theta > 0.5 \mid Y)$ = `r num(post_gt05, 3)` (the prior alone gave `r num(prior_gt05, 3)`).
+
+The interval means what most people want an interval to mean: given the model, the prior, and the data, there is a 95% probability that the coin's bias lies in it. A 95% *confidence* interval does not license that sentence. Its 95% belongs to the procedure: across many repetitions of the study, 95% of the intervals computed this way would contain the true value.
+
+Two cautions. The 95% holds inside the model: if the flips are not independent, say, the interval inherits that error (McElreath calls such intervals *compatibility intervals* for this reason).
 
 ### Try it: the beta-binomial explorer
 
-The explorer below does this calculation live, starting from the example above. Choose a prior (presets or the sliders $a$ and $b$) and the number of heads and tails, and read off the four panels. The likelihood panel shows the probability of the data for every value of $\theta$; it is not a distribution over $\theta$, so it is rescaled to an area of 1 to fit the same kind of axis. The table gives the summaries explained in the next section. The lower buttons flip a hidden coin with a randomly drawn bias and add its flips to the data, so you can watch the posterior close in on a value you do not know.
+The explorer below does these calculations live, starting from the opening coin. The likelihood panel shows the probability of the data for every value of $\theta$; it is not a distribution over $\theta$, so it is rescaled to an area of 1 to fit the same kind of axis.
 
-Things to try: choose the flat prior, set both sliders to 0, and flip the hidden coin 10 times, then 100; switch to "Probably fair" with the same data and see how much longer the posterior stays near 0.5; and with the "U-shaped" prior, set 1 head and 0 tails to see a single flip move the posterior a long way.
+```{r}
+#| label: explorer-task-numbers
+#| echo: false
+beta_summary <- function(a, b, k, n) {
+  a1 <- a + k; b1 <- b + n - k
+  c(a1 = a1, b1 = b1, mean = a1 / (a1 + b1),
+    lo = qbeta(0.025, a1, b1), hi = qbeta(0.975, a1, b1),
+    gt05 = 1 - pbeta(0.5, a1, b1))
+}
+et_flat <- beta_summary(1, 1, k, n)             # flat prior, the opening coin
+et_b22  <- beta_summary(cb_a, cb_b, cb_k, cb_n) # the check above
+et_fair <- beta_summary(20, 20, k, n)           # "Probably fair", same data
+et_more_k <- 5 * k; et_more_n <- 5 * n          # the same share of heads, five times the flips
+et_more <- beta_summary(20, 20, et_more_k, et_more_n)
+stopifnot(all.equal(et_flat, et_b22))
+cri <- function(s) paste0("[", num(s[["lo"]], 3), ", ", num(s[["hi"]], 3), "]")
+```
 
 ```{ojs}
 //| echo: false
@@ -286,6 +377,18 @@ curves = thetaGrid.map((t) => ({
 }))
 f3 = d3.format(".3f")
 ```
+
+::: {.explorer-task}
+**Predict first.** (1) A flat prior with the opening's `r k` heads and `r n - k` tails, and the Beta(`r cb_a`, `r cb_b`) prior from the check above with `r cb_k` heads and `r cb_n - cb_k` tails: which of the two posteriors is wider? (2) Keep the opening data and switch to the "Probably fair" prior, Beta(20, 20). Where does the posterior mean go, does the 95% credible interval get wider or narrower, and which way do you expect $P(\theta > 0.5)$ to move, compared with the flat prior? (3) Keep "Probably fair" and give it `r et_more_k` heads and `r et_more_n - et_more_k` tails, the same share of heads with five times the flips. Does the posterior mean move back toward the data's `r num(k / n, 1)`, and does the interval get narrower still?
+
+**Then try.** Click "Flat", set Heads to `r k` and Tails to `r n - k`, and read the rows "Posterior", "95% credible interval" and "P(bias > 0.5)". Then set the sliders Prior a and Prior b to `r cb_a`, Heads to `r cb_k`, Tails to `r cb_n - cb_k`, and read them again. Next, click "Probably fair" and set Heads to `r k` and Tails to `r n - k`. Finally, set Heads to `r et_more_k` and Tails to `r et_more_n - et_more_k`.
+
+:::: {.callout-tip collapse="true" title="What you should see"}
+- Both settings give the same posterior, Beta(`r et_flat[["a1"]]`, `r et_flat[["b1"]]`), mean `r num(et_flat[["mean"]], 3)`, interval `r cri(et_flat)`. Beta(`r cb_a`, `r cb_b`) is a flat Beta(1, 1) plus one head and one tail "seen before", so it plus `r cb_k` heads and `r cb_n - cb_k` tails is the same as a flat prior plus `r k` and `r n - k`.
+- With "Probably fair": Beta(`r et_fair[["a1"]]`, `r et_fair[["b1"]]`), mean `r num(et_fair[["mean"]], 3)`, $P(\theta > 0.5)$ = `r num(et_fair[["gt05"]], 3)` (flat: `r num(et_flat[["gt05"]], 3)`), interval `r cri(et_fair)`. The prior pulls the posterior toward 0.5 *and* makes it narrower: it counts as `r 20 + 20` flips already seen, against `r n` new ones.
+- With `r et_more_k` heads and `r et_more_n - et_more_k` tails: Beta(`r et_more[["a1"]]`, `r et_more[["b1"]]`), mean `r num(et_more[["mean"]], 3)` (with `r k` and `r n - k`: `r num(et_fair[["mean"]], 3)`), interval `r cri(et_more)`, which now leaves out 0.5, and $P(\theta > 0.5)$ = `r num(et_more[["gt05"]], 3)`. With more data, the data begin to outweigh even a confident prior.
+::::
+:::
 
 ::: {.explorer}
 
@@ -373,25 +476,34 @@ html`<div class="explorer-panels">
 
 :::
 
-## Summarising a posterior
-
 ```{r}
-#| label: posterior-summary
-#| code-summary: "Summaries of the Beta(9.5, 4) posterior"
-post_mean <- a1 / (a1 + b1)
-post_cri  <- qbeta(c(0.025, 0.975), a1, b1)
-post_gt05 <- 1 - pbeta(0.5, a1, b1)
+#| label: check-intervals
+#| echo: false
+ki_k <- 15; ki_n <- 20
+ki_cri <- qbeta(c(0.025, 0.975), 1 + ki_k, 1 + ki_n - ki_k)   # flat prior
+ki_ci  <- binom.test(ki_k, ki_n)$conf.int                       # exact 95% confidence interval
+iv <- function(x) paste0("[", num(x[1], 2), ", ", num(x[2], 2), "]")
+ki_ci_post <- diff(pbeta(ki_ci, 1 + ki_k, 1 + ki_n - ki_k))    # posterior mass of the CI
+ki_gt05 <- 1 - pbeta(0.5, 1 + ki_k, 1 + ki_n - ki_k)
 ```
 
-The posterior *is* the result of a Bayesian analysis: a full distribution over the parameter. For reporting, it is usually summarised in a few numbers. For 7 heads in 10 flips and the Beta(`r a0`, `r b0`) prior:
+::: {.check}
+**Check yourself.** A different coin lands heads `r ki_k` times in `r ki_n` flips. A Bayesian analysis with a flat prior gives a 95% credible interval of `r iv(ki_cri)` for its bias; a classical analysis of the same flips gives a 95% confidence interval of `r iv(ki_ci)`. True or false?
 
-- The **posterior mean**, `r num(post_mean, 3)`, is a natural point estimate.
-- A **95% credible interval** contains 95% of the posterior probability. Cutting 2.5% from each tail gives [`r num(post_cri[1], 3)`, `r num(post_cri[2], 3)`] (post 4 shows another way to choose the interval).
-- A **posterior probability for a statement of interest**, such as "the coin favours heads": $P(\theta > 0.5 \mid Y)$ = `r num(post_gt05, 3)`.
+1. Given the model, the flat prior and these flips, there is a 95% probability that this coin's bias lies in `r iv(ki_cri)`.
+2. Given the model and these flips, there is a 95% probability that this coin's bias lies in the confidence interval `r iv(ki_ci)`.
+3. If many researchers each flipped this coin `r ki_n` times and computed a 95% confidence interval in the same way, 95% or more of their intervals would contain the coin's bias, though each researcher's interval would be different.
+4. With the flat prior, $P(\theta > 0.5 \mid Y)$ = `r num(ki_gt05, 3)`. So the probability that the coin is exactly fair is about `r num(1 - ki_gt05, 3)`.
 
-The interval means what most people want an interval to mean: given the model, the prior, and the data, there is a 95% probability that the coin's bias lies in it. A 95% *confidence* interval does not license that sentence. Its 95% belongs to the procedure: across many repetitions of the study, 95% of the intervals computed this way would contain the true value. Researchers routinely read confidence intervals the Bayesian way anyway: @hoekstraRobustMisinterpretationConfidence2014 gave 120 psychology researchers and 442 psychology students six statements about a 95% confidence interval, all of them false. On average, both groups endorsed more than three, and the researchers did hardly better than first-year students without any training in statistical inference.
+:::: {.callout-tip collapse="true" title="Answer"}
+1. **True.** This is what a credible interval says: a probability statement about the bias, given the model, the prior and the data.
+2. **False.** A probability for the bias needs a prior, and the confidence procedure uses none: its 95% is the procedure's long-run hit rate, not a probability for this interval. (Under the flat prior, this wider interval holds `r pct(ki_ci_post)` of the posterior, not 95%.) Researchers make this mistake routinely: @hoekstraRobustMisinterpretationConfidence2014 gave 120 psychology researchers and 442 psychology students six statements about a 95% confidence interval, all of them false. On average, both groups endorsed more than three, and the researchers did hardly better than first-year students without any training in statistical inference.
+3. **True.** That is the procedure's 95%: the intervals vary from repetition to repetition, the bias stays fixed. (The interval here is the exact Clopper–Pearson interval, which R's `binom.test()` reports; it is built to cover the bias in at least 95% of repetitions.)
+4. **False.** `r num(1 - ki_gt05, 3)` is the posterior probability of *all* biases up to 0.5. A single value such as exactly 0.5 has no area under a continuous posterior, so its probability is 0. How plausible a fair coin is needs a model in which 0.5 is a hypothesis of its own: see [One formula, two uses](#one-formula-two-uses).
 
-Two cautions. The 95% holds inside the model: if the flips are not independent, say, the interval inherits that error (McElreath calls such intervals *compatibility intervals* for this reason). And a summary leaves things out; when the posterior is skewed or has two peaks, show the whole curve.
+Reread: [Summarising a posterior](#summarising-a-posterior).
+::::
+:::
 
 ## What a p-value is not
 
@@ -414,25 +526,21 @@ sig_null <- mean(p_null < 0.05)
 sig_alt  <- mean(p_alt < 0.05)
 power_exact <- power.t.test(n = n_group, delta = 0.5)$power
 
-# statement 5: share of significant results that are false positives (as in post 1)
+# share of significant results that are false positives (as in post 1)
 alpha <- 0.05; power_80 <- 0.80; share_true <- 0.10
 p_h0_given_sig <- alpha * (1 - share_true) / (alpha * (1 - share_true) + power_80 * share_true)
+
+# the opening's p-value by hand: 7 or more heads, or 3 or fewer, if the coin is fair
+stopifnot(all.equal(p_open, sum(dbinom(c(0:(open_n - open_k), open_k:open_n), open_n, 0.5))))
 ```
 
-Here is a quiz I use in the first session of an introductory Bayesian statistics course. A study reports $p = .02$. Which of these statements are correct?
+The opening's significance test gave $p$ = `r num(p_open, 2)` for `r open_k` heads in `r open_n` flips. A p-value is the probability of data at least as extreme as the observed data, *given that H~0~ is true* (and given the planned design and test). Here H~0~ is "the coin is fair" and H~1~ "the coin is biased", and "at least as extreme" means at least as far from `r open_n / 2` heads as `r open_k` is: `r open_k` or more heads, or `r open_n - open_k` or fewer. The p-value conditions on H~0~. Three things follow.
 
-1. We can reject H~0~ with good confidence.
-2. The probability that H~0~ is true is .02.
-3. We have conclusive evidence for H~1~.
-4. We can calculate the probability that H~1~ is true from this p-value.
-5. The p-value tells us the probability of making an erroneous inference should we reject H~0~.
-6. When replicating the experiment many times, we should expect a significant result ($p < .05$) in 98% of the cases.
+It cannot be the probability *of* H~0~, for the same reason that the sensitivity of a test, P(positive | condition), is not the probability of having the condition, P(condition | positive): turning one into the other takes a prior and a second prediction, here how probable the data are under H~1~. The same goes for its everyday disguise, "the probability that the result arose by chance alone". A p-value uses neither ingredient, so it cannot say how plausible a fair coin is after `r open_k` heads, or a bias of 0.7.
 
-None of them is. Questionnaires of this kind have a long history: in one early study, 70 academic psychologists endorsed on average 2.5 of six false statements about a significant p-value [Oakes, 1986, as cited in @hoekstraRobustMisinterpretationConfidence2014].
+On its own, it does not measure evidence *for* H~1~, because it says nothing about how well H~1~ predicted the data. For the same reason, it is not the probability that rejecting H~0~ is a mistake. That probability depends on the base rate of true hypotheses: with $\alpha$ = `r num(alpha, 2)`, a power of `r pct(power_80, 0)`, and one tested hypothesis in ten true, `r pct(p_h0_given_sig, 0)` of significant results are false positives (power plays the part of the sensitivity and $\alpha$ that of the false-positive rate; the previous post worked through this calculation).
 
-A p-value is the probability of data at least as extreme as the observed data, *given that H~0~ is true* (and given the planned design and test). It conditions on H~0~. The test controls how often a true H~0~ is rejected in the long run, not how confident you can be about this one (statement 1). Nor can a p-value be the probability *of* H~0~ (statement 2), for the same reason that the sensitivity of a test, P(positive | condition), is not the probability of having the condition, P(condition | positive): turning one into the other takes a prior and a second prediction, here how probable the data are under H~1~ (statements 2 and 4). Since it says nothing about how well H~1~ predicted the data, it is no evidence *for* H~1~ (statement 3). Whether a rejection is wrong depends on the base rate of true hypotheses (statement 5): with $\alpha$ = `r num(alpha, 2)`, a power of `r pct(power_80, 0)`, and one tested hypothesis in ten true, `r pct(p_h0_given_sig, 0)` of significant results are false positives (the previous post worked through this calculation).
-
-Statement 6 is about replication. @fig-pvalues shows what p-values look like across `r num(n_sims, 0)` simulated two-group studies with `r n_group` participants per group. When H~0~ is true (left), all p-values between 0 and 1 are equally likely: $p$ is uniformly distributed, so a p-value near .02 is exactly as likely as one near .52, and `r pct(sig_null)` of the simulated studies come out significant, which is what $\alpha = .05$ promises. When there is a true effect of half a standard deviation ($d$ = 0.5, right), small p-values pile up near zero, but only `r pct(sig_alt)` of the simulated studies reach significance. That share is the study's *power*, the probability of a significant result when the effect is real; computed exactly rather than simulated, it is `r pct(power_exact)`. Whether an effect replicates depends on its size and the sample size, not on the p-value of the first study.
+And it says little about what a replication will show. @fig-pvalues shows what p-values look like across `r num(n_sims, 0)` simulated two-group studies with `r n_group` participants per group. When H~0~ is true (left), all p-values between 0 and 1 are equally likely: $p$ is uniformly distributed, so a p-value near .02 is exactly as likely as one near .52, and `r pct(sig_null)` of the simulated studies come out significant, which is what $\alpha = .05$ promises. When there is a true effect of half a standard deviation ($d$ = 0.5, right), small p-values pile up near zero, but only `r pct(sig_alt)` of the simulated studies reach significance. That share is the study's *power*, the probability of a significant result when the effect is real; computed exactly rather than simulated, it is `r pct(power_exact)`. Given the true effect, whether a study replicates depends on the effect's size and the sample size, not on the p-value of the first study, and 1 − $p$ is not the probability of a significant replication.
 
 ```{r}
 #| label: fig-pvalues
@@ -473,7 +581,37 @@ If the plan was to flip exactly 12 times, "at least as extreme" means 9, 10, 11,
 The likelihood depends only on the flips that did happen: under both plans it is proportional to $\theta^9 (1-\theta)^3$, so the posterior is the same. With a flat prior, Beta(1, 1), it is Beta(1 + 9, 1 + 3) = Beta(10, 4), with a 95% credible interval of [`r num(post_stop[1], 2)`, `r num(post_stop[2], 2)`].
 :::
 
-None of this makes p-values useless. They control the rate of false positives across many studies, if the procedure is followed exactly. They do not tell you how plausible a hypothesis is, or how strongly the data support one hypothesis over another.
+None of this makes p-values useless. They control how often a true H~0~ is rejected across many studies (the Type I error rate), if the procedure is followed exactly. They do not tell you how plausible a hypothesis is, or how strongly the data support one hypothesis over another.
+
+::: {.check}
+**Check yourself.** A study reports $p = .02$. Which statement about this result is correct?
+
+A) The probability that H~0~ is true is .02.
+B) Where H~0~ holds, 2% of such studies give data this extreme or more.
+C) If the study is repeated many times, 98% of the repetitions will give $p < .05$.
+D) The probability that rejecting H~0~ is a wrong decision is .02.
+
+*And why?* Pick one answer from A to D and one reason from (a) to (e).
+
+(a) A small p-value marks a strong effect, and a strong effect shows up again in 1 − $p$ of repetitions.
+(b) If the data are unlikely when H~0~ is true, H~0~ is unlikely to the same degree.
+(c) The p-value is calculated assuming that H~0~ is true, so it describes the data, not H~0~.
+(d) Like $\alpha$, the p-value is the error rate of the decision to reject H~0~.
+(e) The p-value is the probability that the result arose by chance alone.
+
+:::: {.callout-tip collapse="true" title="Answer"}
+**B**, with reason (c). The p-value conditions on H~0~: it is a probability of data, computed in a world where H~0~ is true.
+
+- A, reason (b): this turns P(data | H~0~) into P(H~0~ | data), the same inversion as reading a test's sensitivity as the probability of having the condition. Getting P(H~0~ | data) takes a prior and the prediction under H~1~, and a p-value uses neither.
+- C, reason (a): replication depends on the size of the effect and the sample size. In @fig-pvalues, a true effect of $d$ = 0.5 with `r n_group` per group gave a significant result in only `r pct(sig_alt)` of the simulated studies; given that effect, the first study's p-value does not change this.
+- B, reason (e): the right sentence for the wrong reason. "The probability that the result arose by chance alone" is the probability that H~0~ is true, given the result: A again in other words.
+- D, reason (d): $\alpha$ is fixed before the study, as how often a true H~0~ may be rejected in the long run; $p$ is computed from the data afterwards. The share of rejections that are wrong depends on how many tested hypotheses are true, and on power and $\alpha$: `r pct(p_h0_given_sig, 0)` in the example above.
+
+In the first session of an introductory Bayesian statistics course, I give a quiz: a study reports $p = .02$, followed by six statements, none of them correct; three of them are the wrong answers A, C and D. Such questionnaires have a long history: in one early study, 70 academic psychologists endorsed on average 2.5 of six false statements about a significant p-value [Oakes, 1986, as cited in @hoekstraRobustMisinterpretationConfidence2014]. The quiz's other three statements fail in the same ways. "We can reject H~0~ with good confidence" asks how confident to be about this one result, which a p-value does not say. "We have conclusive evidence for H~1~" and "we can calculate the probability that H~1~ is true from this p-value" both need the prediction under H~1~ (and the second also a prior), which a p-value does not use.
+
+Reread: [What a p-value is not](#what-a-p-value-is-not).
+::::
+:::
 
 ## One formula, two uses
 
@@ -489,11 +627,20 @@ p_Y_general <- 1 / (n + 1)                # uniform prior: every number of heads
 p_Y_fair    <- dbinom(k, n, 0.5)
 bf_general_fair <- p_Y_general / p_Y_fair
 bf_fair_2 <- dbinom(2, n, 0.5) / p_Y_general   # if only 2 heads had come up
+p_best <- dbinom(k, n, k / n)                  # the general model's best-fitting bias, 0.7
+bf_gen_beta <- p_Y / p_Y_fair                  # general model with the Beta(2.5, 1) prior instead
+stopifnot(all.equal(1 / uf_05, bf_gen_beta))  # Savage-Dickey: updating factor at 0.5 = BF fair vs model
 ```
 
-The ratio form has one more consequence, and it sets up the next two posts. Compare two values of $\theta$ directly: divide the updating factor at 0.75 by the one at 0.30. The marginal prediction $p(Y)$ sits in the denominator of both and cancels, and what is left is $p(Y \mid \theta = 0.75) / p(Y \mid \theta = 0.30)$ = `r num(bf_points, 1)` (computed from the unrounded values): the ratio of two predictions, a Bayes factor between two hypotheses about the coin, exactly as in the previous post.
+The ratio form has one more consequence, and it sets up the next two posts: the same formula that estimates a parameter also compares models. (Comparing two values of $\theta$ is the simplest case; it is in the box below.)
 
-Now compare two *models* rather than two values. A general model says the bias could be anything between 0 and 1, all values equally plausible (a flat Beta(1, 1) prior). A fair-coin model says it is exactly 0.5. Each model makes a prediction for the number of heads in 10 flips (@fig-predictions). The fair coin's prediction is the binomial distribution: 7 heads have probability `r choose(n, k)` / 2^10^ = `r num(p_Y_fair, 3)`, because `r choose(n, k)` of the 1,024 equally likely sequences contain 7 heads. The general model's prediction is the average of the binomial predictions over all values of $\theta$. With a flat prior this average comes out the same for every possible result: each of the 11 outcomes, from 0 to 10 heads, gets probability 1/11 = `r num(p_Y_general, 3)` [@rouderTeachingBayesTheorem2017].
+::: {.callout-tip collapse="true"}
+## Two values of $\theta$, compared directly
+
+Divide the updating factor at 0.75 by the one at 0.30. The marginal prediction $p(Y)$ sits in the denominator of both and cancels, and what is left is $p(Y \mid \theta = 0.75) / p(Y \mid \theta = 0.30)$ = `r num(bf_points, 1)` (computed from the unrounded values): the ratio of two predictions, a Bayes factor between two hypotheses about the coin, exactly as in the previous post.
+:::
+
+A general model says the bias could be anything between 0 and 1, all values equally plausible (a flat Beta(1, 1) prior, not the Beta(`r a0`, `r b0`) used so far, so its marginal prediction is not the `r num(p_Y, 3)` from above). A fair-coin model says it is exactly 0.5. Each model makes a prediction for the number of heads in 10 flips (@fig-predictions). The fair coin's prediction is the binomial distribution: 7 heads have probability `r choose(n, k)` / 2^10^ = `r num(p_Y_fair, 3)`, because `r choose(n, k)` of the 1,024 equally likely sequences contain 7 heads. The general model's prediction is the average of the binomial predictions over all values of $\theta$. With a flat prior this average comes out the same for every possible result: each of the 11 outcomes, from 0 to 10 heads, gets probability 1/11 = `r num(p_Y_general, 3)` [@rouderTeachingBayesTheorem2017].
 
 ```{r}
 #| label: fig-predictions
@@ -515,18 +662,71 @@ ggplot(pred_df, aes(heads, prob, fill = model)) +
   theme(legend.position = "top")
 ```
 
-The Bayes factor of the general model against the fair coin is `r num(p_Y_general, 3)` / `r num(p_Y_fair, 3)` = `r num(bf_general_fair, 2)`. So 7 heads in 10 flips favour the *fair* coin, slightly, by `r num(1 / bf_general_fair, 2)` to 1. The general model can accommodate any result, and it pays for that by predicting each particular result less well: its predictions must add up to one, and it spreads them thinly. Had only 2 heads come up, the fair coin would have predicted that with probability `r num(dbinom(2, n, 0.5), 3)`, below the general model's `r num(p_Y_general, 3)`, and the comparison would favour the general model by `r num(1 / bf_fair_2, 1)` to 1.
+The Bayes factor of the general model against the fair coin is `r num(p_Y_general, 3)` / `r num(p_Y_fair, 3)` = `r num(bf_general_fair, 2)`. So 7 heads in 10 flips favour the *fair* coin, slightly, by `r num(1 / bf_general_fair, 2)` to 1. The general model fits the data better: its best-fitting bias, `r num(k / n, 1)`, would have given `r k` heads a probability of `r num(p_best, 3)`, more than twice the fair coin's `r num(p_Y_fair, 3)`. But as a prediction made before the data, it gave `r k` heads only `r num(p_Y_general, 3)`. Its predictions must add up to one, and spreading them over every result lowers them where the fair coin concentrates its prediction and raises them at the extremes. Had only 2 heads come up, the fair coin would have predicted that with probability `r num(dbinom(2, n, 0.5), 3)`, below the general model's `r num(p_Y_general, 3)`, and the comparison would favour the general model by `r num(1 / bf_fair_2, 1)` to 1. The answer also depends on the general model's prior: with the Beta(`r a0`, `r b0`) prior used before, $p(Y)$ = `r num(p_Y, 3)` and the comparison tips to `r num(bf_gen_beta, 2)` to 1 for the general model. A model's prediction includes its prior; post 6 returns to this.
 
 So estimation and model comparison rest on the same quantity, the probability of the observed data under a hypothesis. Estimation compares every value of a parameter with the model's average prediction; model comparison compares the average predictions of two models. The usual shortcut, "the posterior is proportional to likelihood times prior", drops $p(Y)$ because it is the same for every value of $\theta$, yet model comparison is built on it. Post 3 computes such Bayes factors for t-tests, correlations, and ANOVAs; post 4 estimates parameters with brms.
 
-(A planned companion series on probability distributions starts from a related idea: a distribution is a claim about the process that produced the data, and a likelihood is that claim written as a function of the parameter.)
+```{r}
+#| label: check-five-heads
+#| echo: false
+c5_k <- 5
+c5_fair <- dbinom(c5_k, n, 0.5)
+c5_gen  <- 1 / (n + 1)
+c5_bf   <- c5_fair / c5_gen          # fair coin against the general model
+```
+
+::: {.check}
+**Check yourself.** Another coin lands heads exactly `r c5_k` times in `r n` flips; a fair coin gives that result with probability `r num(c5_fair, 3)`. Compare the same two models as above: the general model with a flat prior on the bias, and the fair coin. Which model do these data favour?
+
+A) The general model, by about `r num(c5_bf, 1)` to 1.
+B) The fair coin, by about `r num(c5_bf, 1)` to 1.
+C) Neither; the Bayes factor is 1.
+D) The fair coin, by about `r n + 1` to 1.
+
+*And why?* Pick one answer from A to D and one reason from (a) to (d).
+
+(a) Both models allow `r c5_k` heads, and a result that both models allow cannot tell them apart.
+(b) The general model includes a bias of 0.5 and every other value, so it can fit `r c5_k` heads as well as any other result.
+(c) The general model spreads its prediction over all `r n + 1` possible results; the fair coin puts more of its prediction on results near `r c5_k` heads.
+(d) A fair coin is sure to give `r c5_k` heads in `r n` flips, while the general model gives each result only 1/`r n + 1`.
+
+:::: {.callout-tip collapse="true" title="Answer"}
+**B**, with reason (c). The fair coin predicted `r c5_k` heads with probability `r choose(n, c5_k)` / 1,024 = `r num(c5_fair, 3)`, the general model with 1/`r n + 1` = `r num(c5_gen, 3)`. The Bayes factor is `r num(c5_fair, 3)` / `r num(c5_gen, 3)` = `r num(c5_bf, 2)` for the fair coin.
+
+- A, reason (b): being *able* to fit a result is not the same as predicting it. The general model could have accommodated any result, and pays for that by giving each one only 1/`r n + 1`.
+- C, reason (a): both models allow `r c5_k` heads, but they do not predict it equally well, and the Bayes factor compares how well.
+- B, reason (d): the right direction for the wrong reason, which would make the Bayes factor `r n + 1` (D).
+- D, reason (d): a fair coin does not give exactly `r c5_k` heads every time; it does so in `r pct(c5_fair)` of runs of `r n` flips. Treating it as certain gives the Bayes factor of `r n + 1`.
+
+Reread: [One formula, two uses](#one-formula-two-uses).
+::::
+:::
+
+## What to take away
+
+```{r}
+#| label: takeaway-numbers
+#| echo: false
+p_fair_even <- (1 / bf_general_fair) / (1 + 1 / bf_general_fair)   # P(fair) at even prior odds
+```
+
+- **Prior × likelihood, normalised.** Had the opening coin come from the magician's shop, its `r open_k` heads in `r open_n` flips would have left the three kinds at `r pct(post3[11, "heads_trick"])` (heads trick), `r pct(post3[11, "fair"])` (fair) and `r pct(post3[11, "tails_trick"], 2)` (tails trick). With every bias allowed, the same rule turned the Beta(`r a0`, `r b0`) prior into Beta(`r a0` + `r k`, `r b0` + `r n - k`) = Beta(`r a1`, `r b1`): heads go to $a$, tails to $b$.
+- **How biased is the coin?** Posterior mean `r num(post_mean, 3)`, 95% credible interval [`r num(post_cri[1], 3)`, `r num(post_cri[2], 3)`], $P(\theta > 0.5 \mid Y)$ = `r num(post_gt05, 3)`. Given the model and the prior, the bias lies in that interval with 95% probability; a confidence interval's 95% describes the procedure, not the interval in hand. A bias of 0.7 became `r num(uf_07, 1)` times as plausible. Part of the `r num(post_gt05, 3)` was there before any flip (the prior alone gave `r num(prior_gt05, 3)`). A bias of exactly 0.5 gets probability 0, but its updating factor, `r num(uf_05, 2)`, is the Bayes factor of a fair coin against this model: the comparison of point 4.
+- **What $p$ = `r num(p_open, 2)` said.** How often a fair coin gives a result at least as far from `r open_n / 2` heads as `r open_k`. It conditions on the coin being fair, so it cannot say how plausible a fair coin is now, or any other bias.
+- **Do `r open_k` heads count against a fair coin?** That depends on the alternative. Against the general model with a flat prior, no: spreading its prediction over all `r n + 1` results, it gave `r open_k` heads `r num(p_Y_general, 3)` against the fair coin's `r num(p_Y_fair, 3)`, a Bayes factor of `r num(1 / bf_general_fair, 2)` for the fair coin; from even prior odds, the fair coin ends at `r pct(p_fair_even, 0)`. Against the heads-trick coin, yes (odds `r num(odds_ht_fair[11], 2)` to 1 for the trick coin).
+
+```{r}
+#| label: grid-cost
+#| echo: false
+grid_cost <- 100^c(1, 2, 3, 10)
+```
 
 ::: {.callout-note collapse="true"}
 ## Under the hood: how the numbers in this post were computed
 
 - **What was computed:** posteriors over three coins, over a grid, and over the continuum; their summaries; $p(Y)$; and Bayes factors.
 - **How:** in closed form, because the Beta prior is conjugate to the binomial likelihood (the explorer uses the same formulas in the browser). The grid in @fig-grid is the series' first numerical method: it replaces the integral by a sum. The p-value distributions are simulated.
-- **Where that stops working:** conjugate pairs exist only for simple models, and the grid needs a point for every combination of parameter values, which is out of reach beyond two or three parameters. Post 5 shows how sampling methods (Markov chain Monte Carlo, MCMC) get around both limits.
+- **Where that stops working:** conjugate pairs exist only for simple models, and the grid needs a point for every combination of parameter values: with 100 values per parameter, `r num(grid_cost[2], 0)` points for two parameters, `r num(grid_cost[3], 0)` for three, and $10^{20}$ for ten. Even a modest regression has more than ten parameters. Post 5 shows how sampling methods (Markov chain Monte Carlo, MCMC) get around both limits.
 :::
 
 ## Where this goes next
@@ -539,6 +739,8 @@ So estimation and model comparison rest on the same quantity, the probability of
 | A Beta($a$, $b$) prior as "heads and tails seen before" | Post 6: where priors come from and how to check what they imply |
 
 : The ideas of this post and where the series picks them up {#tbl-spine}
+
+A planned companion series on probability distributions starts from a related idea: a distribution is a claim about the process that produced the data, and a likelihood is that claim written as a function of the parameter.
 
 The counting view comes from chapter 2 of @mcelreathStatisticalRethinkingBayesian2020 ("Small Worlds and Large Worlds"); chapter 3 ("Sampling the Imaginary") is a good next read on summarising posteriors. His lecture [The Garden of Forking Data](https://www.youtube.com/watch?v=R1vcdhPBlXA&list=PLDcUM9US4XdPz-KxHM4XHt7uUVGWWVSus&index=2) (Statistical Rethinking 2023, lecture 2) covers the same ground on video. [Seeing Theory](https://seeing-theory.brown.edu/bayesian-inference/index.html) has an interactive chapter on Bayesian inference with coin flips, and Kristoffer Magnusson's [interactive visualisation](https://rpsychologist.com/d3/bayes/) shows prior, likelihood, and posterior for a normal mean. The ratio form and the idea of evidence as relative predictive accuracy are from @rouderTeachingBayesTheorem2017; @moreyPhilosophyBayesFactors2016 develop the concept of statistical evidence behind it. On p-values, see @wagenmakersPracticalSolutionPervasive2007 and, for real studies where p-values and Bayes factors disagree, @dienesFourReasonsPrefer2018; @kruschkeBayesianDataAnalysis2018 introduce Bayesian data analysis for psychologists with almost no formulas.
 
