@@ -22,3 +22,6 @@
 
 # Quarto VS Code extension scratch files
 **/.vdoc.*
+
+# post 4 item-level brms fit (5.4 MB); results live in _freeze, a fresh clone refits
+posts/2026-11-bayes-04-brms/fits/fit-items.rds
