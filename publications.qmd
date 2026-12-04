@@ -9,13 +9,13 @@ toc-location: right
 
 [Google Scholar](https://scholar.google.com/citations?user=gpol3F4AAAAJ&hl=en)
 
-Total citations (OpenAlex): > 1100 | h-index: 16 | i10-index: 23
+Total citations (OpenAlex): > 1100 | h-index: 17 | i10-index: 23
 
-Peer-reviewed articles: 34 | Preprints: 8
+Peer-reviewed articles: 35 | Preprints: 11
 
 ## Preprints & Papers in preparation
 
-<ol reversed start="8">
+<ol reversed start="11">
 
 <li>
 
@@ -24,7 +24,12 @@ Courage, I. & **Frischkorn, G. T.** (2026). The relation between processing spee
 </li>
 <li>
 
-**Frischkorn, G. T.**, Rebmann, R., & Oberauer, K. (2026). Validity is a Theoretical Problem: A Computational Psychometrics Perspective on How to Measure Cognition. \[[preprint](https://osf.io/pczua_v1)\]
+Courage, I., van Ede, F., & **Frischkorn, G. T.** (2026). Disentangling declarative and procedural working memory: Sensorimotor electroencephalography activity distinguishes unknown and known potential actions. \[[preprint](https://osf.io/n9gqf_v1)\]
+
+</li>
+<li>
+
+**Frischkorn, G. T.**, Rebmann, R., & Oberauer, K. (2026). Validity is a Theoretical Problem: A Computational Psychometrics Perspective on How to Measure Cognition. \[[preprint](https://osf.io/pczua_v3)\]
 
 </li>
 <li>
@@ -34,7 +39,12 @@ Courage, I. & **Frischkorn, G. T.** (2026). The relation between processing spee
 </li>
 <li>
 
-**Frischkorn, G. T.**, Dutli, J., Musfeld, P., & Oberauer, K. (2026). How to Set Priors for Hypothesis Testing in Generalized Linear Models: A Three-Step Workflow with an Application to Binomial Models. \[[preprint](https://osf.io/q7byw_v1)\]
+**Frischkorn, G. T.**, Dutli, J., Musfeld, P., & Oberauer, K. (2026). Principled Default Priors for Bayesian Hypothesis Testing in Binomial GLMs: A Matched-Prior Framework with Empirical Evaluation. \[[preprint](https://osf.io/q7byw_v3)\]
+
+</li>
+<li>
+
+**Frischkorn, G. T.**, Oberauer, K., & Souza, A. S. (2026). No Memory Needed? Perceptual Matching Accounts for a Large Part of the Working Memory–Intelligence Link. \[[preprint](https://osf.io/w6ajv_v1)\]
 
 </li>
 <li>
@@ -44,17 +54,22 @@ Li, C., **Frischkorn, G. T.**, & Oberauer, K. (2026). Measuring Individual Diffe
 </li>
 <li>
 
-Göttmann, J., **Frischkorn, G. T.**, Oberauer, K., Schaefer, S., & Schubert, A.-L. (2025). Modeling Individual Differences in Working Memory: Subject-Level Parameter Recovery within the Memory Measurement Model Framework (M³). \[[preprint](https://osf.io/945d2_v1)\]
+Topor, M., Bamford, J. S., Bazhydai, M., Chen, Z., Chuan-Peng, H., Conry-Murray, C., Costa, T. L., Culina, A., Dalmaso, M., Dienes, Z., Dunleavy, D. J., Edwards, G., Elsherif, M. M., Eudave, L., Evans, T. R., Fendel, V. B., Field, S., Fillon, A. A., Flores-Kanter, P. E., … **Frischkorn, G. T.**, … Esteban, O. (2026). Registered Reports as the default pathway for confirmatory publication. \[[preprint](https://osf.io/cn59h_v2)\]
 
 </li>
 <li>
 
-Rey-Mermet, A., Haaf, J., Donzallaz, M., **Frischkorn, G. T.**, Hedge, C., Kempkens, N., Oberauer, K., & Schubert, A.-L. (2025). How can we achieve a good measurement of attentional control?. \[[preprint](https://osf.io/ugk4h_v1)\]
+Oberauer, K., Schubert, A.-L., **Frischkorn, G. T.**, Nunez, M. D., & Fiebach, C. J. (2025). The Signal-To-Noise Ratio Hypothesis of Intelligence. \[[preprint](https://osf.io/nkms3_v2)\]
 
 </li>
 <li>
 
-von Bastian, C. C., Blais, C., Brewer, G., Gyurkovics, M., Hedge, C., Kałamała, P., Meier, M., Oberauer, K., Rey-Mermet, A., Rouder, J. N., Souza, A. S., Bartsch, L. M., Conway, A. R. A., Draheim, C., Engle, R. W., Friedman, N. P., **Frischkorn, G. T.**, Gustavson, D. E., Koch, I., Redick, T., Smeekens, B. A., Whitehead, P. S., & Wiemers, E. (2020). Advancing the understanding of individual differences in attentional control: Theoretical, methodological, and analytical considerations. \[[preprint](https://psyarxiv.com/x3b9k/)\]
+Rey-Mermet, A., Haaf, J., Donzallaz, M., **Frischkorn, G. T.**, Hedge, C., Kempkens, N., Oberauer, K., & Schubert, A.-L. (2025). How can we achieve a good measurement of attentional control? \[[preprint](https://osf.io/ugk4h_v3)\]
+
+</li>
+<li>
+
+von Bastian, C. C., Blais, C., Brewer, G., Gyurkovics, M., Hedge, C., Kałamała, P., Meier, M., Oberauer, K., Rey-Mermet, A., Rouder, J. N., Souza, A. S., Bartsch, L. M., Conway, A. R. A., Draheim, C., Engle, R. W., Friedman, N. P., **Frischkorn, G. T.**, Gustavson, D. E., Koch, I., … Wiemers, E. (2020). Advancing the understanding of individual differences in attentional control: Theoretical, methodological, and analytical considerations. \[[preprint](https://osf.io/x3b9k_v1)\]
 
 </li>
 </ol>
@@ -63,7 +78,7 @@ von Bastian, C. C., Blais, C., Brewer, G., Gyurkovics, M., Hedge, C., Kałamała
 
 ### 2026
 
-<ol reversed start="34">
+<ol reversed start="35">
 
 <li>
 
@@ -72,7 +87,12 @@ von Bastian, C. C., Blais, C., Brewer, G., Gyurkovics, M., Hedge, C., Kałamała
 </li>
 <li>
 
-Li, C., **Frischkorn, G. T.**, & Oberauer, K. (2026). Can we process information without encoding it into working memory?. *Journal of Experimental Psychology: Learning, Memory, and Cognition*. <https://doi.org/10.1037/xlm0001585>
+Göttmann, J., **Frischkorn, G. T.**, Oberauer, K., Schaefer, S. B., & Schubert, A.-L. (2026). Modeling individual differences in working memory: Subject-level parameter recovery within the Memory Measurement Model framework (M³). *Journal of Mathematical Psychology*, *131*, 103015. <https://doi.org/10.1016/j.jmp.2026.103015>
+
+</li>
+<li>
+
+Li, C., **Frischkorn, G. T.**, & Oberauer, K. (2026). Can we process information without encoding it into working memory? *Journal of Experimental Psychology: Learning, Memory, and Cognition*, *52*(11), 1954–1970. <https://doi.org/10.1037/xlm0001585>
 
 </li>
 </ol>
@@ -83,7 +103,7 @@ Li, C., **Frischkorn, G. T.**, & Oberauer, K. (2026). Can we process information
 
 <li>
 
-**Frischkorn, G. T.** & Oberauer, K. (2025). Is the antisaccade task a valid measure of inhibition?. *Journal of Experimental Psychology: General*. <https://doi.org/10.1037/xge0001808>
+**Frischkorn, G. T.** & Oberauer, K. (2025). Is the antisaccade task a valid measure of inhibition? *Journal of Experimental Psychology: General*, *154*(9), 2456–2481. <https://doi.org/10.1037/xge0001808>
 
 </li>
 <li>
@@ -93,7 +113,7 @@ Li, C., **Frischkorn, G. T.**, & Oberauer, K. (2026). Can we process information
 </li>
 <li>
 
-Li, C., **Frischkorn, G. T.**, Dames, H., & Oberauer, K. (2025). The Benefit of Removing Information from Working Memory: Increasing Available Cognitive Resources or Reducing Interference?. *Cognition*, *260*. <https://doi.org/10.1016/j.cognition.2025.106134>
+Li, C., **Frischkorn, G. T.**, Dames, H., & Oberauer, K. (2025). The Benefit of Removing Information from Working Memory: Increasing Available Cognitive Resources or Reducing Interference? *Cognition*, *260*, 106134. <https://doi.org/10.1016/j.cognition.2025.106134>
 
 </li>
 <li>
@@ -103,7 +123,7 @@ Li, C., **Frischkorn, G. T.**, & Oberauer, K. (2025). Updating of information in
 </li>
 <li>
 
-Löffler, C., Sadus, K., **Frischkorn, G. T.**, Hagemann, D., & Schubert, A.-L. (2025). The factor structure of executive functions measured with electrophysiological correlates: An event-related potential analysis.. *Journal of Experimental Psychology: Learning, Memory, and Cognition*. <https://doi.org/10.1037/xlm0001549>
+Löffler, C., Sadus, K., **Frischkorn, G. T.**, Hagemann, D., & Schubert, A.-L. (2025). The factor structure of executive functions measured with electrophysiological correlates: An event-related potential analysis. *Journal of Experimental Psychology: Learning, Memory, and Cognition*, *52*(8), 1428–1454. <https://doi.org/10.1037/xlm0001549>
 
 </li>
 <li>
@@ -129,7 +149,7 @@ Dames, H., Musfeld, P., Popov, V., Oberauer, K., & **Frischkorn, G. T.** (2024).
 </li>
 <li>
 
-Dames, H., Li, C., **Frischkorn, G. T.**, & Oberauer, K. (2024). Removing information from working memory with a delay: Effective but not beneficial. *Psychonomic Bulletin & Review*. <https://doi.org/10.3758/s13423-024-02550-z>
+Dames, H., Li, C., **Frischkorn, G. T.**, & Oberauer, K. (2024). Removing information from working memory with a delay: Effective but not beneficial. *Psychonomic Bulletin & Review*, *32*(1), 430–441. <https://doi.org/10.3758/s13423-024-02550-z>
 
 </li>
 <li>
@@ -139,17 +159,17 @@ Dames, H., Li, C., **Frischkorn, G. T.**, & Oberauer, K. (2024). Removing inform
 </li>
 <li>
 
-Löffler, C., **Frischkorn, G. T.**, Hagemann, D., Sadus, K., & Schubert, A.-L. (2024). The common factor of executive functions measures nothing but speed of information uptake. *Psychological Research*. <https://doi.org/10.1007/s00426-023-01924-7>
+Löffler, C., **Frischkorn, G. T.**, Hagemann, D., Sadus, K., & Schubert, A.-L. (2024). The common factor of executive functions measures nothing but speed of information uptake. *Psychological Research*, *88*(4), 1092–1114. <https://doi.org/10.1007/s00426-023-01924-7>
 
 </li>
 <li>
 
-Schubert, A.-L., **Frischkorn, G. T.**, Sadus, K., Welhaf, M. S., Kane, M. J., & Rummel, J. (2024). The brief mind wandering three-factor scale (BMW-3). *Behavior Research Methods*. <https://doi.org/10.3758/s13428-024-02500-6>
+Schubert, A.-L., **Frischkorn, G. T.**, Sadus, K., Welhaf, M. S., Kane, M. J., & Rummel, J. (2024). The brief mind wandering three-factor scale (BMW-3). *Behavior Research Methods*, *56*(8), 8720–8744. <https://doi.org/10.3758/s13428-024-02500-6>
 
 </li>
 <li>
 
-Souza, A. S., **Frischkorn, G. T.**, & Oberauer, K. (2024). Older yet sharp: No general age-related decline in focusing attention. *Journal of Experimental Psychology: General*, No Pagination Specified-No Pagination Specified. <https://doi.org/10.1037/xge0001649>
+Souza, A. S., **Frischkorn, G. T.**, & Oberauer, K. (2024). Older yet sharp: No general age-related decline in focusing attention. *Journal of Experimental Psychology: General*, *153*(10), 2552–2572. <https://doi.org/10.1037/xge0001649>
 
 </li>
 </ol>
@@ -171,12 +191,12 @@ Souza, A. S. & **Frischkorn, G. T.** (2023). A diffusion model analysis of age a
 
 <li>
 
-**Frischkorn, G. T.**, von Bastian, C. C., Souza, A. S., & Oberauer, K. (2022). Individual differences in updating are not related to reasoning ability and working memory capacity. *Journal of Experimental Psychology: General*, *151*(6), 1341-1357. <https://doi.org/10.1037/xge0001141>
+**Frischkorn, G. T.**, von Bastian, C. C., Souza, A. S., & Oberauer, K. (2022). Individual differences in updating are not related to reasoning ability and working memory capacity. *Journal of Experimental Psychology: General*, *151*(6), 1341–1357. <https://doi.org/10.1037/xge0001141>
 
 </li>
 <li>
 
-**Frischkorn, G. T.**, Hilger, K., Kretzschmar, A., & Schubert, A.-L. (2022). Intelligenzdiagnostik der Zukunft. *Psychologische Rundschau*, *73*(3), 173-189. <https://doi.org/10.1026/0033-3042/a000598>
+**Frischkorn, G. T.**, Hilger, K., Kretzschmar, A., & Schubert, A.-L. (2022). Intelligenzdiagnostik der Zukunft. *Psychologische Rundschau*, *73*(3), 173–189. <https://doi.org/10.1026/0033-3042/a000598>
 
 </li>
 <li>
@@ -186,7 +206,7 @@ Souza, A. S. & **Frischkorn, G. T.** (2023). A diffusion model analysis of age a
 </li>
 <li>
 
-Löffler, C., **Frischkorn, G. T.**, Rummel, J., Hagemann, D., & Schubert, A.-L. (2022). Do Attentional Lapses Account for the Worst Performance Rule?. *Journal of Intelligence*, *10*(1), 2. <https://doi.org/10.3390/jintelligence10010002>
+Löffler, C., **Frischkorn, G. T.**, Rummel, J., Hagemann, D., & Schubert, A.-L. (2022). Do Attentional Lapses Account for the Worst Performance Rule? *Journal of Intelligence*, *10*(1), 2. <https://doi.org/10.3390/jintelligence10010002>
 
 </li>
 </ol>
@@ -197,12 +217,12 @@ Löffler, C., **Frischkorn, G. T.**, Rummel, J., Hagemann, D., & Schubert, A.-L.
 
 <li>
 
-**Frischkorn, G. T.** & Oberauer, K. (2021). Intelligence test items varying in capacity demands cannot be used to test the causality of working memory capacity for fluid intelligence. *Psychonomic Bulletin & Review*. <https://doi.org/10/gjp3br>
+**Frischkorn, G. T.** & Oberauer, K. (2021). Intelligence test items varying in capacity demands cannot be used to test the causality of working memory capacity for fluid intelligence. *Psychonomic Bulletin & Review*, *28*(4), 1423–1432. <https://doi.org/10.3758/s13423-021-01909-w>
 
 </li>
 <li>
 
-**Frischkorn, G. T.** & von Bastian, C. C. (2021). In Search of the Executive Cognitive Processes Proposed by Process-Overlap Theory. *Journal of Intelligence*, *9*(3), 43. <https://doi.org/10/gmm7dz>
+**Frischkorn, G. T.** & von Bastian, C. C. (2021). In Search of the Executive Cognitive Processes Proposed by Process-Overlap Theory. *Journal of Intelligence*, *9*(3), 43. <https://doi.org/10.3390/jintelligence9030043>
 
 </li>
 </ol>
@@ -213,17 +233,17 @@ Löffler, C., **Frischkorn, G. T.**, Rummel, J., Hagemann, D., & Schubert, A.-L.
 
 <li>
 
-Lerche, V., von Krause, M., Voss, A., **Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2020). Diffusion modeling and intelligence: Drift rates show both domain-general and domain-specific relations with intelligence. *Journal of Experimental Psychology: General*, *149*, 2207-2249. <https://doi.org/10/ggt8r7>
+Lerche, V., von Krause, M., Voss, A., **Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2020). Diffusion modeling and intelligence: Drift rates show both domain-general and domain-specific relations with intelligence. *Journal of Experimental Psychology: General*, *149*, 2207–2249. <https://doi.org/10.1037/xge0000774>
 
 </li>
 <li>
 
-Schubert, A.-L., Hagemann, D., Löffler, C., & **Frischkorn, G. T.** (2020). Disentangling the Effects of Processing Speed on the Association between Age Differences and Fluid Intelligence. *Journal of Intelligence*, *8*(1), 1. <https://doi.org/10/ggj5hm>
+Schubert, A.-L., Hagemann, D., Löffler, C., & **Frischkorn, G. T.** (2020). Disentangling the Effects of Processing Speed on the Association between Age Differences and Fluid Intelligence. *Journal of Intelligence*, *8*(1), 1. <https://doi.org/10.3390/jintelligence8010001>
 
 </li>
 <li>
 
-Schubert, A.-L. & **Frischkorn, G. T.** (2020). Neurocognitive Psychometrics of Intelligence: How Measurement Advancements Unveiled the Role of Mental Speed in Intelligence Differences. *Current Directions in Psychological Science*, *29*(2), 140-146. <https://doi.org/10.1177/0963721419896365>
+Schubert, A.-L. & **Frischkorn, G. T.** (2020). Neurocognitive Psychometrics of Intelligence: How Measurement Advancements Unveiled the Role of Mental Speed in Intelligence Differences. *Current Directions in Psychological Science*, *29*(2), 140–146. <https://doi.org/10.1177/0963721419896365>
 
 </li>
 </ol>
@@ -234,12 +254,12 @@ Schubert, A.-L. & **Frischkorn, G. T.** (2020). Neurocognitive Psychometrics of 
 
 <li>
 
-**Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2019). Processing speed, working memory, and executive functions: Independent or inter-related predictors of general intelligence. *Intelligence*, *75*, 95-110. <https://doi.org/10/gf3sxs>
+**Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2019). Processing speed, working memory, and executive functions: Independent or inter-related predictors of general intelligence. *Intelligence*, *75*, 95–110. <https://doi.org/10.1016/j.intell.2019.05.003>
 
 </li>
 <li>
 
-Schubert, A.-L., **Frischkorn, G. T.**, & Rummel, J. (2019). The validity of the online thought-probing procedure of mind wandering is not threatened by variations of probe rate and probe framing. *Psychological Research*. <https://doi.org/10/gfz6s4>
+Schubert, A.-L., **Frischkorn, G. T.**, & Rummel, J. (2019). The validity of the online thought-probing procedure of mind wandering is not threatened by variations of probe rate and probe framing. *Psychological Research*, *84*(7), 1846–1856. <https://doi.org/10.1007/s00426-019-01194-2>
 
 </li>
 </ol>
@@ -250,12 +270,12 @@ Schubert, A.-L., **Frischkorn, G. T.**, & Rummel, J. (2019). The validity of the
 
 <li>
 
-**Frischkorn, G. T.** & Schubert, A.-L. (2018). Cognitive Models in Intelligence Research: Advantages and Recommendations for Their Application. *Journal of Intelligence*, *6*(3), 34. <https://doi.org/10/gd3vqn>
+**Frischkorn, G. T.** & Schubert, A.-L. (2018). Cognitive Models in Intelligence Research: Advantages and Recommendations for Their Application. *Journal of Intelligence*, *6*(3), 34. <https://doi.org/10.3390/jintelligence6030034>
 
 </li>
 <li>
 
-Schubert, A.-L., Hagemann, D., **Frischkorn, G. T.**, & Herpertz, S. C. (2018). Faster, but not smarter: An experimental analysis of the relationship between mental speed and mental abilities. *Intelligence*, *71*, 66-75. <https://doi.org/10/gffjb9>
+Schubert, A.-L., Hagemann, D., **Frischkorn, G. T.**, & Herpertz, S. C. (2018). Faster, but not smarter: An experimental analysis of the relationship between mental speed and mental abilities. *Intelligence*, *71*, 66–75. <https://doi.org/10.1016/j.intell.2018.10.005>
 
 </li>
 </ol>
@@ -266,7 +286,7 @@ Schubert, A.-L., Hagemann, D., **Frischkorn, G. T.**, & Herpertz, S. C. (2018). 
 
 <li>
 
-Schubert, A.-L., Hagemann, D., & **Frischkorn, G. T.** (2017). Is general intelligence little more than the speed of higher-order processing?. *Journal of Experimental Psychology: General*, *146*(10), 1498-1512. <https://doi.org/10/gch83n>
+Schubert, A.-L., Hagemann, D., & **Frischkorn, G. T.** (2017). Is general intelligence little more than the speed of higher-order processing? *Journal of Experimental Psychology: General*, *146*(10), 1498–1512. <https://doi.org/10.1037/xge0000325>
 
 </li>
 </ol>
@@ -277,17 +297,17 @@ Schubert, A.-L., Hagemann, D., & **Frischkorn, G. T.** (2017). Is general intell
 
 <li>
 
-**Frischkorn, G. T.**, Schubert, A.-L., Neubauer, A., & Hagemann, D. (2016). The Worst Performance Rule as Moderation: New Methods for Worst Performance Analysis. *Journal of Intelligence*, *4*(3), 9. <https://doi.org/10/gd3vsz>
+**Frischkorn, G. T.**, Schubert, A.-L., Neubauer, A., & Hagemann, D. (2016). The Worst Performance Rule as Moderation: New Methods for Worst Performance Analysis. *Journal of Intelligence*, *4*(3), 9. <https://doi.org/10.3390/jintelligence4030009>
 
 </li>
 <li>
 
-Meißner, A., Greiff, S., **Frischkorn, G. T.**, & Steinmayr, R. (2016). Predicting Complex Problem Solving and school grades with working memory and ability self-concept. *Learning and Individual Differences*, *49*, 323-331. <https://doi.org/10/f82798>
+Meißner, A., Greiff, S., **Frischkorn, G. T.**, & Steinmayr, R. (2016). Predicting Complex Problem Solving and school grades with working memory and ability self-concept. *Learning and Individual Differences*, *49*, 323–331. <https://doi.org/10.1016/j.lindif.2016.04.006>
 
 </li>
 <li>
 
-Schubert, A.-L., **Frischkorn, G. T.**, Hagemann, D., & Voss, A. (2016). Trait Characteristics of Diffusion Model Parameters. *Journal of Intelligence*, *4*(3), 7. <https://doi.org/10/gd3vs3>
+Schubert, A.-L., **Frischkorn, G. T.**, Hagemann, D., & Voss, A. (2016). Trait Characteristics of Diffusion Model Parameters. *Journal of Intelligence*, *4*(3), 7. <https://doi.org/10.3390/jintelligence4030007>
 
 </li>
 </ol>
@@ -298,12 +318,14 @@ Schubert, A.-L., **Frischkorn, G. T.**, Hagemann, D., & Voss, A. (2016). Trait C
 
 <li>
 
-**Frischkorn, G. T.**, Greiff, S., & Wüstenberg, S. (2014). The development of complex problem solving in adolescence: A latent growth curve analysis. *Journal of Educational Psychology*, *106*(4), 1007-1020. <https://doi.org/10/gd3vsg>
+**Frischkorn, G. T.**, Greiff, S., & Wüstenberg, S. (2014). The development of complex problem solving in adolescence: A latent growth curve analysis. *Journal of Educational Psychology*, *106*(4), 1007–1020. <https://doi.org/10.1037/a0037114>
 
 </li>
 </ol>
 
 ## Invited Talks
+
+- **Frischkorn, G. T.** (2026, December). *What changes behavioral performance measures? How theory and analysis decisions determine what an experiment measures*. Colloquium, Vrije Universiteit Amsterdam.
 
 - **Frischkorn, G. T.** (2024, July). *Analyzing data on the level of psychological processes*. Colloquium of the Psychological Institute, Johannes-Gutenberg University Mainz.
 
@@ -317,66 +339,12 @@ Schubert, A.-L., **Frischkorn, G. T.**, Hagemann, D., & Voss, A. (2016). Trait C
 
 ## Conference Presentations
 
-### 2022
+More than 30 contributions (18 as talks) at international conferences, including the Annual Meeting of the Psychonomic Society, the Conference of the European Society of Cognitive Psychology, the Congress of the German Psychological Society, the European Working Memory Symposium, and the Conference of the European Mathematical Psychology Group. The most recent ones are listed here.
 
-- **Frischkorn, G. T.**, Rebmann, R. & Oberauer, K. (2022, November). Measuring executive functions: Difference score do the best job after all. \[Poster\] 63^rd^ Annual Meeting of the Psychonomic Society, Boston, USA.
+### 2026
 
-- Schubert, A.-L. & **Frischkorn, G. T.** (2022, September). Measuring Cognitive Control: Challenges and Pitfalls \[Symposium & Discussant\]. 52^nd^ Congress of the German Psychological Association, Hildesheim, Germany.
+- **Frischkorn, G. T.**, Rebmann, R., & Oberauer, K. (2026, November). Validity is a Theoretical Problem: Linking Cognitive Processes to Performance Indicators Instead of Correlating Tasks to Tasks. \[Talk\] SIDIC 2026, San Diego, USA.
 
-- **Frischkorn, G. T.** & Oberauer, K. (2022, September). The manual anti-saccade task is not a pure measure of inhibition. \[Poster\] 22^nd^ Meeting of the European Society of Cognitive Psychology, Lille, France.
+- **Frischkorn, G. T.** & Oberauer, K. (2026, November). Discrete States or Continuous Activation? The Equivalence and Limits of MPT and M3 for Categorical Memory. \[Talk\] Annual Meeting of the Psychonomic Society, San Diego, USA.
 
-### 2021
-
-- **Frischkorn, G. T.** & Oberauer, K. (2021, November). Inhibition, Binding, or Sensory Discrimination: What does the behavioral anti-saccade task measure? \[Poster\] 62^nd^ Annual Meeting of the Psychonomic Society, Virtual.
-
-### 2020
-
-- **Frischkorn, G. T.** & von Bastian, C. C. (2020, November). In search of the executive and content-specific cognitive processes propagated by Process-Overlap Theory. \[Poster\] 61^st^ Annual Meeting of the Psychonomic Society, Virtual.
-
-- **Frischkorn, G. T.** & von Bastian, C. C. (2020, September). The efficiency of removal is independent from the accuracy of substitution in working memory updating. \[Talk\] 10^th^ European Working Memory Symposium, Virtual.
-
-- **Frischkorn, G. T.** (2020, February). Same, same, but different? Continuous activation vs. Discrete state models of simple span tasks. \[Talk\] Swiss Working Memory Meeting, Fribourg, Switzerland.
-
-### 2019
-
-- **Frischkorn, G. T.** & Gebhardt, I. (2019, March). Exogeneous vs. Endogenous attention during retrieval from working memory. \[Talk\] Swiss Working Memory Meeting, Fribourg, Switzerland.
-
-- **Frischkorn, G. T.** & Oberauer, K. (2019a, July). Using the Memory Measurement Model in WM tasks with visual material and n-AFC recognition retrievals. \[Talk\] 21st Meeting of the European Society of Cognitive Psychology, Tenerife, Spain.
-
-- **Frischkorn, G. T.** & Oberauer, K. (2019b, August). Generalizing the Memory Measurement Model to n-AFC recognition retrievals. \[Talk\] 50th Meeting of the European Mathematical Psychology Group, Heidelberg, Germany.
-
-- **Frischkorn, G. T.**, von Bastian, C. C., Souza, A. S., & Oberauer, K. (2019, November). Individual differences in updating are not related to reasoning ability. \[Talk\] 60th Annual Meeting of the Psychonomic Society, Montreal, Canada.
-
-- **Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2019, June). The relation of executive functions to intelligence on a behavioral and neural level. \[Talk\] 45. Jahrestagung Psychologie & Gehirn, Dresden, Germany.
-
-### 2018
-
-- **Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2018a, May). Too Much on My Mind — Inhibiting irrelevant information impairs reasoning ability. \[Poster\] International Meeting of the Psychonomic Society, Amsterdam, Netherlands.
-
-- **Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2018b, July). Basic cognitive processes of intelligence: Bridging the gap between working memory, executive functions and processing speed. \[Talk\] 19th Annual Meeting of the International Society for Intelligence Research, Edinburgh, Scotland.
-
-- **Frischkorn, G. T.** & Schubert, A.-L. (2018, September). Cognitive models as measurement tools: The appropriate representation of a person's cognitive processes. \[Talk\] 14th biannual conference of the German Society for Cognitive Science, Darmstadt, Germany.
-
-- **Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2018c, September). Basic cognitive processes of intelligence: Bridging the gap between working memory, executive functions and processing speed. \[Talk\] 51. Kongress der Deutschen Gesellschaft für Psychologie, Frankfurt (a.M.), Germany.
-
-- **Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2018d, November). Basic Cognitive Processes of Intelligence: Bridging the Gap Between Working Memory, Executive Functions, and Processing Speed. \[Poster\] 59th Annual Meeting of the Psychonomic Society, New Orleans, USA.
-
-### 2017
-
-- **Frischkorn, G. T.**, Schubert, A.-L., Rummel, J., & Hagemann, D. (2017, November). Memory Span and Updating in Working Memory — independent or inter-related processes? \[Poster\] 58th Annual Meeting of the Psychonomic Society, Vancouver, Canada.
-
-- **Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2017a, March). Examining interactions between inhibition and task shifting: Results from a Switching task with flanker stimuli. \[Talk\] Tagung experimentell arbeitender Psychologen (TeaP), Dresden, Germany.
-
-- **Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2017b, June). Do Shifting and Inhibition rely on the same or different neural processes? An EEG-study of a Switching task with flanker stimuli. \[Poster\] 43. Tagung Psychologie & Gehirn, Trier, Germany.
-
-- **Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2017c, September). Examining the Role of Working Memory Capacity and Age in Task Shifting. \[Talk\] 20th Conference of the European Society of Cognitive Psychology, Potsdam, Germany.
-
-### 2016 and earlier
-
-- **Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2016, May). Convergent and discriminant validity of ERP latencies and parameters of the diffusion model. \[Poster\] 42. Tagung Psychologie und Gehirn, Berlin, Germany.
-
-- **Frischkorn, G. T.**, Schubert, A.-L., Hagemann, D., & Voss, A. (2016, March). The latent state-trait structure of diffusion model parameters. \[Talk\] 58. Tagung experimentell arbeitender Psychologen (TeaP), Heidelberg, Germany.
-
-- **Frischkorn, G. T.**, Schubert, A.-L., Neubauer, A. B., & Hagemann, D. (2015, September). Anwendung von Multi-Level Moderation in Worst Performance Analysen. \[Talk\] 12. Tagung der Fachgruppe Methoden & Evaluation der DGPs, Jena, Germany.
-
-- **Frischkorn, G. T.**, Greiff, S., & Wüstenberg, S. (2013, April). The Development of Complex Problem Solving and its Relation to Reasoning, Age and Gender. \[Talk\] 5th Szeged Workshop on Educational Evaluation, Szeged, Hungary.
+- **Frischkorn, G. T.**, Li, C., & Chávez De la Peña, A. F. (2026, November). [Analyzing Behavioral Data at the Cognitive Process Level with bmm in R](https://www.gfrischkorn.org/ShortWS_CognitiveModelling_bmm/). \[Workshop\] Annual Meeting of the Psychonomic Society, San Diego, USA.

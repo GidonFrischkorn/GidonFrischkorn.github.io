@@ -54,6 +54,7 @@ An overview of my other workshops is on the [teaching page](../teaching.qmd).
 
 **Published:**
 
+- Göttmann, J., **Frischkorn, G. T.**, Oberauer, K., Schaefer, S. B., & Schubert, A.-L. (2026). Modeling individual differences in working memory: Subject-level parameter recovery within the Memory Measurement Model framework (M³). *Journal of Mathematical Psychology*, *131*, 103015. <https://doi.org/10.1016/j.jmp.2026.103015>
 - **Frischkorn, G. T.**, & Popov, V. (2025). A tutorial for estimating Bayesian hierarchical mixture models for visual working memory tasks: Introducing the Bayesian Measurement Modeling (bmm) package for R. *Behavior Research Methods*, *57*(5), 144. <https://doi.org/10.3758/s13428-025-02643-0>
 - Nunez, M. D., Schubert, A.-L., **Frischkorn, G. T.**, & Oberauer, K. (2025). Cognitive models of decision-making with identifiable parameters: Diffusion decision models with within-trial noise. *Journal of Mathematical Psychology*, *125*, 102917. <https://doi.org/10.1016/j.jmp.2025.102917>
 
@@ -61,5 +62,4 @@ An overview of my other workshops is on the [teaching page](../teaching.qmd).
 
 - **Frischkorn, G. T.**, & Li, C. (invited for revision at Advances in Methods & Practices for Psychological Science). Applying the Memory Measurement Model (M3): A tutorial using the bmm R package. <https://osf.io/tcuzx_v1>
 - Li, C., **Frischkorn, G. T.**, & Oberauer, K. (under review at Behavior Research Methods). Measuring individual differences with Bayesian hierarchical cognitive models. <https://osf.io/24w3z_v1>
-- Göttmann, J., **Frischkorn, G. T.**, Oberauer, K., Schaefer, S. B., & Schubert, A.-L. (invited for revision at Journal of Mathematical Psychology). Modeling individual differences in working memory: Subject-level parameter recovery within the Memory Measurement Model framework (M³). <https://doi.org/10.31234/osf.io/945d2_v2>
 - **Frischkorn, G. T.**, Rebmann, R., & Oberauer, K. (under review at Psychological Review). Validity is a theoretical problem: A computational psychometrics perspective on how to measure cognition. <https://osf.io/pczua_v3>

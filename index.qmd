@@ -124,7 +124,7 @@ Software development
 :   R packages with automated tests, continuous integration, and versioned documentation. I am lead author and maintainer of `bmm` and author of `rtprep`, both on CRAN. [Software](software.qmd)
 
 Publications
-:   34 peer-reviewed articles and 8 preprints as of December 2026. [Publication list](publications.qmd)
+:   35 peer-reviewed articles and 11 preprints as of December 2026. [Publication list](publications.qmd)
 
 Research group and funding
 :   Principal investigator of an independent four-person research group, with more than CHF 1,000,000 in third-party funding acquired as PI, most of it an Ambizione grant of the Swiss National Science Foundation.

@@ -9,6 +9,15 @@
 #   - the two metrics lines in publications.qmd
 #   - the citation_stats block in cv/data/publications.yml
 #
+# What Zotero does not hold is completed from public sources, and a failed
+# lookup leaves the Zotero value in place:
+#   - CrossRef: volume, issue and pages of an article that was saved while it
+#     was online first, and the full DOI behind a short DOI (10/abcde)
+#   - OSF: the latest version and title of a preprint
+# A preprint whose title matches a journal article is left out of the preprint
+# list, so a published paper is not listed twice while both items are in
+# "My Publications".
+#
 # Required environment variables:
 #   ZOTERO_API_KEY  - Zotero personal API key (zotero.org/settings/keys)
 #   ZOTERO_USER_ID  - Zotero numeric user ID  (same page, default: 5084025)
@@ -19,7 +28,10 @@
 #   Status: in preparation
 #
 # Required R packages: httr2, jsonlite (used by httr2::resp_body_json), stringr,
-#                      purrr, yaml
+#                      stringi, purrr, yaml
+#
+# The script runs only when called with Rscript. source() loads the functions
+# without contacting any service.
 
 suppressPackageStartupMessages({
   library(httr2)
@@ -39,8 +51,10 @@ PUBS_FILE         <- "publications.qmd"
 CV_YAML_FILE      <- "cv/data/publications.yml"
 CONTACT_EMAIL     <- "frischkorn@tutanota.com"
 OPENALEX_AUTHOR   <- "A5032866465"
-
-if (nchar(ZOTERO_API_KEY) == 0) stop("ZOTERO_API_KEY environment variable is not set.")
+# CrossRef, doi.org and OSF are asked without a contact address
+LOOKUP_USER_AGENT <- "PublicationsUpdater/1.0 (+https://www.gfrischkorn.org)"
+# APA 7: a reference with more than 20 authors shows the first 19 and the last
+MAX_AUTHORS       <- 20L
 
 `%||%` <- function(x, y) if (!is.null(x) && length(x) > 0 && !identical(x, "")) x else y
 
@@ -106,6 +120,93 @@ fetch_my_publications <- function(user_id, item_type) {
 }
 
 # --------------------------------------------------------------------------- #
+# Public lookups (CrossRef, doi.org, OSF)
+# --------------------------------------------------------------------------- #
+
+# Returns the parsed JSON body, or NULL when the request fails for any reason.
+fetch_json <- function(url) {
+  resp <- tryCatch(
+    request(url) |>
+      req_headers(`User-Agent` = LOOKUP_USER_AGENT) |>
+      req_timeout(30) |>
+      req_retry(max_tries = 4) |>   # 429 and 503 are retried with a pause
+      req_error(is_error = \(r) FALSE) |>
+      req_perform(),
+    error = \(e) NULL
+  )
+  if (is.null(resp) || resp_status(resp) != 200) return(NULL)
+  tryCatch(resp_body_json(resp), error = \(e) NULL)
+}
+
+is_short_doi <- function(doi) str_detect(doi, "^10/")
+
+# A short DOI (10/abcde) is an alias in the handle system; CrossRef knows only
+# the full DOI.
+resolve_short_doi <- function(doi) {
+  if (!is_short_doi(doi)) return(doi)
+  data <- fetch_json(paste0("https://doi.org/api/handles/", doi))
+  for (v in data[["values"]] %||% list()) {
+    if (identical(v[["type"]], "HS_ALIAS")) return(tolower(v[["data"]][["value"]]))
+  }
+  message("  Short DOI not resolved: ", doi)
+  doi
+}
+
+crossref_lookup <- function(doi) {
+  data <- fetch_json(paste0("https://api.crossref.org/works/", utils::URLencode(doi)))
+  if (is.null(data[["message"]])) message("  CrossRef has no record for: ", doi)
+  data[["message"]]
+}
+
+# The five-character OSF id in a preprint URL or DOI, without the version.
+osf_guid <- function(...) {
+  m <- str_match(
+    paste(..., sep = " "),
+    "(?:osf\\.io|psyarxiv\\.com)/(?:preprints/[a-z]+/)?([a-z0-9]{5})(?:_v\\d+)?(?![a-z0-9])"
+  )
+  if (is.na(m[1, 2])) NULL else m[1, 2]
+}
+
+# Asking for the bare id returns the latest version.
+osf_latest <- function(guid) {
+  data  <- fetch_json(paste0("https://api.osf.io/v2/preprints/", guid, "/"))
+  attrs <- data[["data"]][["attributes"]]
+  if (is.null(attrs)) {
+    message("  OSF has no record for: ", guid)
+    return(NULL)
+  }
+  list(
+    title = str_squish(attrs[["title"]] %||% ""),
+    url   = paste0("https://osf.io/", guid, "_v", attrs[["version"]] %||% 1L)
+  )
+}
+
+# --------------------------------------------------------------------------- #
+# Text helpers
+# --------------------------------------------------------------------------- #
+
+# Zotero imports from PsycINFO can carry a placeholder in the pages field.
+clean_pages <- function(pages) {
+  pages <- str_trim(pages %||% "")
+  if (str_detect(pages, regex("no pagination", ignore_case = TRUE))) return("")
+  str_replace_all(pages, "\\s*[-\u2013]+\\s*", "\u2013")
+}
+
+# A title that already ends in a full stop, question mark or exclamation mark
+# gets no second full stop.
+title_sentence <- function(title) {
+  title <- str_replace(str_squish(title %||% ""), "\\.+$", "")
+  if (str_detect(title, "[?!]$")) title else paste0(title, ".")
+}
+
+# Key for comparing titles across a preprint and its journal version.
+title_key <- function(title) {
+  stringi::stri_trans_general(title %||% "", "NFKC; Latin-ASCII; Lower") |>
+    str_replace_all("[^a-z0-9]+", " ") |>
+    str_squish()
+}
+
+# --------------------------------------------------------------------------- #
 # Author formatting
 # --------------------------------------------------------------------------- #
 
@@ -133,9 +234,19 @@ format_authors <- function(creators) {
   if (length(authors) == 0) return("")
   formatted <- map_chr(authors, format_one_creator)
   n <- length(formatted)
-  if      (n == 1) formatted
-  else if (n == 2) paste(formatted[1], "&", formatted[2])
-  else    paste0(paste(formatted[-n], collapse = ", "), ", & ", formatted[n])
+  if (n == 1) return(formatted)
+  if (n == 2) return(paste(formatted[1], "&", formatted[2]))
+  if (n <= MAX_AUTHORS) {
+    return(paste0(paste(formatted[-n], collapse = ", "), ", & ", formatted[n]))
+  }
+
+  # More than 20 authors: the first 19, an ellipsis, the last. The site owner
+  # stays visible when the ellipsis would hide him.
+  shown <- seq_len(MAX_AUTHORS - 1L)
+  self  <- which(str_detect(formatted, fixed("**")))
+  self  <- self[!self %in% c(shown, n)]
+  middle <- if (length(self) > 0) paste0(formatted[self[1]], ", \u2026 ") else ""
+  paste0(paste(formatted[shown], collapse = ", "), ", \u2026 ", middle, formatted[n])
 }
 
 # --------------------------------------------------------------------------- #
@@ -167,9 +278,25 @@ format_article_citation <- function(item) {
   journal <- str_trim(d$publicationTitle  %||% "")
   volume  <- str_trim(d$volume            %||% "")
   issue   <- str_trim(d$issue             %||% "")
-  pages   <- str_trim(d$pages             %||% "")
+  pages   <- clean_pages(d$pages)
   doi     <- str_trim(d$DOI               %||% "")
   doi     <- str_replace(doi, "^https?://doi\\.org/", "")
+  doi     <- resolve_short_doi(doi)
+
+  # An article saved while it was online first has no volume or pages in
+  # Zotero. CrossRef fills the gaps; a value that Zotero holds is kept.
+  if (nchar(doi) > 0 && !is_short_doi(doi) && (nchar(volume) == 0 || nchar(pages) == 0)) {
+    cr <- crossref_lookup(doi)
+    if (!is.null(cr)) {
+      # [[ ]] and not $: `cr$issue` would partially match the field `issued`
+      # of a record that has no issue.
+      if (nchar(volume) == 0) {
+        volume <- str_trim(cr[["volume"]] %||% "")
+        if (nchar(issue) == 0) issue <- str_trim(cr[["issue"]] %||% "")
+      }
+      if (nchar(pages) == 0) pages <- clean_pages(cr[["page"]] %||% cr[["article-number"]])
+    }
+  }
 
   vol_str <- if (nchar(volume) > 0) {
     if (nchar(issue) > 0) paste0("*", volume, "*", "(", issue, ")")
@@ -183,9 +310,9 @@ format_article_citation <- function(item) {
   } else ""
 
   doi_part <- if (nchar(doi) > 0) paste0(" <https://doi.org/", doi, ">") else ""
-  text     <- paste0(authors, " (", year, "). ", title, ". ", journal_part, doi_part)
+  text     <- paste0(authors, " (", year, "). ", title_sentence(title), " ", journal_part, doi_part)
 
-  list(year = year, text = text)
+  list(year = year, text = text, title = title)
 }
 
 # --------------------------------------------------------------------------- #
@@ -218,6 +345,16 @@ format_preprint_citation <- function(item) {
     NULL
   }
 
+  # A newer version on OSF replaces the link, and the title when it changed.
+  guid <- osf_guid(url, doi)
+  if (!is.null(guid)) {
+    latest <- osf_latest(guid)
+    if (!is.null(latest)) {
+      preprint_url <- latest$url
+      if (nchar(latest$title) > 0) title <- latest$title
+    }
+  }
+
   year_part <- if (!is.null(status) && nchar(status) > 0) {
     status
   } else {
@@ -229,8 +366,8 @@ format_preprint_citation <- function(item) {
   else
     ""
 
-  text <- paste0(authors, " (", year_part, "). ", title, ".", url_part)
-  list(year = year %||% 0L, text = text)
+  text <- paste0(authors, " (", year_part, "). ", title_sentence(title), url_part)
+  list(year = year %||% 0L, text = text, title = title)
 }
 
 # --------------------------------------------------------------------------- #
@@ -403,43 +540,58 @@ update_cv_citation_stats <- function(metrics, total_articles, filepath = CV_YAML
 # Main
 # --------------------------------------------------------------------------- #
 
-# --- 1. Journal articles ---
-article_items <- fetch_my_publications(ZOTERO_USER_ID, "journalArticle")
-article_cits  <- compact(map(article_items, format_article_citation))
-message("Formatted ", length(article_cits), " article citations")
+main <- function() {
+  if (nchar(ZOTERO_API_KEY) == 0) stop("ZOTERO_API_KEY environment variable is not set.")
 
-if (length(article_cits) == 0) stop("No article citations produced — aborting.")
+  # --- 1. Journal articles ---
+  article_items <- fetch_my_publications(ZOTERO_USER_ID, "journalArticle")
+  article_cits  <- compact(map(article_items, format_article_citation))
+  message("Formatted ", length(article_cits), " article citations")
 
-article_result <- build_articles_section(article_cits)
-total_articles <- article_result$total
-replace_section(article_result$lines, "## Journal Articles")
+  if (length(article_cits) == 0) stop("No article citations produced — aborting.")
 
-# --- 2. Preprints ---
-preprint_items <- fetch_my_publications(ZOTERO_USER_ID, "preprint")
-preprint_cits  <- compact(map(preprint_items, format_preprint_citation))
-message("Formatted ", length(preprint_cits), " preprint citations")
+  article_result <- build_articles_section(article_cits)
+  total_articles <- article_result$total
+  replace_section(article_result$lines, "## Journal Articles")
 
-if (length(preprint_cits) > 0) {
-  preprint_result <- build_preprints_section(preprint_cits)
-  total_preprints <- preprint_result$total
-  replace_section(preprint_result$lines, "## Preprints & Papers in preparation")
-} else {
-  message("No preprints found — skipping preprints section update.")
-  total_preprints <- 0L
+  # --- 2. Preprints ---
+  preprint_items <- fetch_my_publications(ZOTERO_USER_ID, "preprint")
+  preprint_cits  <- compact(map(preprint_items, format_preprint_citation))
+  message("Formatted ", length(preprint_cits), " preprint citations")
+
+  # A preprint that has appeared in a journal is listed as the article only.
+  article_keys <- map_chr(article_cits, \(c) title_key(c$title))
+  is_published <- map_lgl(preprint_cits, \(c) title_key(c$title) %in% article_keys)
+  for (cit in preprint_cits[is_published]) {
+    message("  Preprint left out, published as article: ", cit$title)
+  }
+  preprint_cits <- preprint_cits[!is_published]
+
+  if (length(preprint_cits) > 0) {
+    preprint_result <- build_preprints_section(preprint_cits)
+    total_preprints <- preprint_result$total
+    replace_section(preprint_result$lines, "## Preprints & Papers in preparation")
+  } else {
+    message("No preprints found — skipping preprints section update.")
+    total_preprints <- 0L
+  }
+
+  # --- 3. Citation metrics ---
+  metrics <- fetch_openalex_metrics()
+
+  if (!is.null(metrics)) {
+    message(sprintf(
+      "OpenAlex: citations %d | h-index %d | i10 %d",
+      metrics$total_citations, metrics$h_index, metrics$i10_index
+    ))
+    update_metrics_line(metrics, total_articles, total_preprints)
+    update_cv_citation_stats(metrics, total_articles)
+  } else {
+    message("OpenAlex fetch failed — metrics not updated.")
+  }
+
+  message("Done.")
 }
 
-# --- 3. Citation metrics ---
-metrics <- fetch_openalex_metrics()
-
-if (!is.null(metrics)) {
-  message(sprintf(
-    "OpenAlex: citations %d | h-index %d | i10 %d",
-    metrics$total_citations, metrics$h_index, metrics$i10_index
-  ))
-  update_metrics_line(metrics, total_articles, total_preprints)
-  update_cv_citation_stats(metrics, total_articles)
-} else {
-  message("OpenAlex fetch failed — metrics not updated.")
-}
-
-message("Done.")
+# Rscript runs the update; source() only defines the functions.
+if (sys.nframe() == 0L) main()
