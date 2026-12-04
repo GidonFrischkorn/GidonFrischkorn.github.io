@@ -62,13 +62,11 @@ jobs:
       # returning 404 with no other symptom. Equally, if one ever got pulled
       # into `render:` it would silently enter the sitemap and search index and
       # stop being unlisted. Assert both directions here, for every such page.
-      # apps/babar-kuchen is temporary (Kita bake sale, 2026-11-24): remove it
-      # from this list together with its folder and _quarto.yml entry.
       - name: Check the unlisted pages shipped correctly
         run: |
           set -euo pipefail
 
-          for app in apps/practice apps/babar-kuchen; do
+          for app in apps/practice; do
             # Every file must ship, byte-identical, and nothing extra may
             # appear. The pages are split across several files; a missing
             # sibling gives a blank or unstyled page rather than an obvious error.

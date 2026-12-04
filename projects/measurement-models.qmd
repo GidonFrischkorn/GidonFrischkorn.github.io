@@ -8,15 +8,15 @@ image: /images/card-measurement.png
 
 > Cognitive measurement models provide a mathematical formalization of the cognitive processes underlying observed behavior.
 
-Cognitive measurement models (the diffusion model for processing speed is a well-known example) translate verbal theories of cognitive processes into mathematical form. Rather than treating observed behavior as a direct readout of some construct, these models describe response times, accuracy rates, and choice patterns as the joint product of several interacting processes. The parameters of the model correspond to specific cognitive operations — and that correspondence is what makes the model theoretically useful, rather than just descriptive.
+Cognitive measurement models (the diffusion model for processing speed is a well-known example) translate verbal theories of cognitive processes into mathematical form. These models describe response times, accuracy rates, and choice patterns as the joint product of several interacting processes. The parameters of the model correspond to specific cognitive operations. That correspondence is what makes the model theoretically useful.
 
 ## The problem
 
-Researchers who develop cognitive measurement models usually provide code, but running it typically requires fluency in JAGS or Stan. That is a real barrier. Researchers who would benefit from these models often cannot use them without weeks of investment in a new programming environment — so they fall back on behavioral summary statistics that are theoretically ambiguous.
+Researchers who develop cognitive measurement models usually provide code, but running it typically requires fluency in JAGS or Stan. That is a real barrier. Researchers who would benefit from these models often cannot use them without weeks of investment in a new programming environment. They therefore fall back on behavioral summary statistics that are theoretically ambiguous.
 
 ## The bmm package
 
-Together with [Ven Popov](https://venpopov.com), I co-develop the R package [bmm](https://venpopov.com/bmm/) ([CRAN](https://cran.r-project.org/package=bmm)), which implements these models in a hierarchical Bayesian framework via [brms](https://paul-buerkner.github.io/brms/). The package started with models for visual working memory, but it has since grown into a broader collection covering both memory and speeded decision-making.
+Together with [Ven Popov](https://venpopov.com), I co-develop the R package [bmm](https://venpopov.com/bmm/) ([CRAN](https://cran.r-project.org/package=bmm)), which implements these models in a hierarchical Bayesian framework via [brms](https://paulbuerkner.com/brms/). The package started with models for visual working memory, but it has since grown into a broader collection covering both memory and speeded decision-making.
 
 **Visual working memory (continuous reproduction tasks):**
 
@@ -43,7 +43,7 @@ Each model ships with documentation, default priors, a worked-example [vignette]
 
 ## Teaching these models to PhD students
 
-Making the models accessible in software is only half the job — researchers also need training in how to use them well. I currently pursue this through:
+Making the models accessible in software is only half the job. Researchers also need training in how to use them well. I currently pursue this through:
 
 - **A 2–3 day workshop for PhD and graduate programs:** [Analyzing Data on the Level of Cognitive Processes — an Introduction to the R package bmm](https://github.com/GidonFrischkorn/ws-process-level-data-analysis). The workshop moves from the rationale of measurement models to hands-on model fitting, prior specification, and interpreting parameters with respect to substantive research questions. All materials are openly available. If you want to bring this workshop to your graduate program, [get in touch](../contact.qmd).
 - **Tutorial papers written as self-study material:** the [bmm tutorial](https://doi.org/10.3758/s13428-025-02643-0) in *Behavior Research Methods* and a [tutorial on the M3 model](https://osf.io/tcuzx_v1) walk readers through complete analyses, so PhD students can adopt the models without a course or workshop.
@@ -54,6 +54,7 @@ An overview of my other workshops is on the [teaching page](../teaching.qmd).
 
 **Published:**
 
+- Göttmann, J., **Frischkorn, G. T.**, Oberauer, K., Schaefer, S. B., & Schubert, A.-L. (2026). Modeling individual differences in working memory: Subject-level parameter recovery within the Memory Measurement Model framework (M³). *Journal of Mathematical Psychology*, *131*, 103015. <https://doi.org/10.1016/j.jmp.2026.103015>
 - **Frischkorn, G. T.**, & Popov, V. (2025). A tutorial for estimating Bayesian hierarchical mixture models for visual working memory tasks: Introducing the Bayesian Measurement Modeling (bmm) package for R. *Behavior Research Methods*, *57*(5), 144. <https://doi.org/10.3758/s13428-025-02643-0>
 - Nunez, M. D., Schubert, A.-L., **Frischkorn, G. T.**, & Oberauer, K. (2025). Cognitive models of decision-making with identifiable parameters: Diffusion decision models with within-trial noise. *Journal of Mathematical Psychology*, *125*, 102917. <https://doi.org/10.1016/j.jmp.2025.102917>
 
@@ -61,5 +62,4 @@ An overview of my other workshops is on the [teaching page](../teaching.qmd).
 
 - **Frischkorn, G. T.**, & Li, C. (invited for revision at Advances in Methods & Practices for Psychological Science). Applying the Memory Measurement Model (M3): A tutorial using the bmm R package. <https://osf.io/tcuzx_v1>
 - Li, C., **Frischkorn, G. T.**, & Oberauer, K. (under review at Behavior Research Methods). Measuring individual differences with Bayesian hierarchical cognitive models. <https://osf.io/24w3z_v1>
-- Göttmann, J., **Frischkorn, G. T.**, Oberauer, K., Schaefer, S. B., & Schubert, A.-L. (invited for revision at Journal of Mathematical Psychology). Modeling individual differences in working memory: Subject-level parameter recovery within the Memory Measurement Model framework (M³). <https://doi.org/10.31234/osf.io/945d2_v2>
 - **Frischkorn, G. T.**, Rebmann, R., & Oberauer, K. (under review at Psychological Review). Validity is a theoretical problem: A computational psychometrics perspective on how to measure cognition. <https://osf.io/pczua_v3>

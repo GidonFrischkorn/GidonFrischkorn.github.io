@@ -5,6 +5,9 @@
 
 **/.DS_Store
 
+# VS Code Local History extension
+/.history
+
 /local
 /_site
 /.quarto
