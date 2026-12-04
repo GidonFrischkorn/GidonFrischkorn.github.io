@@ -1,39 +1,46 @@
 preprints:
+- number: 11
+  text: '**Frischkorn, G. T.**, Oberauer, K., & Souza, A. S. (Preprint). No Memory
+    Needed? Perceptual Matching Accounts for a Large Part of the Working Memory–Intelligence
+    Link. Preprint: https://osf.io/w6ajv_v1'
+- number: 10
+  text: 'Topor, M., Bamford, J. S., Bazhydai, M., ... **Frischkorn, G. T.**, ...
+    Esteban, O. (Preprint). Registered Reports as the default pathway for confirmatory
+    publication. Preprint: https://osf.io/cn59h_v2'
 - number: 9
+  text: 'Courage, I., van Ede, F., & **Frischkorn, G. T.** (Preprint). Disentangling
+    declarative and procedural working memory: Sensorimotor electroencephalography
+    activity distinguishes unknown and known potential actions. Preprint: https://osf.io/n9gqf_v1'
+- number: 8
   text: 'Courage, I., & **Frischkorn, G. T.** (under review at Psychonomic Bulletin
     & Review). The relation between processing speed and working memory capacity:
     No difference across varying procedural working memory demands. Preprint: https://osf.io/bh4ps_v1'
-- number: 8
+- number: 7
   text: 'Li, C., **Frischkorn, G. T.**, & Oberauer, K. (under review at Behavior Research
     Methods). Measuring Individual Differences with Bayesian Hierarchical Cognitive
     Models. Preprint: https://osf.io/24w3z_v1'
-- number: 7
+- number: 6
   text: '**Frischkorn, G. T.**, Dutli, J., Musfeld, P., & Oberauer, K. (under review
     at Psychological Methods). Principled Default Priors for Bayesian Hypothesis Testing
     in Binomial GLMs: A Matched-Prior Framework with Empirical Evaluation. Preprint:
     https://osf.io/q7byw_v3'
-- number: 6
+- number: 5
   text: '**Frischkorn, G. T.**, & Li, C. (invited for revision at Advances in Methods
     & Practices for Psychological Science). Applying the Memory Measurement Model
     (M3): A Tutorial Using the bmm R Package. Preprint: https://osf.io/tcuzx_v1'
-- number: 5
-  text: '**Frischkorn, G. T.**, Rebmann, R., & Oberauer, K. (under review at Psychological
-    Review). Validity is a Theoretical Problem: A Computational Psychometrics Perspective
-    on How to Measure Cognition. Preprint: https://osf.io/pczua_v3'
 - number: 4
-  text: 'Göttmann, J., **Frischkorn, G. T.**, Oberauer, K., Schaefer, S. B., & Schubert,
-    A.-L. (invited for revision at Journal of Mathematical Psychology). *Modeling
-    Individual Differences in Working Memory: Subject-Level Parameter Recovery within
-    the Memory Measurement Model Framework (M^3^)*. Preprint: https://doi.org/10.31234/osf.io/945d2_v2'
+  text: '**Frischkorn, G. T.**, Rebmann, R., & Oberauer, K. (invited for revision at
+    Psychological Review). Validity is a Theoretical Problem: A Computational Psychometrics Perspective
+    on How to Measure Cognition. Preprint: https://osf.io/pczua_v3'
 - number: 3
   text: 'Oberauer, K., Schubert, A.-L., **Frischkorn, G. T.**, Nunez, M. D., & Fiebach,
     C. J. (under review at Perspectives on Psychological Science). The Signal-To-Noise
     Ratio Hypothesis of Intelligence. Preprint: https://doi.org/10.31219/osf.io/nkms3_v2'
 - number: 2
-  text: 'Rey-Mermet, A., Haaf, J., Donzallaz, M., **Frischkorn, G.**, Hedge, C., Kempkens,
+  text: 'Rey-Mermet, A., Haaf, J., Donzallaz, M., **Frischkorn, G. T.**, Hedge, C., Kempkens,
     N., Oberauer, K., & Schubert, A.-L. (invited for revision at Perspectives on Psychological
     Science). *How can we achieve a good measurement of attentional control?* Preprint:
-    https://doi.org/10.31234/osf.io/ugk4h_v2'
+    https://doi.org/10.31234/osf.io/ugk4h_v3'
 - number: 1
   text: 'Von Bastian, C. C., Blais, C., Brewer, G., Gyurkovics, M., Hedge, C., Kałamała,
     P., Meier, M., Oberauer, K., Rey-Mermet, A., Rouder, J. N., Souza, A. S., Bartsch,
@@ -41,6 +48,12 @@ preprints:
     G. T.**, Gustavson, D. E., Koch, I., ... Wiemers, E. (Preprint). Advancing the
     understanding of individual differences in attentional control. Preprint: https://doi.org/10.31234/osf.io/x3b9k'
 articles:
+- number: 35
+  year: '2026'
+  text: 'Göttmann, J., **Frischkorn, G. T.**, Oberauer, K., Schaefer, S. B., & Schubert,
+    A.-L. (2026). Modeling individual differences in working memory: Subject-level
+    parameter recovery within the Memory Measurement Model framework (M³). *Journal
+    of Mathematical Psychology*, *131*, 103015. https://doi.org/10.1016/j.jmp.2026.103015'
 - number: 34
   year: '2026'
   kind: review
@@ -52,7 +65,7 @@ articles:
   year: '2026'
   text: 'Li, C., **Frischkorn, G. T.**, & Oberauer, K. (2026). Can we process information
     without encoding it into working memory? *Journal of Experimental Psychology:
-    Learning, Memory, and Cognition*. https://doi.org/10.1037/xlm0001585'
+    Learning, Memory, and Cognition*, *52*(11), 1954--1970. https://doi.org/10.1037/xlm0001585'
 - number: 32
   year: '2025'
   text: 'Löffler, C., Sadus, K., **Frischkorn, G. T.**, Hagemann, D., & Schubert,
@@ -74,7 +87,7 @@ articles:
   year: '2025'
   text: 'Li, C., **Frischkorn, G. T.**, Dames, H., & Oberauer, K. (2025). The Benefit
     of Removing Information from Working Memory: Increasing Available Cognitive Resources
-    or Reducing Interference? *Cognition*, *260*. https://doi.org/10.1016/j.cognition.2025.106134'
+    or Reducing Interference? *Cognition*, *260*, 106134. https://doi.org/10.1016/j.cognition.2025.106134'
 - number: 29
   year: '2025'
   text: 'Nunez, M. D., Schubert, A.-L., **Frischkorn, G. T.**, & Oberauer, K. (2025).
@@ -101,7 +114,7 @@ articles:
   year: '2024'
   text: Schubert, A.-L., **Frischkorn, G. T.**, Sadus, K., Welhaf, M. S., Kane, M.
     J., & Rummel, J. (2024). The brief mind wandering three-factor scale (BMW-3).
-    *Behavior Research Methods*. https://doi.org/10.3758/s13428-024-02500-6
+    *Behavior Research Methods*, *56*(8), 8720--8744. https://doi.org/10.3758/s13428-024-02500-6
 - number: 25
   year: '2024'
   text: 'Dames, H., Li, C., **Frischkorn, G. T.**, & Oberauer, K. (2024). Removing
@@ -111,17 +124,17 @@ articles:
   year: '2024'
   text: 'Souza, A. S., **Frischkorn, G. T.**, & Oberauer, K. (2024). Older yet sharp:
     No general age-related decline in focusing attention. *Journal of Experimental
-    Psychology: General*. https://doi.org/10.1037/xge0001649'
+    Psychology: General*, *153*(10), 2552--2572. https://doi.org/10.1037/xge0001649'
 - number: 23
   year: '2024'
   text: Bartsch, L. M., **Frischkorn, G. T.**, & Shepherdson, P. (2024). When Load
     is Low, Working Memory is Shielded From Long-Term Memory's Influence. *Journal
-    of Cognition* 7(1). https://doi.org/10.5334/joc.368
+    of Cognition*, 7(1), 44. https://doi.org/10.5334/joc.368
 - number: 22
   year: '2024'
   text: Löffler, C., **Frischkorn, G. T.**, Hagemann, D., Sadus, K., & Schubert, A.-L.
     (2024). The common factor of executive functions measures nothing but speed of
-    information uptake. *Psychological Research*. https://doi.org/10.1007/s00426-023-01924-7
+    information uptake. *Psychological Research*, *88*(4), 1092--1114. https://doi.org/10.1007/s00426-023-01924-7
 - number: 21
   year: '2024'
   text: '**Frischkorn, G. T.** (2024). Responsible Research Assessment requires structural
@@ -135,7 +148,7 @@ articles:
   year: '2023'
   text: Souza, A. S., & **Frischkorn, G. T.** (2023). A diffusion model analysis of
     age and individual differences in the retro-cue benefit. *Scientific Reports*,
-    13(1). https://doi.org/10.1038/s41598-023-44080-z
+    13(1), 17356. https://doi.org/10.1038/s41598-023-44080-z
 - number: 18
   year: '2022'
   kind: review
@@ -167,7 +180,7 @@ articles:
   year: '2021'
   text: '**Frischkorn, G. T.**, & Oberauer, K. (2021). Intelligence test items varying
     in capacity demands cannot be used to test the causality of working memory capacity
-    for fluid intelligence. *Psychonomic Bulletin & Review*. https://doi.org/10/gjp3br'
+    for fluid intelligence. *Psychonomic Bulletin & Review*, *28*(4), 1423--1432. https://doi.org/10/gjp3br'
 - number: 13
   year: '2021'
   text: '**Frischkorn, G. T.**, & von Bastian, C. C. (2021). In Search of the Executive
@@ -175,15 +188,15 @@ articles:
     9(3), 43. https://doi.org/10/gmm7dz'
 - number: 12
   year: '2020'
-  text: 'Lerche, V., von Krause, M., Voss, A., Frischkorn, G. T., Schubert, A.-L.,
+  text: 'Lerche, V., von Krause, M., Voss, A., **Frischkorn, G. T.**, Schubert, A.-L.,
     & Hagemann, D. (2020). Diffusion modeling and intelligence: Drift rates show both
     domain-general and domain-specific relations with intelligence. *Journal of Experimental
     Psychology: General*, 149, 2207--2249. https://doi.org/10/ggt8r7'
 - number: 11
   year: '2020'
-  text: 'Schubert, A.-L.*, & **Frischkorn, G. T.*** (2020). Neurocognitive Psychometrics
+  text: 'Schubert, A.-L.\*, & **Frischkorn, G. T.**\* (2020). Neurocognitive Psychometrics
     of Intelligence: How Measurement Advancements Unveiled the Role of Mental Speed
-    in Intelligence Differences. *Current Directions in Psychological Science*. https://doi.org/10/ggkz9b'
+    in Intelligence Differences. *Current Directions in Psychological Science*, *29*(2), 140--146. https://doi.org/10/ggkz9b'
   shared_first: yes
 - number: 10
   year: '2020'
@@ -208,7 +221,7 @@ articles:
 - number: 6
   year: '2018'
   kind: review
-  text: '**Frischkorn, G. T.*** , & Schubert, A.-L.* (2018). Cognitive Models in Intelligence
+  text: '**Frischkorn, G. T.**\*, & Schubert, A.-L.\* (2018). Cognitive Models in Intelligence
     Research: Advantages and Recommendations for Their Application. *Journal of Intelligence*,
     6(3), 34. https://doi.org/10/gd3vqn'
   shared_first: yes
@@ -242,10 +255,10 @@ software:
     Measurement Models Using ''brms''. Available at: https://cran.r-project.org/web/packages/bmm/index.html'
 citation_stats:
   total_citations: '> 1100 (OpenAlex)'
-  h_index: 16
+  h_index: 17
   i10_index: 23
-  total_articles: 34
-  total_preprints: 9
+  total_articles: 35
+  total_preprints: 11
 selected_for_industry:
 - 31
 - 28
