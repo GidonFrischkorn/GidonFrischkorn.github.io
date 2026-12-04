@@ -9,7 +9,7 @@ image: /images/card-snr.png
 
 > If there is a common cause behind general intelligence, it should be a property of the cognitive system that affects performance regardless of what is processed and for what purpose.
 
-Scores on almost every cognitive task correlate positively. The usual candidates for a common cause, working memory capacity or processing speed, are themselves task performances in need of explanation. The signal-to-noise ratio (SNR) hypothesis proposes a different kind of candidate: the fidelity with which the cognitive system processes information.
+Scores on almost every cognitive task correlate positively. The usual candidates for a common cause (working memory capacity or processing speed) are themselves task performances in need of explanation. The signal-to-noise ratio (SNR) hypothesis proposes a different kind of candidate: the fidelity with which the cognitive system processes information.
 
 ## Why the SNR
 
@@ -17,10 +17,10 @@ In computational models of cognition, individual differences in performance are 
 
 ## A test without memory
 
-If the SNR is what links working memory to intelligence, a task that needs no memory but depends on the quality of the perceptual signal should carry part of that link. In two studies with 346 and 267 participants, perceptual matching tasks for colour, orientation, and luminance did exactly that: they accounted for a large part of the correlation between working memory capacity and fluid intelligence. The manuscript is submitted; data, code, and the Bayesian SEM pipeline are on GitHub.
+If the SNR is what links working memory to intelligence, a task that needs no memory but depends on the quality of the perceptual signal should carry part of that link. In two studies with 346 and 267 participants, perceptual matching tasks for colour, orientation, and luminance did exactly that: they accounted for a large part of the correlation between working memory capacity and fluid intelligence. The manuscript is submitted.
 
 ## Publications & preprints
 
 - Oberauer, K., Schubert, A.-L., **Frischkorn, G. T.**, Nunez, M. D., & Fiebach, C. J. (under review at Perspectives on Psychological Science). The signal-to-noise ratio hypothesis of intelligence. <https://osf.io/nkms3_v2>
-- **Frischkorn, G. T.**, Oberauer, K., & Souza, A. S. (submitted). No memory needed? Perceptual matching accounts for a large part of the working memory-intelligence link. [Code and data](https://github.com/GidonFrischkorn/SensoryDiscriminationVWM)
+- **Frischkorn, G. T.**, Oberauer, K., & Souza, A. S. (submitted). No memory needed? Perceptual matching accounts for a large part of the working memory-intelligence link.
 - **Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2019). Processing speed, working memory, and executive functions: Independent or inter-related predictors of general intelligence. *Intelligence*, *75*, 95–110. <https://doi.org/10/gf3sxs>

@@ -1,46 +1,158 @@
 ---
-title: "Gidon Frischkorn, Ph.D."
 pagetitle: "Gidon Frischkorn | Cognitive Psychology & Psychometrics, University of Zurich"
 description: "Gidon Frischkorn, SNF Ambizione Fellow at the University of Zurich. Cognitive psychologist working on measurement, computational modeling, and individual differences."
-subtitle: "Psychological Methods · Cognitive Psychology · Psychometrics"
-about:
-  template: trestles
-  image: images/Frischkorn_Gidon_small.jpg
-  image-shape: round
-  image-width: 12em
-  links:
-    - icon: github
-      text: GitHub
-      href: https://github.com/GidonFrischkorn
-    - icon: linkedin
-      text: LinkedIn
-      href: https://www.linkedin.com/in/gidon-frischkorn-4913431b1/
-    - icon: orcid
-      text: "ORCID"
-      href: https://orcid.org/0000-0002-5055-9764
-    - icon: google-scholar
-      text: "Google Scholar"
-      href: https://scholar.google.com/citations?user=gpol3F4AAAAJ&hl=en
-    - text: "BlueSky"
-      href: https://bsky.app/profile/gidon-frischkorn.bsky.social
-      rel: me
+page-layout: full
+toc: false
 ---
 
-```{=html}
-<!-- description: stays in <meta> and link previews; hidden here because the bio below says it -->
-<style>#title-block-header .description { display: none; }</style>
-```
+<!-- No title: the hero below is the page header. The description above stays in <meta> and link previews. -->
 
-I am Gidon Frischkorn, an SNF Ambizione Fellow at the [Cognitive Psychology Lab](https://www.psychology.uzh.ch/en/areas/nec/allgpsy.html) at the [University of Zurich](https://www.uzh.ch/en.html). I did my PhD at [Heidelberg University](https://www.psychologie.uni-heidelberg.de/arbeitseinheit/persoenlichkeit-und-diagnostik) under Dirk Hagemann, and was elected Fellow of the Psychonomic Society in 2024.
+:::::: {.gf-home}
 
-I work on measurement: on whether the things we measure in psychology track the cognitive processes they are supposed to. My research uses formal models to connect response times, accuracy, and choices to the processes that produced them, mostly in working memory, processing speed, and attention. For me, a statistical model is a formal statement about how a cognitive process works, and fitting it to data is a way of asking whether a theoretical idea is coherent.
+::::: {.gf-hero}
 
-The [research page](research.qmd) describes the four lines this work runs along, the [software page](software.qmd) the R packages that came out of it.
+:::: {.gf-hero-text}
 
-::: {.callout-note title="Now" collapse="false"}
-*Updated 2026-11-03*
-
-- **19 November 2026, Psychonomic Society Annual Meeting, San Diego.** Lunchtime workshop [Analyzing behavioral data at the cognitive process level with bmm in R](https://github.com/GidonFrischkorn/ShortWS_CognitiveModelling_bmm), and a talk on when discrete-state and continuous-activation models of categorical memory data can be told apart.
-- **18 December 2026.** Colloquium at the Vrije Universiteit Amsterdam.
-- **October 2026.** [bmm 1.4](https://cran.r-project.org/package=bmm) on CRAN with diffusion, EZ-diffusion, censored shifted Wald, and signal detection models; [rtprep 0.1.0](https://cran.r-project.org/package=rtprep) on CRAN.
+::: {.gf-eyebrow}
+Gidon Frischkorn, Ph.D. · Cognitive psychology and psychometrics
 :::
+
+# Are we measuring what we think we are? {.unlisted}
+
+::: {.gf-lede}
+I am an SNF Ambizione Fellow at the [Cognitive Psychology Lab](https://www.psychology.uzh.ch/en/areas/nec/allgpsy.html) at the [University of Zurich](https://www.uzh.ch/en.html). I work on measurement, on whether the things we measure in psychology track the cognitive processes they are supposed to. I build formal models that connect response times, accuracy, and choices to the processes that produced them, and open-source software that lets other researchers fit these models.
+:::
+
+::: {.gf-actions}
+[Research](research.qmd){.btn .btn-primary}
+[Software](software.qmd){.btn .btn-outline-primary}
+[CV](cv.qmd){.btn .btn-outline-primary}
+[Contact](contact.qmd){.btn .btn-outline-primary}
+:::
+
+::::
+
+::: {.gf-portrait}
+![](images/Frischkorn_Gidon_small.jpg){fig-alt="Portrait of Gidon Frischkorn"}
+:::
+
+:::::
+
+## Work {.gf-section}
+
+:::: {.gf-grid}
+
+::: {.gf-card}
+### Research
+
+Four lines of work on one question: what limits working memory, how to measure cognitive processes in individuals, what makes a measure valid, and why almost all cognitive abilities correlate.
+
+[Research programme](research.qmd){.gf-more} · [Publications](publications.qmd){.gf-more}
+:::
+
+::: {.gf-card}
+### Software
+
+::: {.gf-logos}
+![](images/bmm-logo.png){fig-alt="bmm logo"} ![](images/bmmtools-logo.png){fig-alt="bmmtools logo"} ![](images/apabayes-logo.png){fig-alt="apabayes logo"} ![](images/rtprep-logo.png){fig-alt="rtprep logo"} ![](images/jatosr-logo.png){fig-alt="jatosr logo"}
+:::
+
+`bmm` fits cognitive measurement models in a hierarchical Bayesian framework and is on CRAN. Around it sit packages for model checking, APA reporting, response-time preparation, and data retrieval.
+
+[All packages](software.qmd){.gf-more}
+:::
+
+::: {.gf-card}
+### Teaching
+
+Workshops for PhD and graduate programmes on Bayesian statistics, structural equation modelling, and cognitive measurement models, and university courses in statistics.
+
+[Workshops and courses](teaching.qmd){.gf-more}
+:::
+
+::::
+
+## Research lines {.gf-section}
+
+:::: {.gf-grid .gf-grid-2}
+
+::: {.gf-card .gf-line .gf-line-binding}
+### What limits working memory, and why does it predict reasoning?
+
+Working memory holds the few representations that thought can operate on at any moment. I test whether its capacity is limited by the bindings a person can form and maintain.
+
+[The binding hypothesis](projects/binding-hypothesis.qmd){.gf-more}
+:::
+
+::: {.gf-card .gf-line .gf-line-measurement}
+### Measuring cognitive processes in individuals
+
+Task scores mix the process of interest with strategy, speed-accuracy trade-offs, and motor time. Cognitive measurement models separate them, and the `bmm` package makes these models easy to fit.
+
+[Cognitive measurement models](projects/measurement-models.qmd){.gf-more}
+:::
+
+::: {.gf-card .gf-line .gf-line-validity}
+### Validity as a theoretical problem
+
+Correlations between tasks cannot tell us what a task measures when the constructs are defined through those same correlations. A generative model of the task can.
+
+[Computational validity](projects/computational-validity.qmd){.gf-more}
+:::
+
+::: {.gf-card .gf-line .gf-line-snr}
+### The signal-to-noise ratio hypothesis of intelligence
+
+Scores on almost every cognitive task correlate positively. I test whether the signal-to-noise ratio of processing (a parameter shared by models of very different tasks) is the common cause.
+
+[The signal-to-noise ratio hypothesis](projects/snr-g.qmd){.gf-more}
+:::
+
+::::
+
+## At a glance {.gf-section}
+
+::: {.gf-glance}
+
+Statistical modelling
+:   Hierarchical Bayesian models with brms and Stan, structural equation models, and mixture and process models of behavioural data.
+
+Experiments
+:   Design, sample-size planning, and analysis of randomized experiments, run in the lab and online with jsPsych and JATOS.
+
+Software development
+:   R packages with automated tests, continuous integration, and versioned documentation. I am lead author and maintainer of `bmm` and author of `rtprep`, both on CRAN. [Software](software.qmd)
+
+Publications
+:   34 peer-reviewed articles and 8 preprints as of December 2026. [Publication list](publications.qmd)
+
+Research group and funding
+:   Principal investigator of an independent four-person research group, with more than CHF 1,000,000 in third-party funding acquired as PI, most of it an Ambizione grant of the Swiss National Science Foundation.
+
+Teaching
+:   University courses in statistics and workshops for PhD programmes. Teacher of the Hour award of the University of Zurich (2020). [Teaching](teaching.qmd)
+
+Recognition
+:   Fellow of the Psychonomic Society (2024), nominated for the UZH Mentoring Award (2024), Best Paper Award of the *Journal of Intelligence* (2019).
+
+Background
+:   PhD at [Heidelberg University](https://www.psychologie.uni-heidelberg.de/) under Dirk Hagemann. German (native) and English (full professional proficiency). [CV](cv.qmd)
+
+:::
+
+## Now {.gf-section}
+
+::: {.gf-now}
+
+- [18 December 2026]{.gf-date} [Colloquium at the Vrije Universiteit Amsterdam.]{.gf-what}
+- [November 2026]{.gf-date} [Psychonomic Society Annual Meeting in San Diego. I held the lunchtime workshop [Analyzing behavioral data at the cognitive process level with bmm in R](https://www.gfrischkorn.org/ShortWS_CognitiveModelling_bmm/) (materials and slides are online) and gave a talk on when discrete-state and continuous-activation models of categorical memory data can be told apart. At SIDIC 2026 I spoke on validity as a theoretical problem.]{.gf-what}
+- [November 2026]{.gf-date} [[bmm 1.4.2](https://cran.r-project.org/package=bmm) is on CRAN. The 1.4 releases added diffusion, EZ-diffusion, censored shifted Wald, and signal detection models.]{.gf-what}
+- [October 2026]{.gf-date} [[bmmtools 0.3.0](https://github.com/GidonFrischkorn/bmmtools/releases/tag/v0.3.0) is on GitHub and [rtprep 0.1.0](https://cran.r-project.org/package=rtprep) on CRAN.]{.gf-what}
+
+::: {.gf-updated}
+Updated 4 December 2026
+:::
+
+:::
+
+::::::

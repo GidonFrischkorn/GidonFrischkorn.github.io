@@ -53,7 +53,7 @@ If one property of the cognitive system drives the positive manifold, it should 
 
 ## Tools
 
-The packages that came out of this work, for model fitting, response-time preparation, and data collection on JATOS and Prolific, are on the [software page](software.qmd).
+The packages that came out of this work, for model fitting, response-time preparation, and data collection on JATOS, are on the [software page](software.qmd).
 
 ## Project pages
 

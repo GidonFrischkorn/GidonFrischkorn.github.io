@@ -35,8 +35,6 @@ website:
         text: Publications
       - href: software.qmd
         text: Software
-      - href: blog.qmd
-        text: Blog
       - href: teaching.qmd
         text: Teaching
       - href: cv.qmd
@@ -60,12 +58,8 @@ website:
       - icon: linkedin
         href: https://www.linkedin.com/in/gidon-frischkorn-4913431b1/
         aria-label: LinkedIn
-      - icon: rss
-        href: blog.xml
-        aria-label: RSS feed
   page-footer:
     center: "© 2026 Gidon Frischkorn"
-    right: "[RSS](blog.xml)"
   back-to-top-navigation: false
 
 format:
@@ -113,6 +107,12 @@ format:
           }
           </script>
     toc: false
+    # Text column of about 85 characters; wide blocks (home page, listings)
+    # opt out per page with page-layout: full.
+    grid:
+      body-width: 860px
+      margin-width: 240px
+      gutter-width: 2rem
     link-external-icon: false
     link-external-newwindow: true
 
