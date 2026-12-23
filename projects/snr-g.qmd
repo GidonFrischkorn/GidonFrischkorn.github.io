@@ -21,6 +21,6 @@ If the SNR is what links working memory to intelligence, a task that needs no me
 
 ## Publications & preprints
 
-- Oberauer, K., Schubert, A.-L., **Frischkorn, G. T.**, Nunez, M. D., & Fiebach, C. J. (under review at Perspectives on Psychological Science). The signal-to-noise ratio hypothesis of intelligence. <https://osf.io/nkms3_v2>
-- **Frischkorn, G. T.**, Oberauer, K., & Souza, A. S. (submitted). No memory needed? Perceptual matching accounts for a large part of the working memory-intelligence link.
+- Oberauer, K., Schubert, A.-L., **Frischkorn, G. T.**, Nunez, M. D., & Fiebach, C. J. (Preprint). The signal-to-noise ratio hypothesis of intelligence. <https://osf.io/nkms3_v2>
+- **Frischkorn, G. T.**, Oberauer, K., & Souza, A. S. (Preprint). No memory needed? Perceptual matching accounts for a large part of the working memory-intelligence link. <https://osf.io/w6ajv_v1>
 - **Frischkorn, G. T.**, Schubert, A.-L., & Hagemann, D. (2019). Processing speed, working memory, and executive functions: Independent or inter-related predictors of general intelligence. *Intelligence*, *75*, 95–110. <https://doi.org/10/gf3sxs>

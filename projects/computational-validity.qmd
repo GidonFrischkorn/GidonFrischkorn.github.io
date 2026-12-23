@@ -34,5 +34,5 @@ A companion theoretical note applies the same logic to memory. Multinomial proce
 
 ## Publications & preprints
 
-- **Frischkorn, G. T.**, Rebmann, R., & Oberauer, K. (under review at Psychological Review). Validity is a theoretical problem: A computational psychometrics perspective on how to measure cognition. <https://osf.io/pczua_v3>
+- **Frischkorn, G. T.**, Rebmann, R., & Oberauer, K. (Preprint). Validity is a theoretical problem: A computational psychometrics perspective on how to measure cognition. <https://osf.io/pczua_v3>
 - **Frischkorn, G. T.**, & Oberauer, K. (2025). Is the antisaccade task a valid measure of inhibition? *Journal of Experimental Psychology: General*. <https://doi.org/10.1037/xge0001808>

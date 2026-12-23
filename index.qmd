@@ -140,17 +140,26 @@ Background
 
 :::
 
+## Upcoming {.gf-section}
+
+::: {.gf-now}
+
+- [21 March 2027]{.gf-date} [Full-day pre-conference workshop at TeaP 2027 in Mannheim: *From Behaviour to Cognitive Processes: Estimating Bayesian Measurement Models with the bmm Package in R*, together with Philipp Musfeld and Ruhi Bhanap.]{.gf-what}
+- [22–24 March 2027]{.gf-date} [Talk at TeaP 2027 in Mannheim on when discrete-state and continuous-activation models of categorical memory data can be told apart.]{.gf-what}
+
+:::
+
 ## Now {.gf-section}
 
 ::: {.gf-now}
 
-- [18 December 2026]{.gf-date} [Colloquium at the Vrije Universiteit Amsterdam.]{.gf-what}
+- [11 December 2026]{.gf-date} [Colloquium at the Vrije Universiteit Amsterdam.]{.gf-what}
 - [November 2026]{.gf-date} [Psychonomic Society Annual Meeting in San Diego. I held the lunchtime workshop [Analyzing behavioral data at the cognitive process level with bmm in R](https://www.gfrischkorn.org/ShortWS_CognitiveModelling_bmm/) (materials and slides are online) and gave a talk on when discrete-state and continuous-activation models of categorical memory data can be told apart. At SIDIC 2026 I spoke on validity as a theoretical problem.]{.gf-what}
 - [November 2026]{.gf-date} [[bmm 1.4.2](https://cran.r-project.org/package=bmm) is on CRAN. The 1.4 releases added diffusion, EZ-diffusion, censored shifted Wald, and signal detection models.]{.gf-what}
 - [October 2026]{.gf-date} [[bmmtools 0.3.0](https://github.com/GidonFrischkorn/bmmtools/releases/tag/v0.3.0) is on GitHub and [rtprep 0.1.0](https://cran.r-project.org/package=rtprep) on CRAN.]{.gf-what}
 
 ::: {.gf-updated}
-Updated 4 December 2026
+Updated 23 December 2026
 :::
 
 :::

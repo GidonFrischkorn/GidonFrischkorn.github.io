@@ -41,7 +41,7 @@ In the antisaccade task, a light flashes on one side of a screen and the correct
 
 ### A prediction that did not hold up
 
-The binding hypothesis predicts that speed tests should relate more closely to working memory capacity when the response rules keep changing, because changing rules put more strain on bindings. They did not. The relation was the same with constant and with changing rules ([Courage & Frischkorn, 2026](https://osf.io/bh4ps_v1)). This result counts against one version of the hypothesis, and it is reported here just like the results that came out in its favor.
+The binding hypothesis predicts that speed tests should relate more closely to working memory capacity when the response rules keep changing, because changing rules put more strain on bindings. They did not. The relation was the same with constant and with changing rules ([Courage & Frischkorn, 2026](https://doi.org/10.31234/osf.io/bh4ps_v2)). This result counts against one version of the hypothesis, and it is reported here just like the results that came out in its favor.
 
 ### Theory and tools
 
@@ -63,5 +63,5 @@ All outputs listed here acknowledge funding from SNSF grant PZ00P1_208828. The m
 
 **Preprints:**
 
-- Courage, I., & **Frischkorn, G. T.** (2026). The relation between processing speed and working memory capacity: No difference across varying procedural working memory demands. <https://osf.io/bh4ps_v1>
+- Courage, I., & **Frischkorn, G. T.** (2026). The relation between processing speed and working memory capacity: Unaffected by reconfiguration and protection against interference in procedural working memory. <https://doi.org/10.31234/osf.io/bh4ps_v2>
 - Oberauer, K., Schubert, A.-L., **Frischkorn, G. T.**, Nunez, M. D., & Fiebach, C. J. (2025). The Signal-To-Noise Ratio Hypothesis of Intelligence. <https://osf.io/nkms3_v2>
