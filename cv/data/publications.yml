@@ -1,46 +1,49 @@
 preprints:
 - number: 11
+  text: 'Musfeld, P., Freyer, N., Lange, J., ... **Frischkorn, G. T.**, ... Leising,
+    D. (Preprint). A Consensus-Based Transparency Checklist for Theory Development
+    and Evaluation in Psychology. Preprint: https://doi.org/10.31234/k766y_v1'
+- number: 10
   text: '**Frischkorn, G. T.**, Oberauer, K., & Souza, A. S. (Preprint). No Memory
     Needed? Perceptual Matching Accounts for a Large Part of the Working Memory–Intelligence
     Link. Preprint: https://osf.io/w6ajv_v1'
-- number: 10
+- number: 9
   text: 'Topor, M., Bamford, J. S., Bazhydai, M., ... **Frischkorn, G. T.**, ...
     Esteban, O. (Preprint). Registered Reports as the default pathway for confirmatory
     publication. Preprint: https://osf.io/cn59h_v2'
-- number: 9
+- number: 8
   text: 'Courage, I., van Ede, F., & **Frischkorn, G. T.** (Preprint). Disentangling
     declarative and procedural working memory: Sensorimotor electroencephalography
-    activity distinguishes unknown and known potential actions. Preprint: https://osf.io/n9gqf_v1'
-- number: 8
-  text: 'Courage, I., & **Frischkorn, G. T.** (under review at Psychonomic Bulletin
-    & Review). The relation between processing speed and working memory capacity:
-    No difference across varying procedural working memory demands. Preprint: https://osf.io/bh4ps_v1'
+    activity distinguishes unknown and known potential actions. Preprint: https://doi.org/10.31234/osf.io/n9gqf_v2'
 - number: 7
-  text: 'Li, C., **Frischkorn, G. T.**, & Oberauer, K. (under review at Behavior Research
-    Methods). Measuring Individual Differences with Bayesian Hierarchical Cognitive
-    Models. Preprint: https://osf.io/24w3z_v1'
+  status: invited for resubmission at Psychonomic Bulletin & Review
+  text: 'Courage, I., & **Frischkorn, G. T.** (Preprint). The relation between processing
+    speed and working memory capacity: Unaffected by reconfiguration and protection
+    against interference in procedural working memory. Preprint: https://doi.org/10.31234/osf.io/bh4ps_v2'
 - number: 6
-  text: '**Frischkorn, G. T.**, Dutli, J., Musfeld, P., & Oberauer, K. (under review
-    at Psychological Methods). Principled Default Priors for Bayesian Hypothesis Testing
-    in Binomial GLMs: A Matched-Prior Framework with Empirical Evaluation. Preprint:
-    https://osf.io/q7byw_v3'
+  status: under review at Behavior Research Methods
+  text: 'Li, C., **Frischkorn, G. T.**, & Oberauer, K. (Preprint). Measuring Individual
+    Differences with Bayesian Hierarchical Cognitive Models. Preprint: https://osf.io/24w3z_v1'
 - number: 5
-  text: '**Frischkorn, G. T.**, & Li, C. (invited for revision at Advances in Methods
-    & Practices for Psychological Science). Applying the Memory Measurement Model
-    (M3): A Tutorial Using the bmm R Package. Preprint: https://osf.io/tcuzx_v1'
+  status: invited for revision at Psychological Methods
+  text: '**Frischkorn, G. T.**, Dutli, J., Musfeld, P., & Oberauer, K. (Preprint).
+    Principled Default Priors for Bayesian Hypothesis Testing in Binomial GLMs: A
+    Matched-Prior Framework with Empirical Evaluation. Preprint: https://osf.io/q7byw_v3'
 - number: 4
-  text: '**Frischkorn, G. T.**, Rebmann, R., & Oberauer, K. (invited for revision at
-    Psychological Review). Validity is a Theoretical Problem: A Computational Psychometrics Perspective
-    on How to Measure Cognition. Preprint: https://osf.io/pczua_v3'
+  status: invited for revision at Psychological Review
+  text: '**Frischkorn, G. T.**, Rebmann, R., & Oberauer, K. (Preprint). Validity is
+    a Theoretical Problem: A Computational Psychometrics Perspective on How to Measure
+    Cognition. Preprint: https://osf.io/pczua_v3'
 - number: 3
+  status: under review at Perspectives on Psychological Science
   text: 'Oberauer, K., Schubert, A.-L., **Frischkorn, G. T.**, Nunez, M. D., & Fiebach,
-    C. J. (under review at Perspectives on Psychological Science). The Signal-To-Noise
-    Ratio Hypothesis of Intelligence. Preprint: https://doi.org/10.31219/osf.io/nkms3_v2'
+    C. J. (Preprint). The Signal-To-Noise Ratio Hypothesis of Intelligence. Preprint:
+    https://doi.org/10.31219/osf.io/nkms3_v2'
 - number: 2
-  text: 'Rey-Mermet, A., Haaf, J., Donzallaz, M., **Frischkorn, G. T.**, Hedge, C., Kempkens,
-    N., Oberauer, K., & Schubert, A.-L. (invited for revision at Perspectives on Psychological
-    Science). *How can we achieve a good measurement of attentional control?* Preprint:
-    https://doi.org/10.31234/osf.io/ugk4h_v3'
+  status: invited for revision at Perspectives on Psychological Science
+  text: 'Rey-Mermet, A., Haaf, J., Donzallaz, M., **Frischkorn, G. T.**, Hedge, C.,
+    Kempkens, N., Oberauer, K., & Schubert, A.-L. (Preprint). *How can we achieve
+    a good measurement of attentional control?* Preprint: https://doi.org/10.31234/osf.io/ugk4h_v3'
 - number: 1
   text: 'Von Bastian, C. C., Blais, C., Brewer, G., Gyurkovics, M., Hedge, C., Kałamała,
     P., Meier, M., Oberauer, K., Rey-Mermet, A., Rouder, J. N., Souza, A. S., Bartsch,
@@ -48,6 +51,19 @@ preprints:
     G. T.**, Gustavson, D. E., Koch, I., ... Wiemers, E. (Preprint). Advancing the
     understanding of individual differences in attentional control. Preprint: https://doi.org/10.31234/osf.io/x3b9k'
 articles:
+- number: 37
+  year: in press
+  in_press: yes
+  text: 'Courage, I., & **Frischkorn, G. T.** (in press). Comparing Declarative and
+    Procedural Representations: Resembling Benefits and Costs from Long-Term Memory
+    on Working Memory. *Journal of Experimental Psychology: Learning, Memory, and
+    Cognition*.'
+- number: 36
+  year: in press
+  in_press: yes
+  text: '**Frischkorn, G. T.**, & Li, C. (in press). Applying the Memory Measurement
+    Model (M³): A Tutorial Using the bmm R Package. *Advances in Methods and Practices
+    in Psychological Science*. Preprint: https://osf.io/tcuzx'
 - number: 35
   year: '2026'
   text: 'Göttmann, J., **Frischkorn, G. T.**, Oberauer, K., Schaefer, S. B., & Schubert,
