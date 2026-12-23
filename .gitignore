@@ -22,3 +22,5 @@
 
 # private application CV variants (rendered next to the source; never publish)
 /cv/cv-de-data.pdf
+# local application variants: sources and PDFs stay on this machine
+/cv/local/

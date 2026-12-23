@@ -3,8 +3,8 @@ title: "Curriculum Vitae"
 author:
   firstname: Gidon T.
   lastname: Frischkorn
-  address: "Leutschenbachstrasse 77 - CH-8050 Zürich, Schweiz"
-  position: "Data Science · Experimente & A/B-Testing · Bayesianische Statistik · Psychometrie"
+  address: "8050 Zürich, Schweiz"
+  position: "Statistik & Data Science · Experimentelles Design · Bayesianische Modellierung · Psychometrie"
   contacts:
     - icon: fa envelope
       text: gidon.frischkorn@psychologie.uzh.ch
@@ -18,6 +18,9 @@ author:
     - icon: fa brands linkedin
       text: LinkedIn
       url: "https://www.linkedin.com/in/gidon-frischkorn-4913431b1/"
+date: today
+date-format: "D. MMMM YYYY"
+lang: de
 format:
   awesomecv-typst:
     keep-typ: false
@@ -41,7 +44,7 @@ lang <- "de"
 
 ```{=typst}
 #resume-item[
-Quantitativer Psychologe und Data Scientist mit über 10 Jahren Erfahrung in experimentellem Design und Bayesianischer Statistik. Leitet ein unabhängiges vierköpfiges Forschungsteam mit voller Budget- und Personalverantwortung, finanziert durch über CHF 1 Mio. kompetitiv eingeworbene Drittmittel als PI. Hauptautor und Maintainer von bmm (CRAN, 8'000+ Downloads), einem Open-Source-R-Paket für Bayesianische Messmodelle. Kernstärke: randomisierte Experimente und hierarchische Modelle, die aus verrauschten Verhaltensdaten belastbare Entscheidungsgrundlagen machen — verständlich aufbereitet für Fachleute wie Entscheidungsträger.
+Promovierter quantitativer Psychologe mit über 10 Jahren Erfahrung in experimentellem Design, Bayesianischer Statistik und Messung. Leitet ein unabhängiges vierköpfiges Forschungsteam mit voller Budget- und Personalverantwortung, finanziert durch über CHF 1 Mio. kompetitiv eingeworbene Drittmittel als PI, und pflegt bmm, ein Open-Source-R-Paket für Bayesianische Messmodelle auf CRAN. Kernstärke: klären, was ein Datensatz zeigen kann und was nicht. Plant randomisierte Experimente, baut hierarchische Modelle, die Signal von Messrauschen trennen, und erklärt die Ergebnisse Fachleuten wie Entscheidungsträgern.
 ]
 ```
 
@@ -49,32 +52,41 @@ Quantitativer Psychologe und Data Scientist mit über 10 Jahren Erfahrung in exp
 
 ```{=typst}
 #resume-item[
-- *Statistische Modellierung:* hierarchische Bayes-Modelle (brms/Stan), kausale Inferenz aus randomisierten Experimenten, Strukturgleichungsmodelle, Mischverteilungs- und Prozessmodelle, Unsicherheitsquantifizierung
-- *Experimente:* Design und Auswertung randomisierter Experimente end-to-end, Poweranalyse und Fallzahlplanung, A/B-Test-Methodik, sequenzielle Designs
-- *Programmierung:* R (Experte: Paketentwicklung, tidyverse, automatisierte Tests, CI/CD), Python (Grundkenntnisse), Git/GitHub, Quarto
-- *Kommunikation:* Datenvisualisierung (ggplot2), reproduzierbare Berichte und Dashboards, Statistik-Lehre für 150+ Studierende, statistische Beratung für Nicht-Fachleute
+- *Statistische Modellierung:* hierarchische Bayes-Modelle (brms, Stan), gemischte Modelle, Strukturgleichungsmodelle, Mischverteilungs- und Prozessmodelle, Simulationsstudien, Unsicherheitsquantifizierung
+- *Experimente:* Design und Auswertung randomisierter kontrollierter Experimente (die Methode hinter A/B-Tests), kausale Inferenz, Poweranalyse und Fallzahlplanung, sequenzielle Designs
+- *Messung:* Psychometrie (Reliabilität, Validität, Messinvarianz), Skalenentwicklung, Latent-Variablen-Modelle, die Signal von Messfehler trennen
+- *Programmierung:* R (Experte: Paketentwicklung, tidyverse, automatisierte Tests, CI/CD), Stan, Git/GitHub, Quarto, SQL und Python (Grundkenntnisse)
+- *Kommunikation:* Datenvisualisierung (ggplot2), reproduzierbare Berichte, interaktive Web-Tools, Statistik-Lehre für 150+ Studierende, statistische Beratung für Nicht-Fachleute
 ]
 ```
 
 # Berufserfahrung
 
 ```{r}
-render_work(lang, max_entries = 3, details_key = "details_industry")
+render_work(lang, max_entries = 4, details_key = "details_industry", title_key = "title_industry")
 ```
 
-# Open-Source-Software
+<!-- Die Abschnittsüberschrift steht im nicht umbrechbaren Block des ersten Eintrags,
+     damit ein Seitenumbruch sie nicht vom Eintrag trennt. -->
 
 ```{=typst}
+#block(breakable: false)[
+= Open-Source-Software
+
 #resume-entry(title: [bmm: Bayesianische Messmodelle in R], location: [CRAN], date: [2023 -- heute], description: [Hauptautor und Maintainer])
 #resume-item[
 - Macht Bayesianische Messmodelle zugänglich (brms-ähnliche Schnittstelle); 8'000+ Downloads, weltweit im Einsatz
 - Vollständiger Software-Lebenszyklus: API-Design, Unit-Tests, CI/CD über GitHub Actions, CRAN-Releases, Dokumentation
 - Begutachtetes Tutorial publiziert in _Behavior Research Methods_ (2025)
 ]
+]
 
-#resume-entry(title: [rtprep und jatosr: R-Pakete für Forschungsworkflows], location: [CRAN-Einreichung], date: [2026 -- heute], description: [Autor und Maintainer])
+#block(breakable: false)[
+#resume-entry(title: [rtprep, jatosr, bmmtools und apabayes: R-Pakete für Forschungsworkflows], location: [CRAN und GitHub], date: [2026 -- heute], description: [Autor und Maintainer])
 #resume-item[
-- rtprep: Reaktionszeit-Preprocessing in einer Schnittstelle; jatosr: automatisierter Datenabruf für Online-Studien
+- rtprep (CRAN): eine Schnittstelle für Screening, Trimming und Aggregation von Reaktionszeiten. jatosr: R-Client, der Daten aus Online-Studien über eine REST-API abruft
+- bmmtools und apabayes: Modellvalidierung (Parameter-Recovery, simulationsbasierte Kalibrierung) und automatisierte Berichte für Bayes-Modelle
+]
 ]
 ```
 
@@ -87,7 +99,7 @@ render_education(lang, compact = TRUE)
 # Sprachkenntnisse
 
 ```{r}
-render_languages(lang)
+render_languages(lang, compact = TRUE)
 ```
 
 # Wissenschaftliche Bilanz
@@ -96,7 +108,7 @@ render_languages(lang)
 data <- yaml::read_yaml("data/publications.yml")
 stats <- data$citation_stats
 typst_block(sprintf(
-  "#resume-item[\n- %s begutachtete Fachartikel und %s Preprints in quantitativer Psychologie; h-Index %s, Zitationen: %s\n- Über CHF 1'000'000 an kompetitiven Forschungsmitteln als PI eingeworben (SNF Ambizione inkl. Flexibility Grant); Co-PI eines internationalen DFG-Forschungsnetzwerks\n]\n",
+  "#resume-item[\n- %s begutachtete Fachartikel und %s Preprints in quantitativer Psychologie; h-Index %s, Zitationen: %s\n- Herausgebertätigkeit: Associate Editor (_Journal of Cognition_), Consulting Editor (_Behavior Research Methods_), Editorial Board (_Psychological Science_). Gutachter für den Schweizerischen Nationalfonds\n]\n",
   stats$total_articles, stats$total_preprints, stats$h_index, stats$total_citations
 ))
 ```
@@ -110,15 +122,5 @@ render_selected_publications(lang)
 # Ausgewählte Auszeichnungen
 
 ```{r}
-data <- yaml::read_yaml("data/awards.yml")
-entries <- vapply(data[c(2, 3, 6)], function(entry) {
-  inst <- if (!is.null(entry$institution)) get_lang(entry$institution, lang) else ""
-  typst_entry(
-    title = get_lang(entry$title, lang),
-    location = inst,
-    date = entry$date,
-    description = get_lang(entry$description, lang)
-  )
-}, character(1))
-typst_block(entries)
+render_awards_compact(lang, idx = c(2, 3, 6))
 ```

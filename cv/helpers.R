@@ -101,9 +101,11 @@ render_education <- function(lang = "en", compact = FALSE) {
 
 # Render work experience entries
 # details_key selects an alternative bullet set (e.g. "details_industry");
-# entries without that key fall back to "details"
+# entries without that key fall back to "details".
+# title_key selects an alternative job title (e.g. "title_industry", a title
+# readable outside academia); entries without that key keep "title".
 render_work <- function(lang = "en", max_entries = NULL, max_details = NULL,
-                        details_key = "details") {
+                        details_key = "details", title_key = NULL) {
   data <- yaml::read_yaml("data/work.yml")
   if (!is.null(max_entries)) {
     data <- data[seq_len(min(max_entries, length(data)))]
@@ -112,11 +114,14 @@ render_work <- function(lang = "en", max_entries = NULL, max_details = NULL,
     detail_field <- entry[[details_key]]
     if (is.null(detail_field)) detail_field <- entry$details
     details <- get_lang(detail_field, lang)
+    details <- details[nzchar(details)]  # an entry without bullets prints none
     if (!is.null(max_details) && length(details) > max_details) {
       details <- details[seq_len(max_details)]
     }
+    title_field <- if (!is.null(title_key)) entry[[title_key]] else NULL
+    if (is.null(title_field)) title_field <- entry$title
     typst_entry(
-      title = get_lang(entry$title, lang),
+      title = get_lang(title_field, lang),
       location = get_lang(entry$location, lang),
       date = get_lang(entry$date, lang),
       description = get_lang(entry$description, lang),
@@ -158,16 +163,22 @@ render_publications <- function(type = "articles", lang = "en", max_entries = NU
 }
 
 # Render selected publications (for industry CV)
-render_selected_publications <- function(lang = "en") {
+# numbers overrides the selection stored in `selected_for_industry`;
+# annotations is a list named by article number ("31" = "...") that replaces
+# the stored `industry_annotation` for those articles. The annotation starts
+# on its own line below the citation.
+render_selected_publications <- function(lang = "en", numbers = NULL,
+                                         annotations = NULL) {
   data <- yaml::read_yaml("data/publications.yml")
-  selected_nums <- data$selected_for_industry
+  selected_nums <- if (is.null(numbers)) data$selected_for_industry else numbers
   articles <- data$articles
   selected <- articles[vapply(articles, function(a) a$number %in% selected_nums, logical(1))]
   entries <- vapply(selected, function(pub) {
     base <- paste0("- ", md_to_typst(pub$text))
-    annotation <- get_lang(pub$industry_annotation, lang)
+    annotation <- annotations[[as.character(pub$number)]]
+    if (is.null(annotation)) annotation <- get_lang(pub$industry_annotation, lang)
     if (nchar(annotation) > 0) {
-      base <- paste0(base, "\n  _", annotation, "_")
+      base <- paste0(base, " \\\n  _", annotation, "_")
     }
     paste0(base, "\n\n")
   }, character(1))
@@ -378,9 +389,35 @@ render_awards <- function(lang = "en") {
   typst_block(entries)
 }
 
+# Render selected awards as a bullet list (for industry CVs):
+# "Title, institution (date): description". idx picks the entries of awards.yml.
+render_awards_compact <- function(lang = "en", idx) {
+  data <- yaml::read_yaml("data/awards.yml")
+  entries <- vapply(data[idx], function(entry) {
+    line <- get_lang(entry$title, lang)
+    inst <- if (!is.null(entry$institution)) get_lang(entry$institution, lang) else ""
+    if (nzchar(inst)) line <- paste0(line, ", ", inst)
+    line <- sprintf("%s (%s)", line, entry$date)
+    desc <- if (!is.null(entry$description)) get_lang(entry$description, lang) else ""
+    if (nzchar(desc)) line <- paste0(line, ": ", desc)
+    paste0("- ", md_to_typst(line), "\n")
+  }, character(1))
+  typst_block(sprintf("#resume-item[\n%s]\n", paste0(entries, collapse = "")))
+}
+
 # Render language skills
-render_languages <- function(lang = "en") {
+# compact = TRUE puts all languages on one line and uses the `short` level
+# (falls back to `level` where no short form is stored).
+render_languages <- function(lang = "en", compact = FALSE) {
   data <- yaml::read_yaml("data/languages.yml")
+  if (compact) {
+    entries <- vapply(data, function(entry) {
+      level <- get_lang(entry$short, lang)
+      if (!nzchar(level)) level <- get_lang(entry$level, lang)
+      sprintf("#strong[%s]: %s", get_lang(entry$language, lang), level)
+    }, character(1))
+    return(typst_block(paste(entries, collapse = " #h(0.6em)·#h(0.6em) "), "\n"))
+  }
   entries <- vapply(data, function(entry) {
     sprintf("#strong[%s]: %s\\\n", get_lang(entry$language, lang), get_lang(entry$level, lang))
   }, character(1))

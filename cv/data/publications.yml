@@ -78,11 +78,10 @@ articles:
     measure of inhibition? *Journal of Experimental Psychology: General*, *154*(9),
     2456--2481. https://doi.org/10.1037/xge0001808'
   industry_annotation:
-    en: Rigorous quantitative validation of a widely-used psychological measure —
-      directly applicable to psychometric tool evaluation and test validity assessment.
-    de: Rigorose quantitative Validierung eines weit verbreiteten psychologischen
-      Messverfahrens — direkt übertragbar auf die Evaluation psychometrischer Instrumente
-      und Validitätsprüfung.
+    en: Validity test of a widely used measure, with an approach that applies to
+      any psychometric instrument.
+    de: Validitätsprüfung eines verbreiteten Messverfahrens, übertragbar auf jedes
+      psychometrische Instrument.
 - number: 30
   year: '2025'
   text: 'Li, C., **Frischkorn, G. T.**, Dames, H., & Oberauer, K. (2025). The Benefit
@@ -101,10 +100,10 @@ articles:
     Measurement Modeling (bmm) package for R. *Behavior Research Methods*, *57*(5),
     144. https://doi.org/10.3758/s13428-025-02643-0'
   industry_annotation:
-    en: 'Full software documentation cycle: from Bayesian model specification to a
-      published tutorial adopted by applied researchers internationally.'
-    de: 'Vollständiger Software-Dokumentationszyklus: von der Bayesianischen Modellspezifikation
-      bis zum publizierten Tutorial, international von Anwendern genutzt.'
+    en: 'Tutorial paper for the bmm package: from Bayesian model specification to
+      a fitted and interpreted model.'
+    de: 'Tutorial zum bmm-Paket: von der Bayesianischen Modellspezifikation zum geschätzten
+      und interpretierten Modell.'
 - number: 27
   year: '2025'
   text: 'Li, C., **Frischkorn, G. T.**, & Oberauer, K. (2025). Updating of information
@@ -166,11 +165,9 @@ articles:
     Individual differences in updating are not related to reasoning ability and working
     memory capacity. *Journal of Experimental Psychology: General*. https://doi.org/10.1037/xge0001141'
   industry_annotation:
-    en: Latent-variable modelling to separate true cognitive signal from measurement
-      artefacts — foundational to building reliable, construct-valid psychometric
-      indicators.
-    de: Latent-Variablen-Modellierung zur Trennung von echtem kognitivem Signal und
-      Messartefakten — Grundlage für reliable, konstruktvalide psychometrische Indikatoren.
+    en: Latent-variable modelling that separates cognitive signal from measurement
+      artefacts.
+    de: Latent-Variablen-Modellierung, die kognitives Signal von Messartefakten trennt.
 - number: 15
   year: '2022'
   text: Löffler, C., **Frischkorn, G. T.**, Rummel, J., Hagemann, D., & Schubert,
