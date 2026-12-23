@@ -26,13 +26,15 @@ localize_date <- function(x, lang = "en") {
   x
 }
 
-# German status text for preprints. The status lives inside the citation
-# string in publications.yml (one string for all variants), so the de
-# variants translate it here.
+# German status text inside a citation string: "(in press)" for accepted
+# articles and the review status of a preprint (shown only in application
+# copies, see render_publications()).
 localize_status <- function(text, lang = "en") {
   if (lang != "de") return(text)
+  text <- gsub("\\(in press\\)", "(im Druck)", text)
   text <- gsub("\\(under review at ", "(in Begutachtung bei ", text)
   text <- gsub("\\(invited for revision at ", "(zur Revision eingeladen bei ", text)
+  text <- gsub("\\(invited for resubmission at ", "(zur Wiedereinreichung eingeladen bei ", text)
   text
 }
 
@@ -136,8 +138,12 @@ render_work <- function(lang = "en", max_entries = NULL, max_details = NULL,
 # kind = "article" / "review" keeps only entries of that kind (entries without a
 # `kind` field count as "article") and numbers the filtered list from n down to 1,
 # so separately listed sections have no gaps.
+# Preprints read "(Preprint)" in every public variant: no review status is
+# communicated before a final decision. show_status = TRUE replaces the marker
+# with the entry's `status` field, for a copy that goes out with an application
+# (`quarto render cv-en-academic.qmd -P show_status:true`).
 render_publications <- function(type = "articles", lang = "en", max_entries = NULL,
-                                kind = NULL) {
+                                kind = NULL, show_status = FALSE) {
   data <- yaml::read_yaml("data/publications.yml")
   pubs <- data[[type]]
   if (!is.null(kind)) {
@@ -156,7 +162,14 @@ render_publications <- function(type = "articles", lang = "en", max_entries = NU
   }
   entries <- vapply(seq_along(pubs), function(i) {
     text <- pubs[[i]]$text
-    if (type == "preprints") text <- localize_status(text, lang)
+    status <- pubs[[i]]$status
+    if (type == "preprints" && show_status && !is.null(status)) {
+      if (!grepl("(Preprint)", text, fixed = TRUE)) {
+        stop("Preprint ", numbers[i], " has a status but no \"(Preprint)\" marker to replace")
+      }
+      text <- sub("(Preprint)", paste0("(", status, ")"), text, fixed = TRUE)
+    }
+    text <- localize_status(text, lang)
     paste0(numbers[i], ". ", md_to_typst(text), "\n\n")
   }, character(1))
   typst_block(entries)
@@ -189,17 +202,29 @@ render_selected_publications <- function(lang = "en", numbers = NULL,
 render_citation_stats <- function(lang = "en") {
   data <- yaml::read_yaml("data/publications.yml")
   stats <- data$citation_stats
+  # Both counts are the lengths of the lists printed below them, so the line
+  # cannot disagree with the lists. citation_stats$total_articles is rewritten
+  # by the monthly bot from Zotero and does not know accepted articles.
+  n_articles <- length(data$articles)
+  n_in_press <- sum(vapply(data$articles, function(a) isTRUE(a$in_press), logical(1)))
+  n_preprints <- length(data$preprints)
+  in_press_label <- if (lang == "de") "im Druck" else "in press"
+  articles <- if (n_in_press > 0) {
+    sprintf("%s (%s %s)", n_articles, n_in_press, in_press_label)
+  } else {
+    as.character(n_articles)
+  }
   if (lang == "de") {
     out <- sprintf(
       'Gesamtzitationen: %s\\ h-Index: %s | i-10 Index: %s\\ Begutachtete Artikel: %s | Preprints: %s\n',
       stats$total_citations, stats$h_index, stats$i10_index,
-      stats$total_articles, stats$total_preprints
+      articles, n_preprints
     )
   } else {
     out <- sprintf(
       'Total citations: %s\\ h-index: %s | i-10 index: %s\\ Peer-reviewed articles: %s | Preprints: %s\n',
       stats$total_citations, stats$h_index, stats$i10_index,
-      stats$total_articles, stats$total_preprints
+      articles, n_preprints
     )
   }
   typst_block(out)
@@ -364,12 +389,13 @@ render_supervision_theses <- function(lang = "en") {
 render_workshops <- function(lang = "en") {
   data <- yaml::read_yaml("data/teaching.yml")
   entries <- vapply(data$workshops, function(entry) {
-    typst_entry(
+    # keep title and venue of an entry on the same page
+    sprintf("#block(breakable: false)[\n%s]\n", typst_entry(
       title = get_lang(entry$title, lang),
       location = "",
       date = localize_date(entry$date, lang),
       description = get_lang(entry$venue, lang)
-    )
+    ))
   }, character(1))
   typst_block(entries)
 }
@@ -450,8 +476,12 @@ render_conference_summary <- function(lang = "en") {
 # Render service - editorial roles
 render_editorial <- function(lang = "en") {
   data <- yaml::read_yaml("data/service.yml")
+  # `until` marks a role that has ended: "(Recommender, until 2026)"
+  until_label <- if (lang == "de") "bis" else "until"
   entries <- vapply(data$editorial, function(entry) {
-    sprintf("- %s (%s)\n", entry$journal, get_lang(entry$role, lang))
+    role <- get_lang(entry$role, lang)
+    if (!is.null(entry$until)) role <- sprintf("%s, %s %s", role, until_label, entry$until)
+    sprintf("- %s (%s)\n", entry$journal, role)
   }, character(1))
   typst_block(paste0(entries, collapse = ""))
 }

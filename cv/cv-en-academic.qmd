@@ -25,6 +25,10 @@ knitr:
   opts_chunk:
     dev: png
     fig.show: hide
+# Review status of preprints: off in the public CV; `-P show_status:true` for
+# a copy sent with an application.
+params:
+  show_status: false
 execute:
   echo: false
   output: asis
@@ -35,6 +39,14 @@ execute:
 #| include: false
 source("helpers.R")
 lang <- "en"
+```
+
+```{=typst}
+// A section heading stays with its first entry: never alone at the foot of a page.
+// The template's heading rule draws no block of its own, so this one carries the
+// stickiness; the two offsets keep the heading where the template put it
+// (measured in the PDF: within 0.1pt).
+#show heading.where(level: 1): it => block(sticky: true, above: 1.5em - 3.9pt, below: 1em + 3.8pt, it)
 ```
 
 # Education
@@ -112,7 +124,7 @@ None.
 ## Preprints
 
 ```{r}
-render_publications("preprints", lang)
+render_publications("preprints", lang, show_status = isTRUE(params$show_status))
 ```
 
 ## Other Research Contributions
