@@ -6,6 +6,8 @@ project:
                        # from being picked up as documents to render
     - "!cv-de-data.qmd"  # private application variant: never rendered by CI/publish,
                          # render explicitly with `quarto render cv-de-data.qmd`
+    - "!local/"          # git-ignored local variants: outside the project render, so
+                         # their PDFs are written next to the source, never to _site/
 
 # Render from the fonts committed in cv/fonts/ rather than whatever happens to be
 # installed on the machine. Without this, CI (which has neither Roboto nor
