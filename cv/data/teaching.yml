@@ -1,6 +1,6 @@
 overview:
-  en: "4 lecture courses; more than 10 seminars; 7 workshops"
-  de: "4 Vorlesungen; mehr als 10 Seminare; 7 Workshops"
+  en: "5 lecture courses; more than 10 seminars; 8 workshops"
+  de: "5 Vorlesungen; mehr als 10 Seminare; 8 Workshops"
 
 # Hours per semester (Luzern guideline: "in Stunden/Semester") are computed in
 # helpers.R as sws x weeks x share; share = own fraction of sessions when co-taught.

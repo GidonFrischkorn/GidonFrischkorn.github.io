@@ -3,7 +3,7 @@ title: "Validity as a Theoretical Problem"
 subtitle: "A computational psychometrics perspective on how to measure cognition"
 description: "Using generative cognitive models to test, by simulation, which behavioral indicators track which cognitive process, independently of cross-task correlations."
 date: 2025-06-01
-date-modified: 2026-12-04
+date-modified: 2026-12-26
 image: /images/card-validity.png
 ---
 
@@ -35,4 +35,4 @@ A companion theoretical note applies the same logic to memory. Multinomial proce
 ## Publications & preprints
 
 - **Frischkorn, G. T.**, Rebmann, R., & Oberauer, K. (Preprint). Validity is a theoretical problem: A computational psychometrics perspective on how to measure cognition. <https://osf.io/pczua_v3>
-- **Frischkorn, G. T.**, & Oberauer, K. (2025). Is the antisaccade task a valid measure of inhibition? *Journal of Experimental Psychology: General*. <https://doi.org/10.1037/xge0001808>
+- **Frischkorn, G. T.**, & Oberauer, K. (2025). Is the antisaccade task a valid measure of inhibition? *Journal of Experimental Psychology: General*, *154*(9), 2456–2481. <https://doi.org/10.1037/xge0001808>

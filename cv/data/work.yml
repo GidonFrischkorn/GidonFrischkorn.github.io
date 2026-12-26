@@ -27,10 +27,10 @@
     de: "Forschungsgruppenleiter (SNF Ambizione Fellow)"
   details_industry:
     en:
-      - "Lead an independent four-person research team with full budget and personnel responsibility, funded by more than CHF 1 million secured as PI in competitive SNSF grants"
-      - "Design, run and analyse randomized experiments end to end: power analysis, online and lab data collection, hierarchical Bayesian modelling, and reporting for expert and non-expert audiences"
-      - "Supervise and co-supervise doctoral researchers, with one doctorate completed summa cum laude in 2025 and a nomination for the UZH Mentoring Award in 2024"
-      - "Publish reproducible analysis pipelines in R (tidyverse, brms/Stan, Quarto) with open data and code across 10+ peer-reviewed studies"
+      - "Led an independent four-person research team with full budget and personnel responsibility, funded by more than CHF 1 million secured as PI in competitive SNSF grants"
+      - "Designed, ran and analysed randomized experiments end to end: power analysis, online and lab data collection, hierarchical Bayesian modelling, and reporting for expert and non-expert audiences"
+      - "Supervised and co-supervised doctoral researchers, with one doctorate completed summa cum laude in 2025 and a nomination for the UZH Mentoring Award in 2024"
+      - "Published reproducible analysis pipelines in R (tidyverse, brms/Stan, Quarto) with open data and code across 10+ peer-reviewed studies"
     de:
       - "Leitung eines unabhängigen vierköpfigen Forschungsteams mit voller Budget- und Personalverantwortung; über CHF 1 Mio. an kompetitiven SNF-Mitteln als PI eingeworben"
       - "Randomisierte Experimente von der Planung bis zum Bericht: Poweranalyse, Datenerhebung online und im Labor, hierarchische Bayes-Modellierung und Ergebnisaufbereitung für Fach- und Nicht-Fachpublikum"
@@ -48,9 +48,9 @@
       - "Secured and managed CHF 916,510 in competitive SNF funding as PI, leading an independent four-person research group from inception to publication"
       - "Developed and published the bmm R package (CRAN) for Bayesian measurement models — a fully documented, open-source tool adopted across multiple research groups"
       - "Designed and executed multiple experimental studies (lab and online), producing 10+ peer-reviewed publications on cognitive processes and individual differences"
-      - "Developing and applying hierarchical Bayesian modeling approaches to measure and dissociate cognitive processes"
-      - "Managing budget, personnel planning, and scientific direction of an SNSF-funded research project (over CHF 1 million incl. Flexibility Grant, 4 years)"
-      - "Teaching advanced statistical methods"
+      - "Developed and applied hierarchical Bayesian modeling approaches to measure and dissociate cognitive processes"
+      - "Managed budget, personnel planning, and scientific direction of an SNSF-funded research project (over CHF 1 million incl. Flexibility Grant, 4 years)"
+      - "Taught advanced statistical methods"
     de:
       - "CHF 916'510 an kompetitiven SNF-Drittmitteln als PI eingeworben und verwaltet; Leitung einer unabhängigen vierköpfigen Forschungsgruppe von der Gründung bis zur Publikation"
       - "Entwicklung und Veröffentlichung des bmm R-Pakets (CRAN) für Bayesianische Messmodelle — ein vollständig dokumentiertes Open-Source-Tool im Einsatz in mehreren Forschungsgruppen"

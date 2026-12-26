@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '0 6 1 * *'   # 1st of each month at 06:00 UTC
   workflow_dispatch:       # also triggerable manually from the Actions tab
+    inputs:
+      rebuild_list:
+        description: "Also rebuild both publication lists from Zotero 'My Publications' (entries kept by hand in publications.qmd are replaced)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write          # needed to commit and push updated files
@@ -41,7 +46,10 @@ jobs:
         env:
           ZOTERO_API_KEY: ${{ secrets.ZOTERO_API_KEY }}
           ZOTERO_USER_ID: ${{ vars.ZOTERO_USER_ID }}
-        run: Rscript scripts/update_publications.R
+        # The monthly run refreshes the citation metrics only. The lists are
+        # rebuilt from Zotero only on a manual run with the box ticked, so a
+        # list that is ahead of "My Publications" is not cut back on the 1st.
+        run: Rscript scripts/update_publications.R ${{ inputs.rebuild_list && '--rebuild-list' || '' }}
 
       - name: Commit and push if changed
         run: |
@@ -51,6 +59,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes — skipping commit."
           else
-            git commit -m "chore: auto-update publications from Zotero + OpenAlex"
+            git commit -m "chore: auto-update publication metrics and lists"
             git push
           fi

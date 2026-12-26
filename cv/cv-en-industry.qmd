@@ -41,7 +41,7 @@ lang <- "en"
 
 ```{=typst}
 #resume-item[
-Quantitative psychologist (PhD) with 10+ years of experience in experimental design, Bayesian statistics and measurement. Leads an independent four-person research team with full budget and personnel responsibility, funded by more than CHF 1,000,000 secured as PI in competitive grants, and maintains bmm, an open-source R package for Bayesian measurement models on CRAN. Core strength: establishing what a data set can and cannot show. Designs randomized experiments, builds hierarchical models that separate signal from measurement noise, and explains the results to statisticians and decision-makers.
+Quantitative psychologist (PhD) with 10+ years of experience in experimental design, Bayesian statistics and measurement. Led an independent four-person research team (2023–2026) with full budget and personnel responsibility, funded by more than CHF 1,000,000 secured as PI in competitive grants, and maintains bmm, an open-source R package for Bayesian measurement models on CRAN. Core strength: establishing what a data set can and cannot show. Designs randomized experiments, builds hierarchical models that separate signal from measurement noise, and explains the results to statisticians and decision-makers.
 ]
 ```
 
@@ -72,7 +72,7 @@ render_work(lang, max_entries = 4, details_key = "details_industry", title_key =
 
 #resume-entry(title: [bmm: Bayesian Measurement Models in R], location: [CRAN], date: [2023 -- present], description: [Lead author and maintainer])
 #resume-item[
-- Makes hierarchical Bayesian measurement models accessible through a brms-style interface; 8,000+ downloads, used by research groups internationally
+- Makes hierarchical Bayesian measurement models accessible through a brms-style interface; 11,000+ downloads, used by research groups internationally
 - Full software life cycle: API design, unit tests, CI/CD on GitHub Actions, CRAN releases, versioned documentation
 - Peer-reviewed companion tutorial published in _Behavior Research Methods_ (2025)
 ]
@@ -104,9 +104,11 @@ render_languages(lang, compact = TRUE)
 ```{r}
 data <- yaml::read_yaml("data/publications.yml")
 stats <- data$citation_stats
+# Counts are the lengths of the lists (accepted articles included), as in the
+# academic CV: citation_stats$total_articles is rewritten by the monthly bot.
 typst_block(sprintf(
   "#resume-item[\n- %s peer-reviewed articles and %s preprints in quantitative psychology; h-index %s, citations: %s\n- Editorial roles: Associate Editor (_Journal of Cognition_), Consulting Editor (_Behavior Research Methods_), Editorial Board (_Psychological Science_). Grant reviewer for the Swiss National Science Foundation\n]\n",
-  stats$total_articles, stats$total_preprints, stats$h_index, stats$total_citations
+  length(data$articles), length(data$preprints), stats$h_index, stats$total_citations
 ))
 ```
 
