@@ -1,14 +1,29 @@
 /*-- scss:defaults --*/
 
-// System font stack — faster and more native than web fonts
+// Type: same stacks as the light theme (see theme-light.scss)
 $font-family-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI",
-  Helvetica Neue, Helvetica, Roboto, Arial, system-ui, sans-serif;
+  "Helvetica Neue", Helvetica, Roboto, Arial, system-ui, sans-serif;
+$headings-font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria,
+  "Iowan Old Style", Georgia, serif;
+$headings-font-weight: 600;
+$font-size-root: 17px;
+$line-height-base: 1.65;
 
-// Dark mode colour palette
-$body-bg:    #1f1f1f;
-$body-color: #d8d8d8;
-$link-color: #75aadb;
-$navbar-bg:  #181818;
-$navbar-fg:  #d8d8d8;
-$code-bg:    #282828;
-$code-color: #ffffff;
+// Dark palette
+$body-bg:         #16181d;
+$body-color:      #d9dce1;
+$headings-color:  #eef0f3;
+$link-color:      #8ab4f8;
+$primary:         #8ab4f8;
+$navbar-bg:       #16181d;
+$navbar-fg:       #d9dce1;
+$navbar-hl:       #8ab4f8;
+$code-bg:         #23262d;
+$code-color:      #f0b6d9;
+$code-block-bg:   #1e2128;
+
+// Site tokens used by custom.scss
+$gf-surface: #1e2128;
+$gf-border:  #30343d;
+$gf-muted:   #9aa3af;
+$gf-accent:  #8ab4f8;

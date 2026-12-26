@@ -4,6 +4,10 @@
   level:
     en: "Native speaker (Swiss German: excellent comprehension)"
     de: "Muttersprache (Schweizerdeutsch: hervorragendes Verständnis)"
+  # short form for the one-line listing in the industry CVs
+  short:
+    en: "native"
+    de: "Muttersprache"
 
 - language:
     en: "English"
@@ -11,6 +15,9 @@
   level:
     en: "Full professional proficiency, spoken and written (9 years of schooling + 10 years as working language)"
     de: "Verhandlungssicher in Wort und Schrift (9 Jahre Schulunterricht + 10 Jahre als Arbeitssprache)"
+  short:
+    en: "full professional proficiency"
+    de: "verhandlungssicher"
 
 - language:
     en: "French"
@@ -18,3 +25,6 @@
   level:
     en: "Basic proficiency (DELF A2 diploma)"
     de: "Grundkenntnisse (DELF A2 Diplom)"
+  short:
+    en: "basic (DELF A2)"
+    de: "Grundkenntnisse (DELF A2)"

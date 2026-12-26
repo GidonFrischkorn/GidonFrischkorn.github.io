@@ -1,10 +1,32 @@
 /*-- scss:defaults --*/
 
-// System font stack — faster and more native than web fonts
+// Type: system fonts only, so no font request leaves the page.
+// Body in the system sans; headings in a transitional serif that ships with
+// macOS/iOS (Charter), Windows (Sitka, Cambria) and falls back to the
+// platform serif elsewhere.
 $font-family-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI",
-  Helvetica Neue, Helvetica, Roboto, Arial, system-ui, sans-serif;
+  "Helvetica Neue", Helvetica, Roboto, Arial, system-ui, sans-serif;
+$headings-font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria,
+  "Iowan Old Style", Georgia, serif;
+$headings-font-weight: 600;
+$font-size-root: 17px;
+$line-height-base: 1.65;
 
-// Light mode colour palette
-$body-bg:    #ffffff;
-$body-color: #212529;
-$link-color: #2780e3;
+// Light palette: ink on white, one accent
+$body-bg:         #ffffff;
+$body-color:      #1f2328;
+$headings-color:  #14213d;
+$link-color:      #1a4f9c;
+$primary:         #1a4f9c;
+$navbar-bg:       #ffffff;
+$navbar-fg:       #1f2328;
+$navbar-hl:       #1a4f9c;
+$code-bg:         #f3f4f6;
+$code-color:      #7a2e5f;
+$code-block-bg:   #f6f7f9;
+
+// Site tokens used by custom.scss
+$gf-surface: #f6f7f9;   // quiet bands and cards
+$gf-border:  #e2e5ea;   // hairlines
+$gf-muted:   #5b6470;   // secondary text
+$gf-accent:  #1a4f9c;

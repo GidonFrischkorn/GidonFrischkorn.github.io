@@ -8,10 +8,6 @@ editorial:
       de: "Recommender"
     journal: "PCI: Registered Reports"
   - role:
-      en: "Recommender"
-      de: "Recommender"
-    journal: "PCI: Psychology"
-  - role:
       en: "Editorial Board Member"
       de: "Mitglied des Editorial Board"
     journal: "Psychological Science"
@@ -19,6 +15,11 @@ editorial:
       en: "Consulting Editor"
       de: "Consulting Editor"
     journal: "Behavior Research Methods"
+  - role:
+      en: "Recommender"
+      de: "Recommender"
+    journal: "PCI: Psychology"
+    until: "2026"
 
 reviewing_funding:
   - "Swiss National Science Foundation"

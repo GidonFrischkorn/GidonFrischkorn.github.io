@@ -9,6 +9,10 @@ talk_series:
     url: "https://www.world-wide.org/Psychology/Distributed-WM-Series/"
 
 invited_talks:
+  - number: 6
+    title: "What changes behavioral performance measures? How theory and analysis decisions determine what an experiment measures"
+    venue: "Colloquium of the Cognitive Psychology section, Vrije Universiteit Amsterdam"
+    date: "December 2026"
   - number: 5
     title: "Analyzing data on the level of psychological processes"
     venue: "Colloquium of the Psychological Institute, Johannes-Gutenberg University Mainz"
@@ -32,8 +36,8 @@ invited_talks:
 
 conference_contributions:
   summary:
-    en: "More than 30 contributions (18 as talks) at international conferences, including:"
-    de: "Mehr als 30 Beiträge (18 als Vorträge) auf internationalen Konferenzen, darunter:"
+    en: "More than 30 contributions (20 as talks) at international conferences, including:"
+    de: "Mehr als 30 Beiträge (20 als Vorträge) auf internationalen Konferenzen, darunter:"
   conferences:
     - "Annual Meeting of the Psychonomic Society"
     - "Conference of the European Society of Cognitive Psychology"

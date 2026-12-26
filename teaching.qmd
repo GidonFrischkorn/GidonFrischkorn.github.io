@@ -17,6 +17,7 @@ If you are interested in including one of my workshops in your PhD or graduate p
 
 ### Recent and upcoming
 
+- **March 2027**: From Behaviour to Cognitive Processes: Estimating Bayesian Measurement Models with the bmm Package in R, full-day pre-conference workshop with Philipp Musfeld and Ruhi Bhanap, TeaP 2027, Mannheim
 - **November 2026**: [Analyzing behavioral data at the cognitive process level with bmm in R](https://github.com/GidonFrischkorn/ShortWS_CognitiveModelling_bmm), 90-minute lunchtime workshop, Psychonomic Society Annual Meeting, San Diego
 - **September 2025**: Analyzing data on the level of cognitive processes, two-day workshop, 24th Conference of the European Society of Cognitive Psychology, Sheffield
 - **June 2025**: Introduction to structural equation modeling in R, two-day course, Graduate School of the Faculty of Arts and Social Sciences, University of Zurich
@@ -38,6 +39,6 @@ Earlier courses at Heidelberg University covered introductory statistics, psycho
 
 ## Teaching philosophy
 
-My starting point is that statistical methods carry direct meaning for scientific questions — they are not just mathematical formalism to get through on the way to a result. I cover the mathematical foundations (probability theory, sampling, Bayes' theorem) and connect them to both frequentist and Bayesian analyses, rather than presenting these as separate toolboxes. Students implement analyses in R and learn to read the output in terms of the scientific question they were actually asking.
+My starting point is that statistical methods carry direct meaning for scientific questions. I cover the mathematical foundations (probability theory, sampling, Bayes' theorem) and connect them to both frequentist and Bayesian analyses. Students implement analyses in R and learn to read the output in terms of the scientific question they were actually asking.
 
-I also treat reproducibility as part of methods training, not an add-on. Students document their code and data, preregister where appropriate, and share materials on OSF.
+I also treat reproducibility as part of methods training. Students document their code and data, preregister where appropriate, and share materials on OSF.

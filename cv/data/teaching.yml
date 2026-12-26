@@ -1,6 +1,6 @@
 overview:
-  en: "4 lecture courses; more than 10 seminars; 6 workshops"
-  de: "4 Vorlesungen; mehr als 10 Seminare; 6 Workshops"
+  en: "4 lecture courses; more than 10 seminars; 7 workshops"
+  de: "4 Vorlesungen; mehr als 10 Seminare; 7 Workshops"
 
 # Hours per semester (Luzern guideline: "in Stunden/Semester") are computed in
 # helpers.R as sws x weeks x share; share = own fraction of sessions when co-taught.
@@ -38,11 +38,11 @@ lectures:
       en: "University of Lucerne"
       de: "Universität Luzern"
     date: "FS 2026"
-    sws: 2   # per Gidon 2026-11-03; ECTS still unknown, so not shown
+    sws: 2   # per Gidon 2026-11-03
+    ects: 3  # per the employer's reference letter (Gidon, 2026-11-27)
     details:
       en: "Reproducible data analysis in R with interactive Quarto/webR exercise materials"
       de: "Reproduzierbare Datenanalyse in R mit interaktiven Quarto/webR-Übungsmaterialien"
-    # TODO: ECTS und genaue Lehrrolle (Vorlesung vs. Übung) bestätigen
     # Evaluation: same two items as Statistik I (evasys Luzern, 1-6 scale, means):
     # 5.6 "Lehrveranstaltung insgesamt" mw=4.72, 5.4 "Beitrag des/der Dozierenden" mw=4.92,
     # n=25 (report "Statistik 4 (Vorlesung)", 12.05.2026). Statistik I (HS 2025): 3.03 / 3.44, n=66.
@@ -135,6 +135,17 @@ seminars:
       de: "Gesamtbewertung: 5.6; Dozent: 5.7"
 
 workshops:
+  - title:
+      en: "Analyzing Behavioral Data at the Cognitive Process Level with bmm in R"
+      de: "Analyse von Verhaltensdaten auf Ebene kognitiver Prozesse mit bmm in R"
+    venue:
+      en: "Annual Meeting of the Psychonomic Society, San Diego, USA (with Chenyu Li and Adriana F. Chávez De la Peña)"
+      de: "Jahrestagung der Psychonomic Society, San Diego, USA (mit Chenyu Li und Adriana F. Chávez De la Peña)"
+    date: "November 2026"
+    format:
+      en: "90-minute lunchtime workshop"
+      de: "90-minütiger Workshop in der Mittagspause"
+
   - title:
       en: "Analyzing data on the level of cognitive processes"
       de: "Datenanalyse auf der Ebene kognitiver Prozesse"

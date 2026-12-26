@@ -34,26 +34,26 @@ Working memory holds the few representations that thought can operate on at any 
 Task scores mix the process of interest with strategy, speed-accuracy trade-offs, and motor time. Cognitive measurement models separate them, but only if researchers can fit them. With Ven Popov I develop the R package [bmm](https://venpopov.com/bmm/), which estimates mixture, interference, memory measurement, signal detection, and diffusion models in a hierarchical Bayesian framework with the brms formula syntax. Around it sit the [bmm model explorer](https://www.gfrischkorn.org/bmm-explorer/), [bmmtools](https://www.gfrischkorn.org/bmmtools/) for recovery and calibration checks, and tutorial papers written as self-study material. [Project page](projects/measurement-models.qmd).
 
 - Frischkorn, G. T., & Popov, V. (2025). A tutorial for estimating Bayesian hierarchical mixture models for visual working memory tasks: Introducing the Bayesian Measurement Modeling (bmm) package for R. *Behavior Research Methods*, *57*(5), 144. <https://doi.org/10.3758/s13428-025-02643-0>
-- Li, C., Frischkorn, G. T., & Oberauer, K. (under review). Measuring individual differences with Bayesian hierarchical cognitive models. <https://osf.io/24w3z_v1>
+- Li, C., Frischkorn, G. T., & Oberauer, K. (Preprint). Measuring individual differences with Bayesian hierarchical cognitive models. <https://osf.io/24w3z_v1>
 - Nunez, M. D., Schubert, A.-L., Frischkorn, G. T., & Oberauer, K. (2025). Cognitive models of decision-making with identifiable parameters: Diffusion decision models with within-trial noise. *Journal of Mathematical Psychology*, *125*, 102917. <https://doi.org/10.1016/j.jmp.2025.102917>
 
 ## Validity as a theoretical problem
 
 Correlations between tasks cannot tell us what a task measures when the constructs are defined through those same correlations. A generative model of the task can: simulate from it, and check which behavioral indicator tracks which process parameter. With two models of conflict processing we found indicators that conflate several processes, difference scores that are less reliable but more valid than mean scores, and process correlations that do not transfer to indicator correlations. A companion note asks when discrete-state and continuous-activation models of categorical memory data can be told apart at all. [Project page](projects/computational-validity.qmd).
 
-- Frischkorn, G. T., Rebmann, R., & Oberauer, K. (under review). Validity is a theoretical problem: A computational psychometrics perspective on how to measure cognition. <https://osf.io/pczua_v3>
+- Frischkorn, G. T., Rebmann, R., & Oberauer, K. (Preprint). Validity is a theoretical problem: A computational psychometrics perspective on how to measure cognition. <https://osf.io/pczua_v3>
 - [ComputationalValidity](https://github.com/GidonFrischkorn/ComputationalValidity): R package with the simulation framework and the manuscript's analyses.
 
 ## The signal-to-noise ratio hypothesis of intelligence
 
 If one property of the cognitive system drives the positive manifold, it should appear as a parameter shared by models of very different tasks. Models of simple decisions, sensory discrimination, categorization, learning, and working memory share exactly one such parameter: the signal-to-noise ratio of processing. In evidence accumulation and working memory models this parameter correlates with fluid intelligence, and a perceptual matching task without any memory demand accounts for a large part of the working memory-intelligence link. [Project page](projects/snr-g.qmd).
 
-- Oberauer, K., Schubert, A.-L., Frischkorn, G. T., Nunez, M. D., & Fiebach, C. J. (under review). The signal-to-noise ratio hypothesis of intelligence. <https://osf.io/nkms3_v2>
-- Frischkorn, G. T., Oberauer, K., & Souza, A. S. (submitted). No memory needed? Perceptual matching accounts for a large part of the working memory-intelligence link.
+- Oberauer, K., Schubert, A.-L., Frischkorn, G. T., Nunez, M. D., & Fiebach, C. J. (Preprint). The signal-to-noise ratio hypothesis of intelligence. <https://osf.io/nkms3_v2>
+- Frischkorn, G. T., Oberauer, K., & Souza, A. S. (Preprint). No memory needed? Perceptual matching accounts for a large part of the working memory-intelligence link. <https://osf.io/w6ajv_v1>
 
 ## Tools
 
-The packages that came out of this work, for model fitting, response-time preparation, and data collection on JATOS and Prolific, are on the [software page](software.qmd).
+The packages that came out of this work, for model fitting, response-time preparation, and data collection on JATOS, are on the [software page](software.qmd).
 
 ## Project pages
 

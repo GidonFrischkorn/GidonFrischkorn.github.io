@@ -18,6 +18,9 @@ author:
     - icon: fa brands orcid
       text: 0000-0002-5055-9764
       url: "https://orcid.org/0000-0002-5055-9764"
+date: today
+date-format: "D. MMMM YYYY"
+lang: de
 format:
   awesomecv-typst:
     keep-typ: false
@@ -25,6 +28,10 @@ knitr:
   opts_chunk:
     dev: png
     fig.show: hide
+# Review status of preprints: off in the public CV; `-P show_status:true` for
+# a copy sent with an application.
+params:
+  show_status: false
 execute:
   echo: false
   output: asis
@@ -35,6 +42,14 @@ execute:
 #| include: false
 source("helpers.R")
 lang <- "de"
+```
+
+```{=typst}
+// A section heading stays with its first entry: never alone at the foot of a page.
+// The template's heading rule draws no block of its own, so this one carries the
+// stickiness; the two offsets keep the heading where the template put it
+// (measured in the PDF: within 0.1pt).
+#show heading.where(level: 1): it => block(sticky: true, above: 1.5em - 3.9pt, below: 1em + 3.8pt, it)
 ```
 
 # Ausbildung
@@ -67,6 +82,12 @@ render_languages(lang)
 render_awards(lang)
 ```
 
+## Reisestipendien
+
+```{r}
+render_travel_awards(lang)
+```
+
 ```{=typst}
 #pagebreak()
 ```
@@ -77,16 +98,14 @@ render_awards(lang)
 render_funding(lang, include_summaries = TRUE)
 ```
 
-## Reisestipendien
-
-```{r}
-render_travel_awards(lang)
-```
-
 # Publikationen und Forschungsbeiträge
 
 ```{r}
 render_citation_stats(lang)
+```
+
+```{=typst}
+#linebreak()\* geteilte Erstautorschaft
 ```
 
 ## Begutachtete Zeitschriftenartikel
@@ -101,10 +120,14 @@ render_publications("articles", lang, kind = "article")
 render_publications("articles", lang, kind = "review")
 ```
 
+## Bücher und Buchkapitel
+
+Keine.
+
 ## Preprints
 
 ```{r}
-render_publications("preprints", lang)
+render_publications("preprints", lang, show_status = isTRUE(params$show_status))
 ```
 
 ## Andere Forschungsleistungen
@@ -143,7 +166,7 @@ render_conference_summary(lang)
 
 ```{r}
 data <- yaml::read_yaml("data/teaching.yml")
-typst_block(sprintf("Lehrüberblick (seit 2015, zusammengefasst): %s\\\n(%s)\n",
+typst_block(sprintf("Lehrüberblick (gesamte Laufbahn seit 2015; unten eine Auswahl): %s\\\n(%s)\n",
                     get_lang(data$overview, lang), teaching_hours_rule(lang)))
 ```
 
@@ -172,7 +195,7 @@ data <- yaml::read_yaml("data/teaching.yml")
 entries <- vapply(data$professional_development, function(entry) {
   typst_entry(
     title = get_lang(entry$title, lang),
-    date = entry$date,
+    date = localize_date(entry$date, lang),
     description = get_lang(entry$details, lang)
   )
 }, character(1))

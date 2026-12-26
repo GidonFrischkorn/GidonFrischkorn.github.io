@@ -14,8 +14,36 @@ get_lang <- function(field, lang = "en") {
   }
 }
 
+# German month names for dates stored in English ("July 2024" -> "Juli 2024").
+# Dates in the YAML are single strings shared by all variants, so the de
+# variants translate them here; any other language returns them unchanged.
+localize_date <- function(x, lang = "en") {
+  if (lang != "de" || is.null(x)) return(x)
+  months <- c(January = "Januar", February = "Februar", March = "März",
+              May = "Mai", June = "Juni", July = "Juli",
+              October = "Oktober", December = "Dezember")
+  for (m in names(months)) x <- gsub(paste0("\\b", m, "\\b"), months[[m]], x)
+  x
+}
+
+# German status text inside a citation string: "(in press)" for accepted
+# articles and the review status of a preprint (shown only in application
+# copies, see render_publications()).
+localize_status <- function(text, lang = "en") {
+  if (lang != "de") return(text)
+  text <- gsub("\\(in press\\)", "(im Druck)", text)
+  text <- gsub("\\(under review at ", "(in Begutachtung bei ", text)
+  text <- gsub("\\(invited for revision at ", "(zur Revision eingeladen bei ", text)
+  text <- gsub("\\(invited for resubmission at ", "(zur Wiedereinreichung eingeladen bei ", text)
+  text
+}
+
 # Convert Markdown bold/italic to Typst syntax
 md_to_typst <- function(text) {
+  # A literal asterisk (the shared-first-author marker) is written \* in the
+  # YAML. Park it so the bold/italic rules below do not read it as markup,
+  # then emit Typst's escaped asterisk.
+  text <- gsub("\\*", "\001", text, fixed = TRUE)
   # Convert **bold** to #strong[bold] (must come first)
   text <- gsub("\\*\\*([^*]+)\\*\\*", "#strong[\\1]", text)
   # Convert *italic* to _italic_ (Typst inline)
@@ -23,7 +51,7 @@ md_to_typst <- function(text) {
   # Fix: when _..._ is immediately followed by ( it looks like
   # a function call in Typst. Escape the ( with backslash.
   text <- gsub("_([^_]+)_\\(", "_\\1_\\\\(", text)
-  text
+  gsub("\001", "\\*", text, fixed = TRUE)
 }
 
 # Generate a single resume-entry with optional bullet details
@@ -75,9 +103,11 @@ render_education <- function(lang = "en", compact = FALSE) {
 
 # Render work experience entries
 # details_key selects an alternative bullet set (e.g. "details_industry");
-# entries without that key fall back to "details"
+# entries without that key fall back to "details".
+# title_key selects an alternative job title (e.g. "title_industry", a title
+# readable outside academia); entries without that key keep "title".
 render_work <- function(lang = "en", max_entries = NULL, max_details = NULL,
-                        details_key = "details") {
+                        details_key = "details", title_key = NULL) {
   data <- yaml::read_yaml("data/work.yml")
   if (!is.null(max_entries)) {
     data <- data[seq_len(min(max_entries, length(data)))]
@@ -86,11 +116,14 @@ render_work <- function(lang = "en", max_entries = NULL, max_details = NULL,
     detail_field <- entry[[details_key]]
     if (is.null(detail_field)) detail_field <- entry$details
     details <- get_lang(detail_field, lang)
+    details <- details[nzchar(details)]  # an entry without bullets prints none
     if (!is.null(max_details) && length(details) > max_details) {
       details <- details[seq_len(max_details)]
     }
+    title_field <- if (!is.null(title_key)) entry[[title_key]] else NULL
+    if (is.null(title_field)) title_field <- entry$title
     typst_entry(
-      title = get_lang(entry$title, lang),
+      title = get_lang(title_field, lang),
       location = get_lang(entry$location, lang),
       date = get_lang(entry$date, lang),
       description = get_lang(entry$description, lang),
@@ -105,8 +138,12 @@ render_work <- function(lang = "en", max_entries = NULL, max_details = NULL,
 # kind = "article" / "review" keeps only entries of that kind (entries without a
 # `kind` field count as "article") and numbers the filtered list from n down to 1,
 # so separately listed sections have no gaps.
+# Preprints read "(Preprint)" in every public variant: no review status is
+# communicated before a final decision. show_status = TRUE replaces the marker
+# with the entry's `status` field, for a copy that goes out with an application
+# (`quarto render cv-en-academic.qmd -P show_status:true`).
 render_publications <- function(type = "articles", lang = "en", max_entries = NULL,
-                                kind = NULL) {
+                                kind = NULL, show_status = FALSE) {
   data <- yaml::read_yaml("data/publications.yml")
   pubs <- data[[type]]
   if (!is.null(kind)) {
@@ -124,22 +161,37 @@ render_publications <- function(type = "articles", lang = "en", max_entries = NU
     as.character(rev(seq_along(pubs)))
   }
   entries <- vapply(seq_along(pubs), function(i) {
-    paste0(numbers[i], ". ", md_to_typst(pubs[[i]]$text), "\n\n")
+    text <- pubs[[i]]$text
+    status <- pubs[[i]]$status
+    if (type == "preprints" && show_status && !is.null(status)) {
+      if (!grepl("(Preprint)", text, fixed = TRUE)) {
+        stop("Preprint ", numbers[i], " has a status but no \"(Preprint)\" marker to replace")
+      }
+      text <- sub("(Preprint)", paste0("(", status, ")"), text, fixed = TRUE)
+    }
+    text <- localize_status(text, lang)
+    paste0(numbers[i], ". ", md_to_typst(text), "\n\n")
   }, character(1))
   typst_block(entries)
 }
 
 # Render selected publications (for industry CV)
-render_selected_publications <- function(lang = "en") {
+# numbers overrides the selection stored in `selected_for_industry`;
+# annotations is a list named by article number ("31" = "...") that replaces
+# the stored `industry_annotation` for those articles. The annotation starts
+# on its own line below the citation.
+render_selected_publications <- function(lang = "en", numbers = NULL,
+                                         annotations = NULL) {
   data <- yaml::read_yaml("data/publications.yml")
-  selected_nums <- data$selected_for_industry
+  selected_nums <- if (is.null(numbers)) data$selected_for_industry else numbers
   articles <- data$articles
   selected <- articles[vapply(articles, function(a) a$number %in% selected_nums, logical(1))]
   entries <- vapply(selected, function(pub) {
     base <- paste0("- ", md_to_typst(pub$text))
-    annotation <- get_lang(pub$industry_annotation, lang)
+    annotation <- annotations[[as.character(pub$number)]]
+    if (is.null(annotation)) annotation <- get_lang(pub$industry_annotation, lang)
     if (nchar(annotation) > 0) {
-      base <- paste0(base, "\n  _", annotation, "_")
+      base <- paste0(base, " \\\n  _", annotation, "_")
     }
     paste0(base, "\n\n")
   }, character(1))
@@ -150,17 +202,29 @@ render_selected_publications <- function(lang = "en") {
 render_citation_stats <- function(lang = "en") {
   data <- yaml::read_yaml("data/publications.yml")
   stats <- data$citation_stats
+  # Both counts are the lengths of the lists printed below them, so the line
+  # cannot disagree with the lists. citation_stats$total_articles is rewritten
+  # by the monthly bot from Zotero and does not know accepted articles.
+  n_articles <- length(data$articles)
+  n_in_press <- sum(vapply(data$articles, function(a) isTRUE(a$in_press), logical(1)))
+  n_preprints <- length(data$preprints)
+  in_press_label <- if (lang == "de") "im Druck" else "in press"
+  articles <- if (n_in_press > 0) {
+    sprintf("%s (%s %s)", n_articles, n_in_press, in_press_label)
+  } else {
+    as.character(n_articles)
+  }
   if (lang == "de") {
     out <- sprintf(
       'Gesamtzitationen: %s\\ h-Index: %s | i-10 Index: %s\\ Begutachtete Artikel: %s | Preprints: %s\n',
       stats$total_citations, stats$h_index, stats$i10_index,
-      stats$total_articles, stats$total_preprints
+      articles, n_preprints
     )
   } else {
     out <- sprintf(
       'Total citations: %s\\ h-index: %s | i-10 index: %s\\ Peer-reviewed articles: %s | Preprints: %s\n',
       stats$total_citations, stats$h_index, stats$i10_index,
-      stats$total_articles, stats$total_preprints
+      articles, n_preprints
     )
   }
   typst_block(out)
@@ -171,7 +235,7 @@ render_software <- function(lang = "en") {
   data <- yaml::read_yaml("data/software.yml")
   entries <- vapply(data, function(entry) {
     typst_entry(
-      title = sprintf("#strong[%s] (%s)", entry$name, entry$type),
+      title = sprintf("#strong[%s] (%s)", entry$name, get_lang(entry$type, lang)),
       location = get_lang(entry$role, lang),
       description = get_lang(entry$description, lang),
       date = ""
@@ -215,7 +279,7 @@ render_travel_awards <- function(lang = "en") {
     }
     typst_entry(
       title = get_lang(award$title, lang),
-      location = award$amount,
+      location = get_lang(award$amount, lang),
       date = as.character(award$year),
       description = desc
     )
@@ -325,12 +389,13 @@ render_supervision_theses <- function(lang = "en") {
 render_workshops <- function(lang = "en") {
   data <- yaml::read_yaml("data/teaching.yml")
   entries <- vapply(data$workshops, function(entry) {
-    typst_entry(
+    # keep title and venue of an entry on the same page
+    sprintf("#block(breakable: false)[\n%s]\n", typst_entry(
       title = get_lang(entry$title, lang),
       location = "",
-      date = entry$date,
+      date = localize_date(entry$date, lang),
       description = get_lang(entry$venue, lang)
-    )
+    ))
   }, character(1))
   typst_block(entries)
 }
@@ -350,9 +415,35 @@ render_awards <- function(lang = "en") {
   typst_block(entries)
 }
 
+# Render selected awards as a bullet list (for industry CVs):
+# "Title, institution (date): description". idx picks the entries of awards.yml.
+render_awards_compact <- function(lang = "en", idx) {
+  data <- yaml::read_yaml("data/awards.yml")
+  entries <- vapply(data[idx], function(entry) {
+    line <- get_lang(entry$title, lang)
+    inst <- if (!is.null(entry$institution)) get_lang(entry$institution, lang) else ""
+    if (nzchar(inst)) line <- paste0(line, ", ", inst)
+    line <- sprintf("%s (%s)", line, entry$date)
+    desc <- if (!is.null(entry$description)) get_lang(entry$description, lang) else ""
+    if (nzchar(desc)) line <- paste0(line, ": ", desc)
+    paste0("- ", md_to_typst(line), "\n")
+  }, character(1))
+  typst_block(sprintf("#resume-item[\n%s]\n", paste0(entries, collapse = "")))
+}
+
 # Render language skills
-render_languages <- function(lang = "en") {
+# compact = TRUE puts all languages on one line and uses the `short` level
+# (falls back to `level` where no short form is stored).
+render_languages <- function(lang = "en", compact = FALSE) {
   data <- yaml::read_yaml("data/languages.yml")
+  if (compact) {
+    entries <- vapply(data, function(entry) {
+      level <- get_lang(entry$short, lang)
+      if (!nzchar(level)) level <- get_lang(entry$level, lang)
+      sprintf("#strong[%s]: %s", get_lang(entry$language, lang), level)
+    }, character(1))
+    return(typst_block(paste(entries, collapse = " #h(0.6em)·#h(0.6em) "), "\n"))
+  }
   entries <- vapply(data, function(entry) {
     sprintf("#strong[%s]: %s\\\n", get_lang(entry$language, lang), get_lang(entry$level, lang))
   }, character(1))
@@ -366,7 +457,7 @@ render_invited_talks <- function(lang = "en") {
     typst_entry(
       title = md_to_typst(talk$title),
       location = "",
-      date = talk$date,
+      date = localize_date(talk$date, lang),
       description = talk$venue
     )
   }, character(1))
@@ -385,8 +476,12 @@ render_conference_summary <- function(lang = "en") {
 # Render service - editorial roles
 render_editorial <- function(lang = "en") {
   data <- yaml::read_yaml("data/service.yml")
+  # `until` marks a role that has ended: "(Recommender, until 2026)"
+  until_label <- if (lang == "de") "bis" else "until"
   entries <- vapply(data$editorial, function(entry) {
-    sprintf("- %s (%s)\n", entry$journal, get_lang(entry$role, lang))
+    role <- get_lang(entry$role, lang)
+    if (!is.null(entry$until)) role <- sprintf("%s, %s %s", role, until_label, entry$until)
+    sprintf("- %s (%s)\n", entry$journal, role)
   }, character(1))
   typst_block(paste0(entries, collapse = ""))
 }

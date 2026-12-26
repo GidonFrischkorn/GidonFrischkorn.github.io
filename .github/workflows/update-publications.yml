@@ -34,7 +34,7 @@ jobs:
 
       - name: Install R packages
         # jsonlite is only a Suggests of httr2, but resp_body_json() needs it.
-        run: install.packages(c("httr2", "jsonlite", "stringr", "purrr", "yaml"))
+        run: install.packages(c("httr2", "jsonlite", "stringr", "stringi", "purrr", "yaml"))
         shell: Rscript {0}
 
       - name: Run publications update script

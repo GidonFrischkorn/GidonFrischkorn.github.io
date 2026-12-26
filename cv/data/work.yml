@@ -1,4 +1,17 @@
 - title:
+    en: "Senior Research Associate"
+    de: "Oberassistent"
+  description:
+    en: "University of Zurich (UZH), Switzerland"
+    de: "Universität Zürich (UZH), Schweiz"
+  location:
+    en: "Zurich, Switzerland"
+    de: "Zürich, Schweiz"
+  date:
+    en: "01/2027 -- present"
+    de: "01/2027 -- heute"
+
+- title:
     en: "SNF Ambizione Fellow"
     de: "SNF Ambizione Fellow"
   description:
@@ -7,19 +20,21 @@
   location:
     en: "Zurich, Switzerland"
     de: "Zürich, Schweiz"
-  date:
-    en: "01/2023 -- present"
-    de: "01/2023 -- heute"
+  date: "01/2023 -- 12/2026"
+  # job title readable outside academia (industry CVs, via title_key)
+  title_industry:
+    en: "Research Group Leader (SNSF Ambizione Fellow)"
+    de: "Forschungsgruppenleiter (SNF Ambizione Fellow)"
   details_industry:
     en:
       - "Lead an independent four-person research team with full budget and personnel responsibility, funded by more than CHF 1 million secured as PI in competitive SNSF grants"
-      - "Design, run, and analyse randomized experiments end-to-end: power analysis, online and lab data collection, hierarchical Bayesian modelling, and results prepared for expert and non-expert audiences"
-      - "Develop and maintain the open-source R package bmm (CRAN, 8,000+ downloads): API design, automated testing, CI/CD on GitHub Actions, and full documentation"
+      - "Design, run and analyse randomized experiments end to end: power analysis, online and lab data collection, hierarchical Bayesian modelling, and reporting for expert and non-expert audiences"
+      - "Supervise and co-supervise doctoral researchers, with one doctorate completed summa cum laude in 2025 and a nomination for the UZH Mentoring Award in 2024"
       - "Publish reproducible analysis pipelines in R (tidyverse, brms/Stan, Quarto) with open data and code across 10+ peer-reviewed studies"
     de:
       - "Leitung eines unabhängigen vierköpfigen Forschungsteams mit voller Budget- und Personalverantwortung; über CHF 1 Mio. an kompetitiven SNF-Mitteln als PI eingeworben"
-      - "Randomisierte Experimente end-to-end: Poweranalyse, Datenerhebung online und im Labor, hierarchische Bayes-Modellierung und Ergebnisaufbereitung für Fach- und Nicht-Fachpublikum"
-      - "Entwicklung und Wartung des Open-Source-R-Pakets bmm (CRAN, 8'000+ Downloads): API-Design, automatisierte Tests, CI/CD über GitHub Actions und vollständige Dokumentation"
+      - "Randomisierte Experimente von der Planung bis zum Bericht: Poweranalyse, Datenerhebung online und im Labor, hierarchische Bayes-Modellierung und Ergebnisaufbereitung für Fach- und Nicht-Fachpublikum"
+      - "Betreuung und Ko-Betreuung von Doktorierenden, darunter eine mit summa cum laude abgeschlossene Promotion (2025) und eine Nominierung für den UZH-Mentoring-Preis (2024)"
       - "Reproduzierbare Analysepipelines in R (tidyverse, brms/Stan, Quarto) mit offenen Daten und offenem Code in 10+ begutachteten Studien"
   # data-management / public-sector framing (German only; used by cv-de-data)
   details_public:
@@ -35,7 +50,6 @@
       - "Designed and executed multiple experimental studies (lab and online), producing 10+ peer-reviewed publications on cognitive processes and individual differences"
       - "Developing and applying hierarchical Bayesian modeling approaches to measure and dissociate cognitive processes"
       - "Managing budget, personnel planning, and scientific direction of an SNSF-funded research project (over CHF 1 million incl. Flexibility Grant, 4 years)"
-      - "Planning, conducting, and analyzing experimental studies (lab and online)"
       - "Teaching advanced statistical methods"
     de:
       - "CHF 916'510 an kompetitiven SNF-Drittmitteln als PI eingeworben und verwaltet; Leitung einer unabhängigen vierköpfigen Forschungsgruppe von der Gründung bis zur Publikation"
@@ -43,7 +57,6 @@
       - "Planung und Durchführung mehrerer experimenteller Studien (Labor und Online) mit 10+ publizierten Fachartikeln zu kognitiven Prozessen und individuellen Unterschieden"
       - "Entwicklung und Anwendung hierarchischer Bayes-Modellierungsansätze zur Messung und Dissoziation kognitiver Prozesse"
       - "Leitung von Budget, Personalplanung und wissenschaftlicher Ausrichtung eines SNF-Forschungsprojekts (über CHF 1 Mio. inkl. Flexibility Grant, 4 Jahre)"
-      - "Planung, Durchführung und Auswertung experimenteller Studien (Labor und Online)"
       - "Lehre in fortgeschrittenen statistischen Methoden"
 
 - title:
@@ -59,10 +72,10 @@
   details_industry:
     en:
       - "Sole instructor for Statistics I and IV (150+ undergraduates): course design, lectures, exercises, and examinations"
-      - "Developed open, interactive course materials in R and Quarto for reproducible data analysis"
+      - "Built open, interactive course materials in R and Quarto and an R-based pipeline for exam scoring and item-quality analysis"
     de:
       - "Alleinige Lehrverantwortung für Statistik I und IV (150+ Studierende): Konzeption, Vorlesung, Übungen und Prüfung"
-      - "Entwicklung offener, interaktiver Lehrmaterialien in R und Quarto für reproduzierbare Datenanalyse"
+      - "Aufbau offener, interaktiver Lehrmaterialien in R und Quarto sowie eines R-basierten Systems zur Prüfungsauswertung und Qualitätsanalyse der Prüfungsfragen"
   details_public:
     de:
       - "Alleinige Verantwortung für die Vorlesungen Statistik I und IV (bis zu 160 Studierende): Konzeption, Durchführung, Übungsmaterialien und Prüfungen; Anleitung und Koordination der Übungsleitenden; Modulverantwortung für die Statistik- und Methodenlehre gemeinsam mit einem weiteren Lehrbeauftragten"
@@ -94,29 +107,27 @@
     en:
       - "Led international multi-site research projects in psychometrics and cognitive psychology, contributing to 15+ peer-reviewed publications"
       - "Statistical advisor to a research group of 10+ scientists: Bayesian inference, mixed-effects models, and reproducible analysis workflows"
-      - "Co-acquired DFG network funding (€44,645) and co-coordinated an international research network"
+      - "Co-acquired DFG network funding (€44,645 network total) and co-coordinated an international research network"
     de:
       - "Leitung internationaler Multi-Site-Forschungsprojekte in Psychometrie und kognitiver Psychologie mit Beitrag zu 15+ begutachteten Publikationen"
       - "Statistische Beratung einer Forschungsgruppe von 10+ Forschenden: Bayes-Inferenz, gemischte Modelle und reproduzierbare Analyse-Workflows"
-      - "Co-Einwerbung von DFG-Netzwerkmitteln (€44.645) und Co-Koordination eines internationalen Forschungsnetzwerks"
+      - "Co-Einwerbung von DFG-Netzwerkmitteln (€ 44'645 Gesamtsumme des Netzwerks) und Co-Koordination eines internationalen Forschungsnetzwerks"
   details_public:
     de:
       - "Statistische Beratung einer Forschungsgruppe von 10+ Forschenden zu Bayes-Inferenz, gemischten Modellen und reproduzierbaren Analyse-Workflows"
       - "Leitung internationaler Multi-Site-Forschungsprojekte in Psychometrie und kognitiver Psychologie mit Beitrag zu 15+ begutachteten Publikationen"
-      - "Co-Einwerbung von DFG-Netzwerkmitteln (EUR 44'645) und Co-Koordination eines internationalen Forschungsnetzwerks"
+      - "Co-Einwerbung von DFG-Netzwerkmitteln (EUR 44'645 Gesamtsumme des Netzwerks) und Co-Koordination eines internationalen Forschungsnetzwerks"
   details:
     en:
       - "Led international multi-site research projects at the intersection of psychometrics and cognitive psychology, contributing to 15+ peer-reviewed publications"
-      - "Secured external network funding (DFG, €44,645 as co-PI) and authored competitive grant applications across two funding cycles"
+      - "Secured external network funding (DFG, €44,645 network total, as co-PI) and authored competitive grant applications across two funding cycles"
       - "Advised a research group of 10+ on statistical methodology — Bayesian inference, mixed-effects models, and reproducible analysis pipelines"
       - "Teaching courses and supervising bachelor and master theses"
-      - "Advising on statistical methodology and research computing for the group"
     de:
       - "Leitung internationaler Forschungsprojekte an der Schnittstelle von Psychometrie und kognitiver Psychologie mit Beitrag zu 15+ begutachteten Publikationen"
-      - "Einwerbung externer Drittmittel (DFG, €44.645 als Co-PI) und Entwicklung kompetitiver Förderanträge über zwei Förderzyklen"
+      - "Einwerbung externer Drittmittel (DFG, € 44'645 Gesamtsumme des Netzwerks, als Co-PI) und Entwicklung kompetitiver Förderanträge über zwei Förderzyklen"
       - "Beratung einer Forschungsgruppe von 10+ Personen in statistischer Methodik — Bayesianische Inferenz, gemischte Modelle und reproduzierbare Analyse-Workflows"
       - "Lehrtätigkeit und Betreuung von Bachelor- und Masterarbeiten"
-      - "Beratung zur statistischen Methodik und zum wissenschaftlichen Rechnen in der Arbeitsgruppe"
 
 - title:
     en: "Ph.D. Student"

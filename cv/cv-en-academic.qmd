@@ -25,6 +25,10 @@ knitr:
   opts_chunk:
     dev: png
     fig.show: hide
+# Review status of preprints: off in the public CV; `-P show_status:true` for
+# a copy sent with an application.
+params:
+  show_status: false
 execute:
   echo: false
   output: asis
@@ -35,6 +39,14 @@ execute:
 #| include: false
 source("helpers.R")
 lang <- "en"
+```
+
+```{=typst}
+// A section heading stays with its first entry: never alone at the foot of a page.
+// The template's heading rule draws no block of its own, so this one carries the
+// stickiness; the two offsets keep the heading where the template put it
+// (measured in the PDF: within 0.1pt).
+#show heading.where(level: 1): it => block(sticky: true, above: 1.5em - 3.9pt, below: 1em + 3.8pt, it)
 ```
 
 # Education
@@ -67,6 +79,12 @@ render_languages(lang)
 render_awards(lang)
 ```
 
+## Travel Awards
+
+```{r}
+render_travel_awards(lang)
+```
+
 ```{=typst}
 #pagebreak()
 ```
@@ -77,16 +95,14 @@ render_awards(lang)
 render_funding(lang, include_summaries = TRUE)
 ```
 
-## Travel Awards
-
-```{r}
-render_travel_awards(lang)
-```
-
 # Publications and Research Contributions
 
 ```{r}
 render_citation_stats(lang)
+```
+
+```{=typst}
+#linebreak()\* shared first authorship
 ```
 
 ## Peer-Reviewed Journal Articles
@@ -101,10 +117,14 @@ render_publications("articles", lang, kind = "article")
 render_publications("articles", lang, kind = "review")
 ```
 
+## Books and Book Chapters
+
+None.
+
 ## Preprints
 
 ```{r}
-render_publications("preprints", lang)
+render_publications("preprints", lang, show_status = isTRUE(params$show_status))
 ```
 
 ## Other Research Contributions
@@ -147,7 +167,7 @@ render_conference_summary(lang)
 
 ```{r}
 data <- yaml::read_yaml("data/teaching.yml")
-typst_block(sprintf("Overview of teaching (since 2015, summarized): %s\\\n(%s)\n",
+typst_block(sprintf("Overview of teaching (whole career since 2015; selection below): %s\\\n(%s)\n",
                     get_lang(data$overview, lang), teaching_hours_rule(lang)))
 ```
 
