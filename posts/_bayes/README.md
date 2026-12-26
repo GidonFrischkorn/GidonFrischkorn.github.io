@@ -12,7 +12,7 @@ are copied to `_site/` only when a post references them.
 | `explorer.css` | Transparent OJS input panel (light/dark), explorer boxes, and the teaching blocks (`.objectives`, `.check`, `.explorer-task`). |
 | `_series-nav.qmd` | "The series" section, included at the end of every post. Replace a title with a link once its post is published. |
 | `_under-the-hood.qmd` | Template for the collapsed "Under the hood" callout. Copy it into the post and fill it in; do not include it. |
-| `_teaching-blocks.qmd` | Template for the teaching blocks: objectives div, `.check` (question + collapsed "Answer"), `.explorer-task` (predict, try, collapsed "What you should see"), and "What to take away". Copy, do not include. The audit script in the gitignored `local/` counts these blocks, so keep the markup exact. |
+| `_teaching-blocks.qmd` | Template for the teaching blocks: objectives div, `.check` (question + collapsed "Answer"), `.explorer-task` (predict, try, collapsed "What you should see"), and "What to take away". Copy, do not include. The blocks are counted by a script, so keep the markup exact. |
 
 ## Wiring a post
 

@@ -1,7 +1,6 @@
 <!--
 Template, not an include. Copy the blocks you need into a post and fill them in.
-Markup is fixed so that local/bayes-teach-audit.py can count the blocks
-(plan § 11c). Objectives come verbatim from plan § 12; do not invent new ones
+Markup is fixed so that a script can count the blocks. Objectives come verbatim from plan § 12; do not invent new ones
 in a post, propose changes in the review sheet.
 
 Placement:
