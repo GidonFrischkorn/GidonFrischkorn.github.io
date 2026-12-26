@@ -1,13 +1,28 @@
 #!/usr/bin/env Rscript
 # scripts/update_publications.R
 #
-# Fetches publications from Zotero "My Publications":
+# Two modes:
+#
+#   Rscript scripts/update_publications.R                  metrics only (default)
+#   Rscript scripts/update_publications.R --rebuild-list   metrics and both lists
+#
+# Metrics only (the monthly run) fetches citation metrics from OpenAlex and
+# updates:
+#   - the "Total citations" line in publications.qmd
+#   - citations, h-index and i10-index in the citation_stats block of
+#     cv/data/publications.yml
+# It leaves the lists and the line with the counts alone and needs no Zotero key.
+#
+# --rebuild-list also fetches publications from Zotero "My Publications":
 #   - journalArticle items → replaces "## Journal Articles" in publications.qmd
 #   - preprint items       → replaces "## Preprints" section in publications.qmd
-#
-# Fetches citation metrics from OpenAlex and updates:
-#   - the two metrics lines in publications.qmd
-#   - the citation_stats block in cv/data/publications.yml
+#   - the counts → the "Peer-reviewed articles" line and
+#     citation_stats$total_articles
+# A rebuild replaces both sections with what Zotero holds: an entry kept by
+# hand in publications.qmd (an article in press, a preprint that is not in
+# "My Publications", a version newer than the one OSF reports) is gone
+# afterwards. Run it only when "My Publications" is level with
+# cv/data/publications.yml, and read the diff.
 #
 # What Zotero does not hold is completed from public sources, and a failed
 # lookup leaves the Zotero value in place:
@@ -19,13 +34,12 @@
 # "My Publications".
 #
 # Required environment variables:
-#   ZOTERO_API_KEY  - Zotero personal API key (zotero.org/settings/keys)
+#   ZOTERO_API_KEY  - Zotero personal API key (zotero.org/settings/keys);
+#                     only for --rebuild-list
 #   ZOTERO_USER_ID  - Zotero numeric user ID  (same page, default: 5084025)
 #
-# Preprint status convention — add to the "Extra" field in Zotero:
-#   Status: under review at Psychological Review
-#   Status: invited for revision at Journal of Mathematical Psychology
-#   Status: in preparation
+# A preprint is listed with its year. A review status ("under review at ...")
+# is never printed on the web page, whatever the Zotero item says.
 #
 # Required R packages: httr2, jsonlite (used by httr2::resp_body_json), stringr,
 #                      stringi, purrr, yaml
@@ -319,19 +333,11 @@ format_article_citation <- function(item) {
 # Citation formatting — preprints
 # --------------------------------------------------------------------------- #
 
-parse_status <- function(extra) {
-  if (is.null(extra) || nchar(str_trim(extra %||% "")) == 0) return(NULL)
-  m <- str_match(extra, "(?i)Status:\\s*(.+?)(?:\\n|$)")
-  if (is.na(m[1, 2])) return(NULL)
-  str_trim(m[1, 2])
-}
-
 format_preprint_citation <- function(item) {
   d       <- item$data
   year    <- get_year(d)
   authors <- format_authors(d$creators %||% list())
   title   <- str_trim(d$title %||% "")
-  status  <- parse_status(d$extra %||% "")
 
   url <- str_trim(d$url %||% "")
   doi <- str_trim(d$DOI %||% "")
@@ -355,11 +361,9 @@ format_preprint_citation <- function(item) {
     }
   }
 
-  year_part <- if (!is.null(status) && nchar(status) > 0) {
-    status
-  } else {
-    as.character(year %||% "no date")
-  }
+  # The year and never a review status: nothing about a submission is shown
+  # on the web page before a final decision.
+  year_part <- if (is.na(year)) "no date" else as.character(year)
 
   url_part <- if (!is.null(preprint_url))
     paste0(" \\[[preprint](", preprint_url, ")\\]")
@@ -478,13 +482,16 @@ fetch_openalex_metrics <- function(author_id = OPENALEX_AUTHOR) {
 # Update metrics lines in publications.qmd
 # --------------------------------------------------------------------------- #
 
-update_metrics_line <- function(metrics, total_articles, total_preprints,
+# Without the two totals (metrics-only run) the line with the counts is left as
+# it is: the lists were not rebuilt, so the counts on the page still hold.
+update_metrics_line <- function(metrics, total_articles = NULL, total_preprints = NULL,
                                 filepath = PUBS_FILE) {
-  content  <- readLines(filepath, warn = FALSE)
-  cit_line <- which(str_detect(content, "^Total citations"))
-  art_line <- which(str_detect(content, "^Peer-reviewed articles"))
+  content     <- readLines(filepath, warn = FALSE)
+  cit_line    <- which(str_detect(content, "^Total citations"))
+  art_line    <- which(str_detect(content, "^Peer-reviewed articles"))
+  with_counts <- !is.null(total_articles) && !is.null(total_preprints)
 
-  if (length(cit_line) == 0 || length(art_line) == 0) {
+  if (length(cit_line) != 1 || (with_counts && length(art_line) != 1)) {
     message("  Metrics lines not found in ", filepath, " — skipping.")
     return(invisible(FALSE))
   }
@@ -499,10 +506,12 @@ update_metrics_line <- function(metrics, total_articles, total_preprints,
     " | h-index: ", metrics$h_index,
     " | i10-index: ", metrics$i10_index
   )
-  content[art_line] <- paste0(
-    "Peer-reviewed articles: ", total_articles,
-    " | Preprints: ", total_preprints
-  )
+  if (with_counts) {
+    content[art_line] <- paste0(
+      "Peer-reviewed articles: ", total_articles,
+      " | Preprints: ", total_preprints
+    )
+  }
 
   writeLines(content, filepath)
   message("  Updated metrics lines in ", filepath)
@@ -513,7 +522,7 @@ update_metrics_line <- function(metrics, total_articles, total_preprints,
 # Update citation_stats in cv/data/publications.yml
 # --------------------------------------------------------------------------- #
 
-update_cv_citation_stats <- function(metrics, total_articles, filepath = CV_YAML_FILE) {
+update_cv_citation_stats <- function(metrics, total_articles = NULL, filepath = CV_YAML_FILE) {
   if (!file.exists(filepath)) {
     message("  CV YAML not found: ", filepath, " — skipping.")
     return(invisible(FALSE))
@@ -529,7 +538,7 @@ update_cv_citation_stats <- function(metrics, total_articles, filepath = CV_YAML
   cv_data$citation_stats$total_citations <- citations_str
   cv_data$citation_stats$h_index         <- metrics$h_index
   cv_data$citation_stats$i10_index       <- metrics$i10_index
-  cv_data$citation_stats$total_articles  <- total_articles
+  if (!is.null(total_articles)) cv_data$citation_stats$total_articles <- total_articles
 
   write_yaml(cv_data, filepath)
   message("  Updated citation_stats in ", filepath)
@@ -540,7 +549,31 @@ update_cv_citation_stats <- function(metrics, total_articles, filepath = CV_YAML
 # Main
 # --------------------------------------------------------------------------- #
 
-main <- function() {
+update_metrics <- function(total_articles = NULL, total_preprints = NULL) {
+  metrics <- fetch_openalex_metrics()
+
+  if (is.null(metrics)) {
+    message("OpenAlex fetch failed — metrics not updated.")
+    return(invisible(FALSE))
+  }
+
+  message(sprintf(
+    "OpenAlex: citations %d | h-index %d | i10 %d",
+    metrics$total_citations, metrics$h_index, metrics$i10_index
+  ))
+  update_metrics_line(metrics, total_articles, total_preprints)
+  update_cv_citation_stats(metrics, total_articles)
+  invisible(TRUE)
+}
+
+main <- function(rebuild_list = FALSE) {
+  if (!rebuild_list) {
+    message("Metrics only: the publication lists are left as they are.")
+    update_metrics()
+    message("Done.")
+    return(invisible(NULL))
+  }
+
   if (nchar(ZOTERO_API_KEY) == 0) stop("ZOTERO_API_KEY environment variable is not set.")
 
   # --- 1. Journal articles ---
@@ -577,21 +610,15 @@ main <- function() {
   }
 
   # --- 3. Citation metrics ---
-  metrics <- fetch_openalex_metrics()
-
-  if (!is.null(metrics)) {
-    message(sprintf(
-      "OpenAlex: citations %d | h-index %d | i10 %d",
-      metrics$total_citations, metrics$h_index, metrics$i10_index
-    ))
-    update_metrics_line(metrics, total_articles, total_preprints)
-    update_cv_citation_stats(metrics, total_articles)
-  } else {
-    message("OpenAlex fetch failed — metrics not updated.")
-  }
+  update_metrics(total_articles, total_preprints)
 
   message("Done.")
 }
 
 # Rscript runs the update; source() only defines the functions.
-if (sys.nframe() == 0L) main()
+if (sys.nframe() == 0L) {
+  args    <- commandArgs(trailingOnly = TRUE)
+  unknown <- setdiff(args, "--rebuild-list")
+  if (length(unknown) > 0) stop("Unknown argument: ", paste(unknown, collapse = " "))
+  main(rebuild_list = "--rebuild-list" %in% args)
+}
