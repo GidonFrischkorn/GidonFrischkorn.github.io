@@ -81,7 +81,7 @@ Role: Author
 
 ::::
 
-One page per bmm model, twelve so far: sliders for the model's parameters, a plot of the predicted responses, an illustration of the task, and a panel that shows what the model predicts when the task changes (set size, number of response candidates) while the parameters stay fixed. Everything runs in the browser. The densities are JavaScript ports of bmm's own functions, held to fixtures that bmm generated. The explorer is useful for teaching, for choosing priors, and for checking an intuition before writing a line of R.
+One page per bmm model, thirteen so far: sliders for the model's parameters, a plot of the predicted responses, an illustration of the task, and a panel that shows what the model predicts when the task changes (set size, number of response candidates) while the parameters stay fixed. Everything runs in the browser. The densities are JavaScript ports of bmm's own functions, held to fixtures that bmm generated. The explorer is useful for teaching, for choosing priors, and for checking an intuition before writing a line of R.
 
 ---
 
@@ -193,7 +193,7 @@ Every response time analysis makes an exclusion decision, and most inherit it by
 
 `rtprep` gives them one interface. Absolute cutoffs, standard deviation and median absolute deviation criteria, recursive moving criteria, and model-based mixture flagging all return the same per-trial object, and diagnostics report what each rule removed and where two defensible rules disagree on your own data. The package also generates response times with contaminants of known type, so a pipeline can be tested against ground truth.
 
-*On CRAN since October 2026 (version 0.1.0). The development version is on R-universe and GitHub.*
+*On CRAN since October 2026, currently in version 0.2.0. The development version is on R-universe and GitHub.*
 
 #### Install
 

@@ -25,7 +25,7 @@ In one line: psychological measurement and cognitive psychometrics · Bayesian a
 
 Working memory holds the few representations that thought can operate on at any moment, and individual differences in its capacity are among the strongest predictors of reasoning. My Ambizione project tested the binding hypothesis: that capacity is limited by the number and strength of bindings a person can form and maintain, and that binding ability explains the link to intelligence. The findings so far say that updating and forgetting work on bindings rather than on items, that a classic inhibition task measures binding strength more than inhibition, and that one prediction of the hypothesis failed. [Project page](projects/binding-hypothesis.qmd).
 
-- Frischkorn, G. T., & Oberauer, K. (2025). Is the antisaccade task a valid measure of inhibition? *Journal of Experimental Psychology: General*. <https://doi.org/10.1037/xge0001808>
+- Frischkorn, G. T., & Oberauer, K. (2025). Is the antisaccade task a valid measure of inhibition? *Journal of Experimental Psychology: General*, *154*(9), 2456–2481. <https://doi.org/10.1037/xge0001808>
 - Li, C., Frischkorn, G. T., & Oberauer, K. (2025). Updating of information in working memory: Time course and consequences. *Cognitive Psychology*, *156*, 101702. <https://doi.org/10.1016/j.cogpsych.2024.101702>
 - Frischkorn, G. T., Courage, I., Dames, H., Dignath, D., Pfeuffer, C. U., Schiltenwolf, M., Kiesel, A., & Oberauer, K. (2026). Bindings for action. *Journal of Cognition*, *9*(1), 16. <https://doi.org/10.5334/joc.488>
 

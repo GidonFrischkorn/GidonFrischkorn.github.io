@@ -15,7 +15,7 @@ project:
 
 website:
   title: "Gidon Frischkorn"
-  description: "Cognitive psychologist at the University of Zurich working on psychological measurement: Bayesian hierarchical measurement models (bmm), the validity of cognitive measures, and individual differences in working memory and attention."
+  description: "Gidon Frischkorn is a Senior Research Associate at the Cognitive Psychology Lab of the University of Zurich, working with Klaus Oberauer. His research is on psychological measurement: Bayesian hierarchical measurement models (bmm), the validity of cognitive measures, and individual differences in working memory and attention."
   image: images/social-card.jpg
   image-alt: "Gidon Frischkorn, cognitive psychology and psychometrics, University of Zurich"
   favicon: images/favicon.png
@@ -81,7 +81,7 @@ format:
             "givenName": "Gidon",
             "familyName": "Frischkorn",
             "honorificPrefix": "Dr.",
-            "jobTitle": "SNF Ambizione Fellow",
+            "jobTitle": "Senior Research Associate",
             "url": "https://www.gfrischkorn.org/",
             "image": "https://www.gfrischkorn.org/images/Frischkorn_Gidon_small.jpg",
             "email": "mailto:gidon.frischkorn@psychologie.uzh.ch",

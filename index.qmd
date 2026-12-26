@@ -1,6 +1,6 @@
 ---
 pagetitle: "Gidon Frischkorn | Cognitive Psychology & Psychometrics, University of Zurich"
-description: "Gidon Frischkorn, SNF Ambizione Fellow at the University of Zurich. Cognitive psychologist working on measurement, computational modeling, and individual differences."
+description: "Gidon Frischkorn, Senior Research Associate at the Cognitive Psychology Lab of the University of Zurich, working with Klaus Oberauer. Research on measurement, computational modeling, and individual differences."
 page-layout: full
 toc: false
 ---
@@ -20,7 +20,7 @@ Gidon Frischkorn, Ph.D. · Cognitive psychology and psychometrics
 # Are we measuring what we think we are? {.unlisted}
 
 ::: {.gf-lede}
-I am an SNF Ambizione Fellow at the [Cognitive Psychology Lab](https://www.psychology.uzh.ch/en/areas/nec/allgpsy.html) at the [University of Zurich](https://www.uzh.ch/en.html). I work on measurement, on whether the things we measure in psychology track the cognitive processes they are supposed to. I build formal models that connect response times, accuracy, and choices to the processes that produced them, and open-source software that lets other researchers fit these models.
+I am a Senior Research Associate at the [Cognitive Psychology Lab](https://www.psychology.uzh.ch/en/areas/nec/allgpsy.html) at the [University of Zurich](https://www.uzh.ch/en.html), working with Klaus Oberauer. From 2023 to 2026 I led my own research group there as an SNSF Ambizione Fellow. My research is on measurement, on whether the things we measure in psychology track the cognitive processes they are supposed to. I build formal models that connect response times, accuracy, and choices to the processes that produced them, and open-source software that lets other researchers fit these models.
 :::
 
 ::: {.gf-actions}
@@ -124,10 +124,10 @@ Software development
 :   R packages with automated tests, continuous integration, and versioned documentation. I am lead author and maintainer of `bmm` and author of `rtprep`, both on CRAN. [Software](software.qmd)
 
 Publications
-:   35 peer-reviewed articles and 11 preprints as of December 2026. [Publication list](publications.qmd)
+:   37 peer-reviewed articles (2 of them in press) and 11 preprints as of December 2026. [Publication list](publications.qmd)
 
 Research group and funding
-:   Principal investigator of an independent four-person research group, with more than CHF 1,000,000 in third-party funding acquired as PI, most of it an Ambizione grant of the Swiss National Science Foundation.
+:   From 2023 to 2026 principal investigator of an independent four-person research group, with more than CHF 1,000,000 in third-party funding acquired as PI, most of it an Ambizione grant of the Swiss National Science Foundation.
 
 Teaching
 :   University courses in statistics and workshops for PhD programmes. Teacher of the Hour award of the University of Zurich (2020). [Teaching](teaching.qmd)
@@ -153,13 +153,14 @@ Background
 
 ::: {.gf-now}
 
+- [December 2026]{.gf-date} [[rtprep 0.2.0](https://cran.r-project.org/package=rtprep) is on CRAN. It adds a screen on the residuals of a fitted model, criteria on log and inverse response times, and a screening plan that can be written in advance for a preregistration.]{.gf-what}
 - [11 December 2026]{.gf-date} [Colloquium at the Vrije Universiteit Amsterdam.]{.gf-what}
 - [November 2026]{.gf-date} [Psychonomic Society Annual Meeting in San Diego. I held the lunchtime workshop [Analyzing behavioral data at the cognitive process level with bmm in R](https://www.gfrischkorn.org/ShortWS_CognitiveModelling_bmm/) (materials and slides are online) and gave a talk on when discrete-state and continuous-activation models of categorical memory data can be told apart. At SIDIC 2026 I spoke on validity as a theoretical problem.]{.gf-what}
 - [November 2026]{.gf-date} [[bmm 1.4.2](https://cran.r-project.org/package=bmm) is on CRAN. The 1.4 releases added diffusion, EZ-diffusion, censored shifted Wald, and signal detection models.]{.gf-what}
 - [October 2026]{.gf-date} [[bmmtools 0.3.0](https://github.com/GidonFrischkorn/bmmtools/releases/tag/v0.3.0) is on GitHub and [rtprep 0.1.0](https://cran.r-project.org/package=rtprep) on CRAN.]{.gf-what}
 
 ::: {.gf-updated}
-Updated 23 December 2026
+Updated 26 December 2026
 :::
 
 :::
