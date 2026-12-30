@@ -8,6 +8,8 @@ $headings-font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria,
 $headings-font-weight: 600;
 $font-size-root: 17px;
 $line-height-base: 1.65;
+// No web font import from cosmo (see theme-light.scss)
+$web-font-path: false;
 
 // Dark palette
 $body-bg:         #16181d;
