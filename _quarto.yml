@@ -107,10 +107,11 @@ format:
           }
           </script>
     toc: false
-    # Text column of about 85 characters; wide blocks (home page, listings)
-    # opt out per page with page-layout: full.
+    # Text column of about 85 characters at the 17px root size (860px measured
+    # 95 to 112 per line); wide blocks (home page, listings) opt out per page
+    # with page-layout: full.
     grid:
-      body-width: 860px
+      body-width: 680px
       margin-width: 240px
       gutter-width: 2rem
     link-external-icon: false

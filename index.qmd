@@ -2,6 +2,10 @@
 pagetitle: "Gidon Frischkorn | Cognitive Psychology & Psychometrics, University of Zurich"
 description: "Gidon Frischkorn, Senior Research Associate at the Cognitive Psychology Lab of the University of Zurich, working with Klaus Oberauer. Research on measurement, computational modeling, and individual differences."
 page-layout: full
+# The full layout is as wide as the text column plus its margins, so this page
+# keeps the wide grid; the site default in _quarto.yml is the reading column.
+grid:
+  body-width: 860px
 toc: false
 ---
 

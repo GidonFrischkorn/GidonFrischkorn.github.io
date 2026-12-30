@@ -54,6 +54,10 @@ main h4 {
 main a {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
+  // a URL written out as link text (DOIs in the reference lists) has no break
+  // point and pushed the page past a 390px viewport; this lets it wrap only
+  // where it would not fit
+  overflow-wrap: anywhere;
 }
 
 main hr { border-color: $gf-border; opacity: 1; margin: 2.2rem 0; }

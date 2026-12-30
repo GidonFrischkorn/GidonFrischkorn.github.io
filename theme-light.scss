@@ -11,6 +11,9 @@ $headings-font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria,
 $headings-font-weight: 600;
 $font-size-root: 17px;
 $line-height-base: 1.65;
+// cosmo imports its web font from fonts.googleapis.com; false leaves the import
+// out of the compiled CSS.
+$web-font-path: false;
 
 // Light palette: ink on white, one accent
 $body-bg:         #ffffff;

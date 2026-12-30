@@ -13,5 +13,8 @@ listing:
   fields: [image, date, title, description, categories, reading-time]
   feed: true
 page-layout: full
+# Wide grid for the listing (see index.qmd)
+grid:
+  body-width: 860px
 ---
 
