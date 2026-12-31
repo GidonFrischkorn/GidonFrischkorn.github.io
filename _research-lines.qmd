@@ -1,0 +1,38 @@
+<!-- The four research lines as stripe cards. Included by index.qmd and
+     research.qmd, so both pages show the same cards in the same order. -->
+
+:::: {.gf-grid .gf-grid-2}
+
+::: {.gf-card .gf-line .gf-line-binding}
+### What limits working memory, and why does it predict reasoning?
+
+Working memory holds the few representations that thought can operate on at any moment. I test whether its capacity is limited by the bindings a person can form and maintain.
+
+[The binding hypothesis](projects/binding-hypothesis.qmd){.gf-more}
+:::
+
+::: {.gf-card .gf-line .gf-line-measurement}
+### Measuring cognitive processes in individuals
+
+Task scores mix the process of interest with strategy, speed-accuracy trade-offs, and motor time. Cognitive measurement models separate them, and the `bmm` package makes these models easy to fit.
+
+[Cognitive measurement models](projects/measurement-models.qmd){.gf-more}
+:::
+
+::: {.gf-card .gf-line .gf-line-validity}
+### Validity as a theoretical problem
+
+Correlations between tasks cannot tell us what a task measures when the constructs are defined through those same correlations. A generative model of the task can.
+
+[Computational validity](projects/computational-validity.qmd){.gf-more}
+:::
+
+::: {.gf-card .gf-line .gf-line-snr}
+### The signal-to-noise ratio hypothesis of intelligence
+
+Scores on almost every cognitive task correlate positively. I test whether the signal-to-noise ratio of processing (a parameter shared by models of very different tasks) is the common cause.
+
+[The signal-to-noise ratio hypothesis](projects/snr-g.qmd){.gf-more}
+:::
+
+::::

@@ -3,16 +3,8 @@ title: Research
 description: "Research programme of Gidon Frischkorn: what limits working memory and why it predicts reasoning; Bayesian hierarchical measurement models (bmm); validity as a theoretical problem; the signal-to-noise ratio hypothesis of intelligence."
 title-block-banner: true
 toc: true
+toc-depth: 2
 toc-location: right
-listing:
-  - id: projects
-    contents: projects/*.qmd
-    type: grid
-    grid-columns: 2
-    fields: [image, title, subtitle, description]
-    sort: "date desc"
-    sort-ui: false
-    filter-ui: false
 ---
 
 I work on measurement, on whether the things we measure in psychology track the cognitive processes they are supposed to. My research uses formal mathematical models to connect observable data (response times, accuracy, choices) to the processes that produced them. Most of my empirical work is in working memory, processing speed, and attention, but the question running through all of it is the same: are we measuring what we think we are?
@@ -57,5 +49,6 @@ The packages that came out of this work, for model fitting, response-time prepar
 
 ## Project pages
 
-::: {#projects}
+::: {.gf-stack}
+{{< include _research-lines.qmd >}}
 :::

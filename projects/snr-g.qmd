@@ -2,7 +2,6 @@
 title: "The Signal-to-Noise Ratio Hypothesis"
 subtitle: "A single parameter behind the positive manifold?"
 description: "Testing whether the signal-to-noise ratio of cognitive processing, a parameter shared by models of very different tasks, explains why almost all cognitive abilities correlate."
-date: 2025-01-01
 date-modified: 2026-12-26
 image: /images/card-snr.png
 ---

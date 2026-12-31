@@ -1,11 +1,8 @@
 ---
 pagetitle: "Gidon Frischkorn | Cognitive Psychology & Psychometrics, University of Zurich"
 description: "Gidon Frischkorn, Senior Research Associate at the Cognitive Psychology Lab of the University of Zurich, working with Klaus Oberauer. Research on measurement, computational modeling, and individual differences."
+# The full layout spans the page frame (text column plus margin column).
 page-layout: full
-# The full layout is as wide as the text column plus its margins, so this page
-# keeps the wide grid; the site default in _quarto.yml is the reading column.
-grid:
-  body-width: 860px
 toc: false
 ---
 
@@ -29,9 +26,7 @@ I am a Senior Research Associate at the [Cognitive Psychology Lab](https://www.p
 
 ::: {.gf-actions}
 [Research](research.qmd){.btn .btn-primary}
-[Software](software.qmd){.btn .btn-outline-primary}
 [CV](cv.qmd){.btn .btn-outline-primary}
-[Contact](contact.qmd){.btn .btn-outline-primary}
 :::
 
 ::::
@@ -42,19 +37,15 @@ I am a Senior Research Associate at the [Cognitive Psychology Lab](https://www.p
 
 :::::
 
-## Work {.gf-section}
+## Research lines {.gf-section}
 
-:::: {.gf-grid}
+{{< include _research-lines.qmd >}}
 
-::: {.gf-card}
-### Research
+## Software and teaching {.gf-section}
 
-Four lines of work on one question: what limits working memory, how to measure cognitive processes in individuals, what makes a measure valid, and why almost all cognitive abilities correlate.
+:::: {.gf-grid .gf-grid-2}
 
-[Research programme](research.qmd){.gf-more} · [Publications](publications.qmd){.gf-more}
-:::
-
-::: {.gf-card}
+::: {.gf-block}
 ### Software
 
 ::: {.gf-logos}
@@ -66,50 +57,12 @@ Four lines of work on one question: what limits working memory, how to measure c
 [All packages](software.qmd){.gf-more}
 :::
 
-::: {.gf-card}
+::: {.gf-block}
 ### Teaching
 
 Workshops for PhD and graduate programmes on Bayesian statistics, structural equation modelling, and cognitive measurement models, and university courses in statistics.
 
 [Workshops and courses](teaching.qmd){.gf-more}
-:::
-
-::::
-
-## Research lines {.gf-section}
-
-:::: {.gf-grid .gf-grid-2}
-
-::: {.gf-card .gf-line .gf-line-binding}
-### What limits working memory, and why does it predict reasoning?
-
-Working memory holds the few representations that thought can operate on at any moment. I test whether its capacity is limited by the bindings a person can form and maintain.
-
-[The binding hypothesis](projects/binding-hypothesis.qmd){.gf-more}
-:::
-
-::: {.gf-card .gf-line .gf-line-measurement}
-### Measuring cognitive processes in individuals
-
-Task scores mix the process of interest with strategy, speed-accuracy trade-offs, and motor time. Cognitive measurement models separate them, and the `bmm` package makes these models easy to fit.
-
-[Cognitive measurement models](projects/measurement-models.qmd){.gf-more}
-:::
-
-::: {.gf-card .gf-line .gf-line-validity}
-### Validity as a theoretical problem
-
-Correlations between tasks cannot tell us what a task measures when the constructs are defined through those same correlations. A generative model of the task can.
-
-[Computational validity](projects/computational-validity.qmd){.gf-more}
-:::
-
-::: {.gf-card .gf-line .gf-line-snr}
-### The signal-to-noise ratio hypothesis of intelligence
-
-Scores on almost every cognitive task correlate positively. I test whether the signal-to-noise ratio of processing (a parameter shared by models of very different tasks) is the common cause.
-
-[The signal-to-noise ratio hypothesis](projects/snr-g.qmd){.gf-more}
 :::
 
 ::::
@@ -144,18 +97,16 @@ Background
 
 :::
 
-## Upcoming {.gf-section}
+## News {.gf-section}
 
 ::: {.gf-now}
+
+### Upcoming
 
 - [21 March 2027]{.gf-date} [Full-day pre-conference workshop at TeaP 2027 in Mannheim: *From Behaviour to Cognitive Processes: Estimating Bayesian Measurement Models with the bmm Package in R*, together with Philipp Musfeld and Ruhi Bhanap.]{.gf-what}
 - [22–24 March 2027]{.gf-date} [Talk at TeaP 2027 in Mannheim on when discrete-state and continuous-activation models of categorical memory data can be told apart.]{.gf-what}
 
-:::
-
-## Now {.gf-section}
-
-::: {.gf-now}
+### Now
 
 - [December 2026]{.gf-date} [[rtprep 0.2.0](https://cran.r-project.org/package=rtprep) is on CRAN. It adds a screen on the residuals of a fitted model, criteria on log and inverse response times, and a screening plan that can be written in advance for a preregistration.]{.gf-what}
 - [11 December 2026]{.gf-date} [Colloquium at the Vrije Universiteit Amsterdam.]{.gf-what}

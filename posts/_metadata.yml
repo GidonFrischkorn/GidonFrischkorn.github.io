@@ -3,6 +3,7 @@ execute:
   warning: false
   message: false
 toc: true
+title-block-banner: true
 csl: ../apa.csl
 link-citations: true
 license: "CC BY 4.0"

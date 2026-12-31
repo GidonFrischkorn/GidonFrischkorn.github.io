@@ -7,11 +7,19 @@ toc-depth: 2
 toc-location: right
 ---
 
-[Google Scholar](https://scholar.google.com/citations?user=gpol3F4AAAAJ&hl=en)
+<!-- Figures row. scripts/update_publications.R rewrites the number of the three
+     citation lines every month and finds each line by its label: keep one list
+     item per figure, in the form "- [number]{.gf-num} label". -->
 
-Total citations (OpenAlex): > 1100 | h-index: 17 | i10-index: 23
+::: {.gf-stats}
+- [37]{.gf-num} peer-reviewed articles (2 in press)
+- [11]{.gf-num} preprints
+- [> 1100]{.gf-num} citations (OpenAlex)
+- [17]{.gf-num} h-index
+- [23]{.gf-num} i10-index
+:::
 
-Peer-reviewed articles: 37 (2 in press) | Preprints: 11
+[Google Scholar](https://scholar.google.com/citations?user=gpol3F4AAAAJ&hl=en){.gf-more}
 
 ## Preprints & Papers in preparation
 

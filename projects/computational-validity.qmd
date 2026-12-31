@@ -2,7 +2,6 @@
 title: "Validity as a Theoretical Problem"
 subtitle: "A computational psychometrics perspective on how to measure cognition"
 description: "Using generative cognitive models to test, by simulation, which behavioral indicators track which cognitive process, independently of cross-task correlations."
-date: 2025-06-01
 date-modified: 2026-12-26
 image: /images/card-validity.png
 ---
