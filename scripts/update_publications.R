@@ -8,15 +8,18 @@
 #
 # Metrics only (the monthly run) fetches citation metrics from OpenAlex and
 # updates:
-#   - the "Total citations" line in publications.qmd
+#   - the citations, h-index and i10-index figures in the figures row at the
+#     top of publications.qmd (one list item per figure, see STAT_LABELS)
 #   - citations, h-index and i10-index in the citation_stats block of
 #     cv/data/publications.yml
-# It leaves the lists and the line with the counts alone and needs no Zotero key.
+# It leaves the lists and the two counts in that row alone and needs no Zotero
+# key. A figure whose list item is missing or present twice stops the run
+# before anything is written.
 #
 # --rebuild-list also fetches publications from Zotero "My Publications":
 #   - journalArticle items → replaces "## Journal Articles" in publications.qmd
 #   - preprint items       → replaces "## Preprints" section in publications.qmd
-#   - the counts → the "Peer-reviewed articles" line and
+#   - the counts → the articles and preprints figures in the same row and
 #     citation_stats$total_articles
 # A rebuild replaces both sections with what Zotero holds: an entry kept by
 # hand in publications.qmd (an article in press, a preprint that is not in
@@ -479,42 +482,73 @@ fetch_openalex_metrics <- function(author_id = OPENALEX_AUTHOR) {
 }
 
 # --------------------------------------------------------------------------- #
-# Update metrics lines in publications.qmd
+# Update the figures row in publications.qmd
 # --------------------------------------------------------------------------- #
 
-# Without the two totals (metrics-only run) the line with the counts is left as
-# it is: the lists were not rebuilt, so the counts on the page still hold.
+# The row is a list with one item per figure: "- [number]{.gf-num} label".
+# A figure is found by its label; the articles label may be followed by a note
+# kept by hand ("(2 in press)"), which a rebuild drops with the old count.
+STAT_LABELS <- c(
+  citations = "citations (OpenAlex)",
+  h_index   = "h-index",
+  i10_index = "i10-index",
+  articles  = "peer-reviewed articles",
+  preprints = "preprints"
+)
+METRIC_STATS <- c("citations", "h_index", "i10_index")
+COUNT_STATS  <- c("articles", "preprints")
+
+stat_line <- function(value, label) paste0("- [", value, "]{.gf-num} ", label)
+
+# Line number of each named figure. Stops unless every figure has exactly one
+# list item, so a changed page layout fails the run and never leaves old
+# figures on the page unnoticed.
+find_stat_lines <- function(content, stats, filepath = PUBS_FILE) {
+  lines <- map(stats, \(stat) {
+    tail_pattern <- if (stat == "articles") "( .*)?$" else "$"
+    which(str_detect(content, paste0(
+      "^- \\[[^\\]]*\\]\\{\\.gf-num\\} ", str_escape(STAT_LABELS[[stat]]), tail_pattern
+    )))
+  })
+  names(lines) <- stats
+  n_found <- lengths(lines)
+  if (any(n_found != 1)) {
+    stop(
+      "Figures row in ", filepath, ": expected one list item per figure, found ",
+      paste0(names(n_found), " = ", n_found, collapse = ", "),
+      ". Each item has the form '", stat_line("17", STAT_LABELS[["h_index"]]), "'."
+    )
+  }
+  unlist(lines)
+}
+
+# Without the two totals (metrics-only run) the two counts are left as they
+# are: the lists were not rebuilt, so the counts on the page still hold.
 update_metrics_line <- function(metrics, total_articles = NULL, total_preprints = NULL,
                                 filepath = PUBS_FILE) {
   content     <- readLines(filepath, warn = FALSE)
-  cit_line    <- which(str_detect(content, "^Total citations"))
-  art_line    <- which(str_detect(content, "^Peer-reviewed articles"))
   with_counts <- !is.null(total_articles) && !is.null(total_preprints)
-
-  if (length(cit_line) != 1 || (with_counts && length(art_line) != 1)) {
-    message("  Metrics lines not found in ", filepath, " — skipping.")
-    return(invisible(FALSE))
-  }
+  stats       <- c(METRIC_STATS, if (with_counts) COUNT_STATS)
+  lines       <- find_stat_lines(content, stats, filepath)
 
   citations_str <- if (metrics$total_citations >= 1000)
     paste0("> ", floor(metrics$total_citations / 100) * 100)
   else
     as.character(metrics$total_citations)
 
-  content[cit_line] <- paste0(
-    "Total citations (OpenAlex): ", citations_str,
-    " | h-index: ", metrics$h_index,
-    " | i10-index: ", metrics$i10_index
+  values <- list(
+    citations = citations_str,
+    h_index   = metrics$h_index,
+    i10_index = metrics$i10_index,
+    articles  = total_articles,
+    preprints = total_preprints
   )
-  if (with_counts) {
-    content[art_line] <- paste0(
-      "Peer-reviewed articles: ", total_articles,
-      " | Preprints: ", total_preprints
-    )
+  for (stat in stats) {
+    content[lines[[stat]]] <- stat_line(values[[stat]], STAT_LABELS[[stat]])
   }
 
   writeLines(content, filepath)
-  message("  Updated metrics lines in ", filepath)
+  message("  Updated the figures row in ", filepath)
   invisible(TRUE)
 }
 
@@ -567,6 +601,12 @@ update_metrics <- function(total_articles = NULL, total_preprints = NULL) {
 }
 
 main <- function(rebuild_list = FALSE) {
+  # Fail before any request or write if the page has lost a figure's list item.
+  find_stat_lines(
+    readLines(PUBS_FILE, warn = FALSE),
+    c(METRIC_STATS, if (rebuild_list) COUNT_STATS)
+  )
+
   if (!rebuild_list) {
     message("Metrics only: the publication lists are left as they are.")
     update_metrics()
