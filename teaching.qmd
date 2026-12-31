@@ -17,12 +17,16 @@ If you are interested in including one of my workshops in your PhD or graduate p
 
 ### Recent and upcoming
 
-- **March 2027**: From Behaviour to Cognitive Processes: Estimating Bayesian Measurement Models with the bmm Package in R, full-day pre-conference workshop with Philipp Musfeld and Ruhi Bhanap, TeaP 2027, Mannheim
-- **November 2026**: [Analyzing behavioral data at the cognitive process level with bmm in R](https://github.com/GidonFrischkorn/ShortWS_CognitiveModelling_bmm), 90-minute lunchtime workshop, Psychonomic Society Annual Meeting, San Diego
-- **September 2025**: Analyzing data on the level of cognitive processes, two-day workshop, 24th Conference of the European Society of Cognitive Psychology, Sheffield
-- **June 2025**: Introduction to structural equation modeling in R, two-day course, Graduate School of the Faculty of Arts and Social Sciences, University of Zurich
-- **April 2024**: Bayesian modelling for observational data, R group, Institute of Psychology, University of Zurich
-- **September 2023**: Improving inference about cognitive processes using mixture models, 23rd Conference of the European Society of Cognitive Psychology, Porto
+::: {.gf-now}
+
+- [March 2027]{.gf-date} [From Behaviour to Cognitive Processes: Estimating Bayesian Measurement Models with the bmm Package in R, full-day pre-conference workshop with Philipp Musfeld and Ruhi Bhanap, TeaP 2027, Mannheim]{.gf-what}
+- [November 2026]{.gf-date} [[Analyzing behavioral data at the cognitive process level with bmm in R](https://github.com/GidonFrischkorn/ShortWS_CognitiveModelling_bmm), 90-minute lunchtime workshop, Psychonomic Society Annual Meeting, San Diego]{.gf-what}
+- [September 2025]{.gf-date} [Analyzing data on the level of cognitive processes, two-day workshop, 24th Conference of the European Society of Cognitive Psychology, Sheffield]{.gf-what}
+- [June 2025]{.gf-date} [Introduction to structural equation modeling in R, two-day course, Graduate School of the Faculty of Arts and Social Sciences, University of Zurich]{.gf-what}
+- [April 2024]{.gf-date} [Bayesian modelling for observational data, R group, Institute of Psychology, University of Zurich]{.gf-what}
+- [September 2023]{.gf-date} [Improving inference about cognitive processes using mixture models, 23rd Conference of the European Society of Cognitive Psychology, Porto]{.gf-what}
+
+:::
 
 ## Lectures & Seminars
 

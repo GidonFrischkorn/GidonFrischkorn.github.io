@@ -3,37 +3,29 @@ description: "R packages and tools by Gidon Frischkorn: bmm, bmm-explorer, bmmto
 title: Software
 subtitle: R packages for cognitive modeling and research workflows
 title-block-banner: true
+toc: true
+toc-depth: 3
+toc-expand: true
+toc-location: right
 ---
 
 In addition to my research, I develop open source software. Each package below started as a problem in my own work: fitting cognitive measurement models without writing a custom sampler, checking that a model can recover what it claims to measure, reporting the result in APA style, deciding what to do with response times before analysing them, and getting data out of JATOS without a token ending up in a script.
 
 ## Cognitive measurement modelling
 
----
+### bmm {.gf-pkg}
 
-### bmm
-:::: {.columns}
-
-::: {.column width="20%"}
-![](images/bmm-logo.png)
+::: {.gf-pkg-logo}
+![](images/bmm-logo.png){fig-alt="bmm logo"}
 :::
 
-::: {.column width="5%"}
+::: {.gf-pkg-meta}
+Bayesian Measurement Models for Cognitive Processes
+
+[Role: Lead author and maintainer]{.gf-pkg-role}
+
+[Website](https://venpopov.com/bmm/index.html) · [GitHub](https://github.com/popov-lab/bmm) · [Issues](https://github.com/popov-lab/bmm/issues)
 :::
-
-::: {.column width="75%"}
-
-**bmm: Bayesian Measurement Models for Cognitive Processes**
-
-Role: Lead author and maintainer
-
-[Website](https://venpopov.com/bmm/index.html){.btn .btn-outline-primary .btn-sm role="button"}
-[GitHub](https://github.com/popov-lab/bmm){.btn .btn-outline-primary .btn-sm role="button"}
-[Issues](https://github.com/popov-lab/bmm/issues){.btn .btn-outline-primary .btn-sm role="button"}
-
-:::
-
-::::
 
 `bmm` is an R package I co-develop with [Ven Popov](https://venpopov.com) for fitting cognitive measurement models in a hierarchical Bayesian framework. It builds on [`brms`](https://paulbuerkner.com/brms/) and Stan, and uses the same formula syntax. If you know brms, you already know most of how bmm works.
 
@@ -54,61 +46,35 @@ pak::pak("popov-lab/bmm")
 
 - Frischkorn, G. T., & Popov, V. (2025). A tutorial for estimating Bayesian hierarchical mixture models for visual working memory tasks: Introducing the Bayesian Measurement Modeling (bmm) package for R. *Behavior Research Methods, 57*(5), 144. [https://doi.org/10.3758/s13428-025-02643-0](https://doi.org/10.3758/s13428-025-02643-0){target="_blank"}
 
----
+### bmm model explorer {.gf-pkg}
 
-### bmm model explorer
-
-:::: {.columns}
-
-::: {.column width="20%"}
-![](images/bmm-logo.png)
+::: {.gf-pkg-logo}
+![](images/bmm-logo.png){fig-alt="bmm logo"}
 :::
 
-::: {.column width="5%"}
+::: {.gf-pkg-meta}
+See what a measurement model predicts before you fit it
+
+[Role: Author]{.gf-pkg-role}
+
+[Open the explorer](https://www.gfrischkorn.org/bmm-explorer/) · [GitHub](https://github.com/GidonFrischkorn/bmm-explorer) · [Issues](https://github.com/GidonFrischkorn/bmm-explorer/issues)
 :::
-
-::: {.column width="75%"}
-
-**bmm model explorer: see what a measurement model predicts before you fit it**
-
-Role: Author
-
-[Open the explorer](https://www.gfrischkorn.org/bmm-explorer/){.btn .btn-outline-primary .btn-sm role="button"}
-[GitHub](https://github.com/GidonFrischkorn/bmm-explorer){.btn .btn-outline-primary .btn-sm role="button"}
-[Issues](https://github.com/GidonFrischkorn/bmm-explorer/issues){.btn .btn-outline-primary .btn-sm role="button"}
-
-:::
-
-::::
 
 One page per bmm model, thirteen so far: sliders for the model's parameters, a plot of the predicted responses, an illustration of the task, and a panel that shows what the model predicts when the task changes (set size, number of response candidates) while the parameters stay fixed. Everything runs in the browser. The densities are JavaScript ports of bmm's own functions, held to fixtures that bmm generated. The explorer is useful for teaching, for choosing priors, and for checking an intuition before writing a line of R.
 
----
+### bmmtools {.gf-pkg}
 
-### bmmtools
-
-:::: {.columns}
-
-::: {.column width="20%"}
-![](images/bmmtools-logo.png)
+::: {.gf-pkg-logo}
+![](images/bmmtools-logo.png){fig-alt="bmmtools logo"}
 :::
 
-::: {.column width="5%"}
+::: {.gf-pkg-meta}
+Validate Cognitive Measurement Models Fitted with bmm
+
+[Role: Author and maintainer]{.gf-pkg-role}
+
+[Website](https://www.gfrischkorn.org/bmmtools/) · [GitHub](https://github.com/GidonFrischkorn/bmmtools) · [Issues](https://github.com/GidonFrischkorn/bmmtools/issues)
 :::
-
-::: {.column width="75%"}
-
-**bmmtools: Validate Cognitive Measurement Models Fitted with bmm**
-
-Role: Author and maintainer
-
-[Website](https://www.gfrischkorn.org/bmmtools/){.btn .btn-outline-primary .btn-sm role="button"}
-[GitHub](https://github.com/GidonFrischkorn/bmmtools){.btn .btn-outline-primary .btn-sm role="button"}
-[Issues](https://github.com/GidonFrischkorn/bmmtools/issues){.btn .btn-outline-primary .btn-sm role="button"}
-
-:::
-
-::::
 
 bmm builds and fits a model. `bmmtools` checks that the model works before anyone trusts it on real data. Every check is the same loop (simulate data from known values, fit, score) with a different scorer each time: parameter recovery on a grid of generating values, prior predictive checks on the observable scale, recovery of between-subject correlations and factor structures, simulation-based calibration, and cross-checks against closed-form estimators or published values.
 
@@ -121,32 +87,19 @@ bmm builds and fits a model. `bmmtools` checks that the model works before anyon
 pak::pak("GidonFrischkorn/bmmtools")
 ```
 
----
+### apabayes {.gf-pkg}
 
-### apabayes
-
-:::: {.columns}
-
-::: {.column width="20%"}
-![](images/apabayes-logo.png)
+::: {.gf-pkg-logo}
+![](images/apabayes-logo.png){fig-alt="apabayes logo"}
 :::
 
-::: {.column width="5%"}
+::: {.gf-pkg-meta}
+Report Bayesian and Structural Equation Models in APA Style
+
+[Role: Author and maintainer]{.gf-pkg-role}
+
+[Website](https://www.gfrischkorn.org/apabayes/) · [GitHub](https://github.com/GidonFrischkorn/apabayes) · [Issues](https://github.com/GidonFrischkorn/apabayes/issues)
 :::
-
-::: {.column width="75%"}
-
-**apabayes: Report Bayesian and Structural Equation Models in APA Style**
-
-Role: Author and maintainer
-
-[Website](https://www.gfrischkorn.org/apabayes/){.btn .btn-outline-primary .btn-sm role="button"}
-[GitHub](https://github.com/GidonFrischkorn/apabayes){.btn .btn-outline-primary .btn-sm role="button"}
-[Issues](https://github.com/GidonFrischkorn/apabayes/issues){.btn .btn-outline-primary .btn-sm role="button"}
-
-:::
-
-::::
 
 `apabayes` writes the inline strings and tables that APA 7 asks for, inside [apaquarto](https://github.com/wjschne/apaquarto) documents, for `brms` and `bmm` fits, `lavaan` and `blavaan` models, `brms::hypothesis()` output, `loo` comparisons, Bayes factors, and `emmeans` contrasts. The numbers come from the model's own package and from the easystats packages. apabayes selects, arranges, and formats them.
 
@@ -159,35 +112,21 @@ Role: Author and maintainer
 pak::pak("GidonFrischkorn/apabayes")
 ```
 
----
-
 ## Research workflow
 
----
+### rtprep {.gf-pkg}
 
-### rtprep
-:::: {.columns}
-
-::: {.column width="20%"}
-![](images/rtprep-logo.png)
+::: {.gf-pkg-logo}
+![](images/rtprep-logo.png){fig-alt="rtprep logo"}
 :::
 
-::: {.column width="5%"}
+::: {.gf-pkg-meta}
+Screening, Trimming, and Aggregating Response Time Data
+
+[Role: Author and maintainer]{.gf-pkg-role}
+
+[Website](https://www.gfrischkorn.org/rtprep/) · [GitHub](https://github.com/GidonFrischkorn/rtprep) · [Issues](https://github.com/GidonFrischkorn/rtprep/issues)
 :::
-
-::: {.column width="75%"}
-
-**rtprep: Screening, Trimming, and Aggregating Response Time Data**
-
-Role: Author and maintainer
-
-[Website](https://www.gfrischkorn.org/rtprep/){.btn .btn-outline-primary .btn-sm role="button"}
-[GitHub](https://github.com/GidonFrischkorn/rtprep){.btn .btn-outline-primary .btn-sm role="button"}
-[Issues](https://github.com/GidonFrischkorn/rtprep/issues){.btn .btn-outline-primary .btn-sm role="button"}
-
-:::
-
-::::
 
 Every response time analysis makes an exclusion decision, and most inherit it by convention: 200 ms and 3 s because that is what the last paper did, ±2.5 *SD* because that is what the field does. Better methods exist, but they are scattered across packages, and each returns a different kind of object — a trimmed data frame, a vector of per-trial probabilities, a set of summary statistics. That makes the choices impossible to compare.
 
@@ -206,31 +145,19 @@ install.packages("rtprep")
 pak::pak("GidonFrischkorn/rtprep")
 ```
 
----
+### jatosr {.gf-pkg}
 
-### jatosr
-:::: {.columns}
-
-::: {.column width="20%"}
-![](images/jatosr-logo.png)
+::: {.gf-pkg-logo}
+![](images/jatosr-logo.png){fig-alt="jatosr logo"}
 :::
 
-::: {.column width="5%"}
+::: {.gf-pkg-meta}
+Download and Manage JATOS Study Data
+
+[Role: Author and maintainer]{.gf-pkg-role}
+
+[Website](https://www.gfrischkorn.org/jatosr/) · [GitHub](https://github.com/GidonFrischkorn/jatosr) · [Issues](https://github.com/GidonFrischkorn/jatosr/issues)
 :::
-
-::: {.column width="75%"}
-
-**jatosr: Download and Manage JATOS Study Data**
-
-Role: Author and maintainer
-
-[Website](https://www.gfrischkorn.org/jatosr/){.btn .btn-outline-primary .btn-sm role="button"}
-[GitHub](https://github.com/GidonFrischkorn/jatosr){.btn .btn-outline-primary .btn-sm role="button"}
-[Issues](https://github.com/GidonFrischkorn/jatosr/issues){.btn .btn-outline-primary .btn-sm role="button"}
-
-:::
-
-::::
 
 `jatosr` is an R client for the REST API of [JATOS](https://www.jatos.org). The API token lives in the credential store of the operating system and never appears in a script. On a server or in CI it is read from an environment variable instead.
 
@@ -245,16 +172,15 @@ One call retrieves the result metadata, downloads result data and uploaded files
 pak::pak("GidonFrischkorn/jatosr")
 ```
 
----
+### response-letter {.gf-pkg .gf-pkg-plain}
 
-### response-letter
+::: {.gf-pkg-meta}
+A Quarto extension for responses to reviewers
 
-**response-letter: a Quarto extension for responses to reviewers**
+[Role: Author]{.gf-pkg-role}
 
-Role: Author
-
-[GitHub](https://github.com/GidonFrischkorn/quarto-response-letter){.btn .btn-outline-primary .btn-sm role="button"}
-[Issues](https://github.com/GidonFrischkorn/quarto-response-letter/issues){.btn .btn-outline-primary .btn-sm role="button"}
+[GitHub](https://github.com/GidonFrischkorn/quarto-response-letter) · [Issues](https://github.com/GidonFrischkorn/quarto-response-letter/issues)
+:::
 
 Revise-and-resubmit letters from one source file, rendered to PDF, DOCX, HTML, and Typst. Reviewer comments, author replies, manuscript changes, and verbatim quotes each get a distinct, auto-numbered box in every format. The letter metadata becomes a letterhead, and reply statuses feed a generated summary of changes.
 

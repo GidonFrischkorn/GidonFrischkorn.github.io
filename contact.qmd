@@ -6,3 +6,5 @@ title-block-banner: true
 ---
 
 The best way to contact me is by email: [gidon.frischkorn@psychologie.uzh.ch](mailto:gidon.frischkorn@psychologie.uzh.ch)
+
+Profiles: [GitHub](https://github.com/GidonFrischkorn) · [ORCID](https://orcid.org/0000-0002-5055-9764) · [Google Scholar](https://scholar.google.com/citations?user=gpol3F4AAAAJ&hl=en) · [Bluesky](https://bsky.app/profile/gidon-frischkorn.bsky.social) · [LinkedIn](https://www.linkedin.com/in/gidon-frischkorn-4913431b1/)

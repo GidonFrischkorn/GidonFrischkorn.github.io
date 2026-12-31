@@ -1,8 +1,28 @@
 /*-- scss:rules --*/
 
-// Shared rules for the light and the dark theme. Colours come from the $gf-*
-// tokens and the Bootstrap variables set in theme-light.scss / theme-dark.scss,
-// so this file is compiled once per theme and needs no colour of its own.
+// Shared rules for the light and the dark theme. Every colour, font size and
+// length is a token: colours from theme-light.scss / theme-dark.scss, the type
+// scale, the spacing scale and the frame from theme-base.scss. This file is
+// compiled once per theme and holds no value of its own apart from hairlines,
+// radii and component sizes.
+
+// Small uppercase label: section labels on the home page, sub-labels (Install),
+// title-block meta. One role, one style.
+@mixin gf-label {
+  font-family: $font-family-sans-serif;
+  font-size: $gf-fs-small;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: $line-height-base;
+  text-transform: uppercase;
+  color: $gf-muted;
+}
+
+// Padding that keeps a full-width bar's content on the page frame
+@mixin gf-on-frame {
+  padding-left: max(#{$gf-edge}, calc((100% - #{$gf-frame}) / 2));
+  padding-right: max(#{$gf-edge}, calc((100% - #{$gf-frame}) / 2));
+}
 
 // ---------------------------------------------------------------- icons
 // ORCID and Google Scholar icons using the locally hosted Academicons font.
@@ -18,6 +38,10 @@ i.bi.bi-google-scholar::before {
   font-family: 'Academicons' !important;
   content: "\e9d4" !important;
 }
+
+// The Academicons glyphs are drawn smaller in their box than Bootstrap Icons
+i.bi.bi-orcid::before,
+i.bi.bi-google-scholar::before { font-size: 1.15em; }
 
 // ----------------------------------------------------------------- type
 body {
@@ -35,20 +59,16 @@ h1, h2, h3, .h1, .h2, .h3 {
 main h2, .content h2 {
   border-bottom: 0;
   padding-bottom: 0;
-  margin-top: 2.6rem;
-  margin-bottom: 0.9rem;
-  font-size: 1.55rem;
+  margin-top: $gf-s7;
+  margin-bottom: $gf-s4;
+  font-size: $gf-fs-h2;
 }
 
-main h3 { font-size: 1.2rem; margin-top: 2rem; }
+main h3 { font-size: $gf-fs-h3; margin-top: $gf-s6; margin-bottom: $gf-s3; }
 main h4 {
-  font-family: $font-family-sans-serif;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: $gf-muted;
-  margin-top: 1.4rem;
+  @include gf-label;
+  margin-top: $gf-s5;
+  margin-bottom: $gf-s2;
 }
 
 main a {
@@ -60,14 +80,16 @@ main a {
   overflow-wrap: anywhere;
 }
 
-main hr { border-color: $gf-border; opacity: 1; margin: 2.2rem 0; }
+main hr { border-color: $gf-border; opacity: 1; margin: $gf-s6 0; }
 
-blockquote {
+blockquote, .blockquote {
   border-left: 3px solid $gf-accent;
   color: $body-color;
   font-family: $headings-font-family;
-  font-size: 1.12rem;
-  padding: 0.2rem 0 0.2rem 1.1rem;
+  font-size: $gf-fs-lede;
+  padding: $gf-s1 0 $gf-s1 $gf-s4;
+
+  p { color: $body-color; }
 }
 
 pre, div.sourceCode {
@@ -75,24 +97,145 @@ pre, div.sourceCode {
   border: 1px solid $gf-border;
 }
 
+// The copy button is 12px wide until hovered; a touch screen has no hover
+.code-copy-button {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+// Collapsed code in posts: cosmo's grey falls below AA on the dark surface
+details.code-fold > summary { color: $gf-muted; }
+
 // ---------------------------------------------------------------- frame
+// One left edge for navbar, page title, text and footer. Quarto centres the
+// text column on pages without a table of contents and shifts it left on
+// pages with one; this grid keeps the text column on the frame's left edge in
+// both cases and gives the rest of the frame to the margin column.
 .navbar {
   border-bottom: 1px solid $gf-border;
   box-shadow: none;
-  font-size: 0.93rem;
+  font-size: $gf-fs-ui;
 }
+
+// Quarto pads the <nav> itself by 1em; the container carries the frame's edge
+#quarto-header > nav { padding-left: 0; padding-right: 0; }
+
+.navbar > .navbar-container {
+  max-width: calc(#{$gf-frame} + 2 * #{$gf-edge});
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: $gf-edge;
+  padding-right: $gf-edge;
+}
+
+.navbar-brand-container { margin-right: $gf-s4; }
+.navbar-brand { padding-left: 0; margin-left: 0; }
 
 .navbar-brand, .navbar-title {
   font-family: $headings-font-family;
   font-weight: 600;
-  font-size: 1.15rem;
+  font-size: $gf-fs-lede;
   letter-spacing: -0.01em;
 }
 
-.nav-footer {
+// Colour-scheme switch: 26 by 18px by default, below the 24px target size
+.quarto-color-scheme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+}
+
+@media (min-width: 768px) {
+  body:not(.floating):not(.docked) .page-columns,
+  body.fullcontent:not(.floating):not(.docked) .page-columns,
+  body.slimcontent:not(.floating):not(.docked) .page-columns,
+  body.listing:not(.floating):not(.docked) .page-columns {
+    grid-template-columns:
+      [screen-start] #{$gf-edge}
+      [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start] minmax(0, #{$gf-measure})
+      [body-content-end] #{$gf-s6}
+      [body-end body-end-outset] minmax(10rem, 1fr)
+      [page-end-inset page-end screen-end-inset] #{$gf-edge}
+      [screen-end];
+  }
+}
+
+@media (min-width: 1168px) {
+  body:not(.floating):not(.docked) .page-columns,
+  body.fullcontent:not(.floating):not(.docked) .page-columns,
+  body.slimcontent:not(.floating):not(.docked) .page-columns,
+  body.listing:not(.floating):not(.docked) .page-columns {
+    grid-template-columns:
+      [screen-start] minmax(#{$gf-edge}, 1fr)
+      [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start] #{$gf-measure}
+      [body-content-end] #{$gf-gutter}
+      [body-end body-end-outset] calc(#{$gf-frame} - #{$gf-measure} - #{$gf-gutter})
+      [page-end-inset page-end] minmax(#{$gf-edge}, 1fr)
+      [screen-end-inset screen-end];
+  }
+}
+
+// Table of contents in the margin column
+.sidebar nav[role="doc-toc"] {
+  font-size: $gf-fs-small;
+
+  ul { font-size: 1em; }
+  > h2 { font-size: 1em; letter-spacing: 0; font-weight: 600; }
+}
+
+// Footer: email in the middle, profiles on the right, all on the frame
+footer.footer {
   border-top: 1px solid $gf-border;
+  margin-top: $gf-s6;
+}
+
+footer.footer .nav-footer {
+  @include gf-on-frame;
   color: $gf-muted;
-  font-size: 0.85rem;
+  font-size: $gf-fs-small;
+  padding-top: $gf-s4;
+  padding-bottom: $gf-s4;
+  border-top: 0;
+  // Quarto aligns the three parts on their baselines, which lifts the icons
+  align-items: center;
+
+  .nav-footer-left, .nav-footer-center, .nav-footer-right {
+    font-size: 1em;
+    min-height: 0;
+    margin: 0;
+  }
+  .footer-items { padding: 0; align-items: center; }
+  p { margin: 0; }
+  a { color: $gf-muted; }
+  a:hover { color: $gf-accent; }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0 $gf-s1;
+  }
+
+  // one size and one centre line for the two icon fonts
+  .bi { display: inline-flex; font-size: $gf-fs-lede; line-height: 1; }
+  .bi::before { line-height: 1; vertical-align: 0; }
+}
+
+// Narrow screens: Quarto stacks the three parts and moves the middle one last
+@media (max-width: 767.98px) {
+  footer.footer .nav-footer {
+    row-gap: $gf-s2;
+
+    .nav-footer-left, .nav-footer-center, .nav-footer-right {
+      flex: 100%;
+      order: 0;
+      text-align: center;
+    }
+  }
 }
 
 // Page title block: no grey banner, a hairline instead. The description:
@@ -101,18 +244,52 @@ pre, div.sourceCode {
   background: transparent;
   color: $body-color;
   border-bottom: 1px solid $gf-border;
-  padding-top: 2.6rem;
-  padding-bottom: 1.4rem;
-  margin-bottom: 2rem;
+  padding-top: $gf-s7;
+  padding-bottom: $gf-s5;
+  // the header block and the content add their own 1rem and 14px below this
+  margin-bottom: 0;
 
-  .title { color: $headings-color; font-size: 2.3rem; }
-  .subtitle { color: $gf-muted; font-family: $font-family-sans-serif; font-size: 1.1rem; font-weight: 400; }
+  .title { color: $headings-color; font-size: $gf-fs-title; }
+  .subtitle {
+    color: $gf-muted;
+    font-family: $font-family-sans-serif;
+    font-size: $gf-fs-lede;
+    font-weight: 400;
+  }
   .description { display: none; }
 }
 
+// Dates and categories under a title (project pages, posts)
+#title-block-header.quarto-title-block.default {
+  .quarto-title-meta-heading {
+    @include gf-label;
+    opacity: 1;
+    margin-top: $gf-s4;
+  }
+  .quarto-title-meta-contents { color: $gf-muted; font-size: $gf-fs-small; }
+}
+
+// Category chips under a post title and in the listing. Quarto sets them at
+// .65em (11 px), uppercase, in its own grey and at 60% opacity; the selectors
+// repeat Quarto's so that these values win.
+.quarto-title .quarto-categories .quarto-category,
+div.quarto-post .listing-categories .listing-category {
+  color: $gf-muted;
+  border-color: $gf-border;
+  font-size: $gf-fs-small;
+  line-height: $gf-s5;
+  text-transform: none;
+  opacity: 1;
+  padding: 0 $gf-s2;
+
+  a { display: inline-block; }
+}
+
 // ---------------------------------------------------------------- cards
-// Quarto listing cards (research page) and the home-page cards share one look
-.quarto-grid-item, .gf-card {
+.gf-card {
+  display: flex;
+  flex-direction: column;
+  padding: $gf-s5;
   background: $body-bg;
   border: 1px solid $gf-border;
   border-radius: 8px;
@@ -120,51 +297,83 @@ pre, div.sourceCode {
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
-.quarto-grid-item { min-height: 180px; overflow: hidden; }
-
-.quarto-grid-item:hover, a.gf-card:hover {
+a.gf-card:hover {
   border-color: $gf-accent;
   transform: translateY(-2px);
 }
 
 .btn { border-radius: 6px; }
 
-// ------------------------------------------------------------ home page
-.gf-home {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 0 0.5rem;
+// A card and a plain block share their inner type
+.gf-card, .gf-block {
+  h3 { font-size: $gf-fs-lede; margin: 0 0 $gf-s2; }
+  p { margin-bottom: $gf-s3; }
+  // the link line sits on the bottom edge, whatever the text above it takes
+  p:last-child { margin-top: auto; margin-bottom: 0; }
 }
 
+.gf-block {
+  display: flex;
+  flex-direction: column;
+
+  h3 { font-size: $gf-fs-h3; margin-bottom: $gf-s3; }
+
+  // row of package logos
+  .gf-logos p { display: flex; gap: $gf-s2; margin: 0 0 $gf-s4; }
+  .gf-logos img { height: 48px; width: auto; }
+}
+
+.gf-more { font-weight: 600; }
+
+.gf-grid {
+  display: grid;
+  gap: $gf-s5;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  &.gf-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+// Inside the text column the cards sit one below the other
+.gf-stack .gf-grid { grid-template-columns: 1fr; gap: $gf-s4; }
+
+// Research lines: one stripe colour per line
+.gf-line {
+  border-left-width: 4px;
+
+  &.gf-line-binding     { border-left-color: $gf-line-binding; }
+  &.gf-line-measurement { border-left-color: $gf-line-measurement; }
+  &.gf-line-validity    { border-left-color: $gf-line-validity; }
+  &.gf-line-snr         { border-left-color: $gf-line-snr; }
+}
+
+// ------------------------------------------------------------ home page
 .gf-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px;
-  gap: 3rem;
+  gap: $gf-s7;
   align-items: center;
-  padding: 2.6rem 0 3rem;
+  padding: $gf-s7 0;
 
   .gf-eyebrow {
-    color: $gf-muted;
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-bottom: 0.9rem;
+    @include gf-label;
+    margin-bottom: $gf-s3;
+
+    p { margin: 0; }
   }
 
   h1 {
-    font-size: clamp(2.1rem, 4.6vw, 3.1rem);
+    font-size: clamp(2.25rem, 4.6vw, 3rem);
     line-height: 1.1;
-    margin: 0 0 1.2rem;
+    margin: 0 0 $gf-s5;
   }
 
-  .gf-lede { font-size: 1.12rem; max-width: 38rem; }
+  .gf-lede { font-size: $gf-fs-lede; max-width: 38rem; }
 
   .gf-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-top: 1.6rem;
+    gap: $gf-s2;
+    margin-top: $gf-s5;
 
     p { display: contents; }
   }
@@ -183,60 +392,19 @@ pre, div.sourceCode {
 // so the section rule is tied to the element.
 section.gf-section {
   border-top: 1px solid $gf-border;
-  padding: 2.4rem 0;
+  padding: $gf-s6 0;
 
   > h2 {
-    font-family: $font-family-sans-serif;
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: $gf-muted;
-    margin: 0 0 1.4rem;
+    @include gf-label;
+    margin: 0 0 $gf-s5;
   }
-}
-
-.gf-grid {
-  display: grid;
-  gap: 1.2rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-
-  &.gf-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  &.gf-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-.gf-card {
-  padding: 1.3rem 1.4rem 1.2rem;
-
-  h3 { font-size: 1.2rem; margin: 0 0 0.5rem; }
-  p { font-size: 0.95rem; margin-bottom: 0.7rem; }
-  p:last-child { margin-bottom: 0; }
-
-  .gf-more { font-size: 0.9rem; font-weight: 600; }
-
-  // row of package logos in the software card
-  .gf-logos p { display: flex; gap: 0.5rem; margin: 0.2rem 0 0.9rem; }
-  .gf-logos img { height: 46px; width: auto; }
-}
-
-// Research lines: the stripe colours match the project card images
-.gf-line {
-  border-left-width: 4px;
-
-  &.gf-line-binding     { border-left-color: #d9534f; }
-  &.gf-line-measurement { border-left-color: #2f7fe0; }
-  &.gf-line-validity    { border-left-color: #5aa754; }
-  &.gf-line-snr         { border-left-color: #f0932b; }
-
-  h3 { font-size: 1.05rem; }
-  p { color: $body-color; }
 }
 
 // At a glance: label on the left, statement on the right
 .gf-glance dl {
   display: grid;
   grid-template-columns: 11rem minmax(0, 1fr);
-  gap: 0.9rem 1.6rem;
+  gap: $gf-s3 $gf-s5;
   margin: 0;
 
   dt {
@@ -246,36 +414,143 @@ section.gf-section {
   dd { margin: 0; }
 }
 
+// Dated list: date on the left, entry on the right (news, workshops)
 .gf-now {
   ul { list-style: none; padding: 0; margin: 0; }
   li {
     display: grid;
     grid-template-columns: 11rem minmax(0, 1fr);
-    gap: 1.6rem;
-    padding: 0.7rem 0;
+    gap: $gf-s5;
+    padding: $gf-s3 0;
     border-top: 1px solid $gf-border;
   }
   li:first-child { border-top: 0; padding-top: 0; }
   .gf-date { color: $gf-muted; font-weight: 600; }
-  .gf-updated { color: $gf-muted; font-size: 0.85rem; margin-top: 1rem; }
+  .gf-updated { color: $gf-muted; font-size: $gf-fs-small; margin-top: $gf-s4; }
+  .gf-updated p { margin: 0; }
+
+  // group headings inside one section (Upcoming, Now)
+  h3 { font-size: $gf-fs-lede; margin: $gf-s6 0 $gf-s4; }
+  section:first-child > h3, > h3:first-child { margin-top: 0; }
 }
 
+// ------------------------------------------------------- software page
+// One block per package: logo on the left, name, purpose, role and links on
+// the right, the description below over the full width. The class sits on the
+// h3, so Pandoc puts it on the <section> as well (see section.gf-section).
+section.gf-pkg {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  column-gap: $gf-s5;
+  margin-top: $gf-s7;
+
+  > * { grid-column: 1 / -1; }
+
+  > h3 {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin: 0 0 $gf-s1;
+  }
+
+  > .gf-pkg-logo {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+
+    p { margin: 0; }
+    img { width: 96px; height: auto; }
+  }
+
+  > .gf-pkg-meta {
+    grid-column: 2;
+    grid-row: 2;
+    margin-bottom: $gf-s4;
+
+    p { margin: 0 0 $gf-s1; }
+    .gf-pkg-role { color: $gf-muted; font-size: $gf-fs-small; }
+  }
+
+  &.gf-pkg-plain {
+    > h3, > .gf-pkg-meta { grid-column: 1 / -1; }
+  }
+}
+
+main h2 + section.gf-pkg { margin-top: $gf-s5; }
+section.gf-pkg > section > h4 { margin-top: $gf-s2; }
+
+// --------------------------------------------------- publications page
+// Figures row: number above its label, no boxes
+.gf-stats {
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $gf-s4 $gf-s6;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 $gf-s4;
+  }
+  li { color: $gf-muted; font-size: $gf-fs-small; }
+  .gf-num {
+    display: block;
+    color: $headings-color;
+    font-family: $headings-font-family;
+    font-size: $gf-fs-h2;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+}
+
+// -------------------------------------------------------------- cv page
+// Download cards: one paragraph of links laid out as a row of cards
+.gf-downloads p {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $gf-s4;
+  margin: 0;
+}
+
+a.gf-download {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+// ------------------------------------------------------------ blog posts
+// Observable inputs carry their own light-scheme colours
+.observablehq form,
+.observablehq form label { color: $body-color; }
+
+.observablehq form select,
+.observablehq form input[type="number"],
+.observablehq form input[type="text"],
+.observablehq form button {
+  color: $body-color;
+  background-color: $gf-surface;
+  border: 1px solid $gf-border;
+  border-radius: 6px;
+}
+
+// --------------------------------------------------------------- narrow
 @media (max-width: 860px) {
   .gf-hero {
     grid-template-columns: 1fr;
-    gap: 1.8rem;
-    padding-top: 2rem;
+    gap: $gf-s6;
+    padding-top: $gf-s6;
 
     .gf-portrait { order: -1; }
     .gf-portrait img { width: 160px; height: 160px; }
   }
 
-  .gf-grid, .gf-grid.gf-grid-2, .gf-grid.gf-grid-4 { grid-template-columns: 1fr; }
+  .gf-grid, .gf-grid.gf-grid-2 { grid-template-columns: 1fr; }
 
-  .gf-glance dl, .gf-now li { grid-template-columns: 1fr; gap: 0.2rem; }
-  .gf-glance dl dd { margin-bottom: 0.9rem; }
+  .gf-glance dl, .gf-now li { grid-template-columns: 1fr; gap: $gf-s1; }
+  .gf-glance dl dd { margin-bottom: $gf-s3; }
+
+  section.gf-pkg { grid-template-columns: 72px minmax(0, 1fr); column-gap: $gf-s4; }
+  section.gf-pkg > .gf-pkg-logo img { width: 72px; }
 }
 
-@media (min-width: 861px) and (max-width: 1100px) {
-  .gf-grid.gf-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 480px) {
+  .gf-downloads p { grid-template-columns: 1fr; }
 }

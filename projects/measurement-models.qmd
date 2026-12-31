@@ -2,7 +2,6 @@
 title: "Accessible Cognitive Measurement Models"
 subtitle: "Easing the application and use of formal models"
 description: "Implementing commonly used cognitive measurement models in accessible R packages so more researchers can use them in their work."
-date: 2022-12-02
 date-modified: 2026-12-26
 image: /images/card-measurement.png
 ---
