@@ -97,6 +97,24 @@ pre, div.sourceCode {
   border: 1px solid $gf-border;
 }
 
+// Content wider than the text column scrolls inside its own box, so the page
+// itself never scrolls sideways on a phone. A MathML display formula neither
+// breaks nor scrolls on its own, so its paragraph becomes the scroll box; a
+// table in a numbered float has a wrapper that can take the same role.
+p:has(> math[display="block"]),
+figure.quarto-float-tbl > div {
+  overflow-x: auto;
+}
+
+// Formula ink reaches a few pixels beyond its line box; without room for it
+// the scroll box would also scroll vertically. The padding gives that room and
+// the margins take it back, so the spacing around the formula is unchanged.
+p:has(> math[display="block"]) {
+  padding-block: $gf-s2;
+  margin-top: -$gf-s2;
+  margin-bottom: $gf-s2;
+}
+
 // The copy button is 12px wide until hovered; a touch screen has no hover
 .code-copy-button {
   min-width: 24px;
