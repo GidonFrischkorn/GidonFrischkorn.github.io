@@ -12,6 +12,9 @@ $navbar-hl:       #8ab4f8;
 $code-bg:         #23262d;
 $code-color:      #f0b6d9;
 $code-block-bg:   #1e2128;
+// Plain code output (R console text) takes this colour; the framework's
+// default is black, which is unreadable on the dark block background.
+$pre-color:       $body-color;
 
 // Site tokens used by custom.scss
 $gf-surface: #1e2128;
