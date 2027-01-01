@@ -8,9 +8,9 @@ preprints:
     Needed? Perceptual Matching Accounts for a Large Part of the Working Memory–Intelligence
     Link. Preprint: https://osf.io/w6ajv_v1'
 - number: 9
-  text: 'Topor, M., Bamford, J. S., Bazhydai, M., ... **Frischkorn, G. T.**, ...
-    Esteban, O. (Preprint). Registered Reports as the default pathway for confirmatory
-    publication. Preprint: https://osf.io/cn59h_v2'
+  text: 'Topor, M., Bamford, J. S., Bazhydai, M., ... **Frischkorn, G. T.**, ... Esteban,
+    O. (Preprint). Registered Reports as the default pathway for confirmatory publication.
+    Preprint: https://osf.io/cn59h_v2'
 - number: 8
   text: 'Courage, I., van Ede, F., & **Frischkorn, G. T.** (Preprint). Disentangling
     declarative and procedural working memory: Sensorimotor electroencephalography
@@ -94,8 +94,8 @@ articles:
     measure of inhibition? *Journal of Experimental Psychology: General*, *154*(9),
     2456--2481. https://doi.org/10.1037/xge0001808'
   industry_annotation:
-    en: Validity test of a widely used measure, with an approach that applies to
-      any psychometric instrument.
+    en: Validity test of a widely used measure, with an approach that applies to any
+      psychometric instrument.
     de: Validitätsprüfung eines verbreiteten Messverfahrens, übertragbar auf jedes
       psychometrische Instrument.
 - number: 30
@@ -193,7 +193,8 @@ articles:
   year: '2021'
   text: '**Frischkorn, G. T.**, & Oberauer, K. (2021). Intelligence test items varying
     in capacity demands cannot be used to test the causality of working memory capacity
-    for fluid intelligence. *Psychonomic Bulletin & Review*, *28*(4), 1423--1432. https://doi.org/10/gjp3br'
+    for fluid intelligence. *Psychonomic Bulletin & Review*, *28*(4), 1423--1432.
+    https://doi.org/10/gjp3br'
 - number: 13
   year: '2021'
   text: '**Frischkorn, G. T.**, & von Bastian, C. C. (2021). In Search of the Executive
@@ -209,7 +210,8 @@ articles:
   year: '2020'
   text: 'Schubert, A.-L.\*, & **Frischkorn, G. T.**\* (2020). Neurocognitive Psychometrics
     of Intelligence: How Measurement Advancements Unveiled the Role of Mental Speed
-    in Intelligence Differences. *Current Directions in Psychological Science*, *29*(2), 140--146. https://doi.org/10/ggkz9b'
+    in Intelligence Differences. *Current Directions in Psychological Science*, *29*(2),
+    140--146. https://doi.org/10/ggkz9b'
   shared_first: yes
 - number: 10
   year: '2020'
@@ -234,9 +236,9 @@ articles:
 - number: 6
   year: '2018'
   kind: review
-  text: '**Frischkorn, G. T.**\*, & Schubert, A.-L.\* (2018). Cognitive Models in Intelligence
-    Research: Advantages and Recommendations for Their Application. *Journal of Intelligence*,
-    6(3), 34. https://doi.org/10/gd3vqn'
+  text: '**Frischkorn, G. T.**\*, & Schubert, A.-L.\* (2018). Cognitive Models in
+    Intelligence Research: Advantages and Recommendations for Their Application. *Journal
+    of Intelligence*, 6(3), 34. https://doi.org/10/gd3vqn'
   shared_first: yes
 - number: 5
   year: '2017'
@@ -270,7 +272,7 @@ citation_stats:
   total_citations: '> 1100 (OpenAlex)'
   h_index: 17
   i10_index: 23
-  total_articles: 35
+  total_articles: 37
   total_preprints: 11
 selected_for_industry:
 - 31

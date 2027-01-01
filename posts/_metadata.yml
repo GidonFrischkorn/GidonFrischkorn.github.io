@@ -3,6 +3,7 @@ execute:
   warning: false
   message: false
 toc: true
+title-block-banner: true
 csl: ../apa.csl
 link-citations: true
 license: "CC BY 4.0"
@@ -13,6 +14,9 @@ format:
   html:
     template-partials:
       - ../_shared/title-metadata.html
+    # Formulas as MathML, drawn by the browser: the default (MathJax) loads its
+    # script and three font files from another host on every post with math.
+    html-math-method: mathml
     fig-width: 7
     fig-height: 4.5
     code-fold: true

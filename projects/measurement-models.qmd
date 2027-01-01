@@ -2,7 +2,7 @@
 title: "Accessible Cognitive Measurement Models"
 subtitle: "Easing the application and use of formal models"
 description: "Implementing commonly used cognitive measurement models in accessible R packages so more researchers can use them in their work."
-date: 2022-12-02
+date-modified: 2026-12-26
 image: /images/card-measurement.png
 ---
 
@@ -46,7 +46,7 @@ Each model ships with documentation, default priors, a worked-example [vignette]
 Making the models accessible in software is only half the job. Researchers also need training in how to use them well. I currently pursue this through:
 
 - **A 2–3 day workshop for PhD and graduate programs:** [Analyzing Data on the Level of Cognitive Processes — an Introduction to the R package bmm](https://github.com/GidonFrischkorn/ws-process-level-data-analysis). The workshop moves from the rationale of measurement models to hands-on model fitting, prior specification, and interpreting parameters with respect to substantive research questions. All materials are openly available. If you want to bring this workshop to your graduate program, [get in touch](../contact.qmd).
-- **Tutorial papers written as self-study material:** the [bmm tutorial](https://doi.org/10.3758/s13428-025-02643-0) in *Behavior Research Methods* and a [tutorial on the M3 model](https://osf.io/tcuzx_v1) walk readers through complete analyses, so PhD students can adopt the models without a course or workshop.
+- **Tutorial papers written as self-study material:** the [bmm tutorial](https://doi.org/10.3758/s13428-025-02643-0) in *Behavior Research Methods* and a [tutorial on the M3 model](https://osf.io/tcuzx_v1) (in press at *Advances in Methods and Practices in Psychological Science*) walk readers through complete analyses, so PhD students can adopt the models without a course or workshop.
 
 An overview of my other workshops is on the [teaching page](../teaching.qmd).
 

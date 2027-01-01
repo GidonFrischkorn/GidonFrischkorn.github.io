@@ -50,7 +50,7 @@ lang <- "de"
 
 ```{=typst}
 #resume-item[
-Quantitativer Psychologe mit über 10 Jahren Verantwortung für empirische Daten über ihren gesamten Lebenszyklus: von der Erhebung über Aufbereitung, Qualitätssicherung und Analyse bis zur Veröffentlichung und Archivierung. Erfahrung mit sensiblen Personendaten unter ethischen und datenschutzrechtlichen Vorgaben. Leitet als PI ein vierköpfiges Forschungsteam mit voller Budget- und Personalverantwortung, finanziert durch kompetitiv eingeworbene SNF-Mittel von CHF 916'510. Kernstärke: prüfen, was Daten tatsächlich messen, und daraus belastbare Entscheidungsgrundlagen machen, verständlich aufbereitet für Fach- und Nicht-Fachpublikum.
+Quantitativer Psychologe mit über 10 Jahren Verantwortung für empirische Daten über ihren gesamten Lebenszyklus: von der Erhebung über Aufbereitung, Qualitätssicherung und Analyse bis zur Veröffentlichung und Archivierung. Erfahrung mit sensiblen Personendaten unter ethischen und datenschutzrechtlichen Vorgaben. Leitete 2023–2026 als PI ein vierköpfiges Forschungsteam mit voller Budget- und Personalverantwortung, finanziert durch kompetitiv eingeworbene SNF-Mittel von CHF 916'510. Kernstärke: prüfen, was Daten tatsächlich messen, und daraus belastbare Entscheidungsgrundlagen machen, verständlich aufbereitet für Fach- und Nicht-Fachpublikum.
 ]
 ```
 
@@ -77,7 +77,7 @@ render_work(lang, max_entries = 4, details_key = "details_public")
 ```{=typst}
 #resume-entry(title: [bmm: Bayesianische Messmodelle in R], location: [CRAN], date: [2023 -- heute], description: [Hauptautor und Maintainer])
 #resume-item[
-- Open-Source-Werkzeug für Bayesianische Messmodelle; 8'000+ Downloads; dokumentiert, getestet, versioniert (CI/CD über GitHub Actions)
+- Open-Source-Werkzeug für Bayesianische Messmodelle; 11'000+ Downloads; dokumentiert, getestet, versioniert (CI/CD über GitHub Actions)
 ]
 
 #resume-entry(title: [rtprep und jatosr: R-Pakete für Datenflüsse in der Forschung], location: [CRAN-Einreichung], date: [2026 -- heute], description: [Autor und Maintainer])
@@ -116,8 +116,10 @@ render_languages(lang)
 ```{r}
 data <- yaml::read_yaml("data/publications.yml")
 stats <- data$citation_stats
+# Counts are the lengths of the lists (accepted articles included), as in the
+# academic CV: citation_stats$total_articles is rewritten by the monthly bot.
 typst_block(sprintf(
   "#resume-item[\n- %s begutachtete Fachartikel und %s Preprints; h-Index %s, Zitationen: %s\n]\n",
-  stats$total_articles, stats$total_preprints, stats$h_index, stats$total_citations
+  length(data$articles), length(data$preprints), stats$h_index, stats$total_citations
 ))
 ```

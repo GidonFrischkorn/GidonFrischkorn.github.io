@@ -1,6 +1,7 @@
 ---
 pagetitle: "Gidon Frischkorn | Cognitive Psychology & Psychometrics, University of Zurich"
-description: "Gidon Frischkorn, SNF Ambizione Fellow at the University of Zurich. Cognitive psychologist working on measurement, computational modeling, and individual differences."
+description: "Gidon Frischkorn, Senior Research Associate at the Cognitive Psychology Lab of the University of Zurich, working with Klaus Oberauer. Research on measurement, computational modeling, and individual differences."
+# The full layout spans the page frame (text column plus margin column).
 page-layout: full
 toc: false
 ---
@@ -20,14 +21,12 @@ Gidon Frischkorn, Ph.D. · Cognitive psychology and psychometrics
 # Are we measuring what we think we are? {.unlisted}
 
 ::: {.gf-lede}
-I am an SNF Ambizione Fellow at the [Cognitive Psychology Lab](https://www.psychology.uzh.ch/en/areas/nec/allgpsy.html) at the [University of Zurich](https://www.uzh.ch/en.html). I work on measurement, on whether the things we measure in psychology track the cognitive processes they are supposed to. I build formal models that connect response times, accuracy, and choices to the processes that produced them, and open-source software that lets other researchers fit these models.
+I am a Senior Research Associate at the [Cognitive Psychology Lab](https://www.psychology.uzh.ch/en/areas/nec/allgpsy.html) at the [University of Zurich](https://www.uzh.ch/en.html), working with Klaus Oberauer. From 2023 to 2026 I led my own research group there as an SNSF Ambizione Fellow. My research is on measurement, on whether the things we measure in psychology track the cognitive processes they are supposed to. I build formal models that connect response times, accuracy, and choices to the processes that produced them, and open-source software that lets other researchers fit these models.
 :::
 
 ::: {.gf-actions}
 [Research](research.qmd){.btn .btn-primary}
-[Software](software.qmd){.btn .btn-outline-primary}
 [CV](cv.qmd){.btn .btn-outline-primary}
-[Contact](contact.qmd){.btn .btn-outline-primary}
 :::
 
 ::::
@@ -38,19 +37,15 @@ I am an SNF Ambizione Fellow at the [Cognitive Psychology Lab](https://www.psych
 
 :::::
 
-## Work {.gf-section}
+## Research lines {.gf-section}
 
-:::: {.gf-grid}
+{{< include _research-lines.qmd >}}
 
-::: {.gf-card}
-### Research
+## Software and teaching {.gf-section}
 
-Four lines of work on one question: what limits working memory, how to measure cognitive processes in individuals, what makes a measure valid, and why almost all cognitive abilities correlate.
+:::: {.gf-grid .gf-grid-2}
 
-[Research programme](research.qmd){.gf-more} · [Publications](publications.qmd){.gf-more}
-:::
-
-::: {.gf-card}
+::: {.gf-block}
 ### Software
 
 ::: {.gf-logos}
@@ -62,50 +57,12 @@ Four lines of work on one question: what limits working memory, how to measure c
 [All packages](software.qmd){.gf-more}
 :::
 
-::: {.gf-card}
+::: {.gf-block}
 ### Teaching
 
 Workshops for PhD and graduate programmes on Bayesian statistics, structural equation modelling, and cognitive measurement models, and university courses in statistics.
 
 [Workshops and courses](teaching.qmd){.gf-more}
-:::
-
-::::
-
-## Research lines {.gf-section}
-
-:::: {.gf-grid .gf-grid-2}
-
-::: {.gf-card .gf-line .gf-line-binding}
-### What limits working memory, and why does it predict reasoning?
-
-Working memory holds the few representations that thought can operate on at any moment. I test whether its capacity is limited by the bindings a person can form and maintain.
-
-[The binding hypothesis](projects/binding-hypothesis.qmd){.gf-more}
-:::
-
-::: {.gf-card .gf-line .gf-line-measurement}
-### Measuring cognitive processes in individuals
-
-Task scores mix the process of interest with strategy, speed-accuracy trade-offs, and motor time. Cognitive measurement models separate them, and the `bmm` package makes these models easy to fit.
-
-[Cognitive measurement models](projects/measurement-models.qmd){.gf-more}
-:::
-
-::: {.gf-card .gf-line .gf-line-validity}
-### Validity as a theoretical problem
-
-Correlations between tasks cannot tell us what a task measures when the constructs are defined through those same correlations. A generative model of the task can.
-
-[Computational validity](projects/computational-validity.qmd){.gf-more}
-:::
-
-::: {.gf-card .gf-line .gf-line-snr}
-### The signal-to-noise ratio hypothesis of intelligence
-
-Scores on almost every cognitive task correlate positively. I test whether the signal-to-noise ratio of processing (a parameter shared by models of very different tasks) is the common cause.
-
-[The signal-to-noise ratio hypothesis](projects/snr-g.qmd){.gf-more}
 :::
 
 ::::
@@ -124,10 +81,10 @@ Software development
 :   R packages with automated tests, continuous integration, and versioned documentation. I am lead author and maintainer of `bmm` and author of `rtprep`, both on CRAN. [Software](software.qmd)
 
 Publications
-:   35 peer-reviewed articles and 11 preprints as of December 2026. [Publication list](publications.qmd)
+:   37 peer-reviewed articles (2 of them in press) and 11 preprints as of December 2026. [Publication list](publications.qmd)
 
 Research group and funding
-:   Principal investigator of an independent four-person research group, with more than CHF 1,000,000 in third-party funding acquired as PI, most of it an Ambizione grant of the Swiss National Science Foundation.
+:   From 2023 to 2026 principal investigator of an independent four-person research group, with more than CHF 1,000,000 in third-party funding acquired as PI, most of it an Ambizione grant of the Swiss National Science Foundation.
 
 Teaching
 :   University courses in statistics and workshops for PhD programmes. Teacher of the Hour award of the University of Zurich (2020). [Teaching](teaching.qmd)
@@ -140,26 +97,25 @@ Background
 
 :::
 
-## Upcoming {.gf-section}
+## News {.gf-section}
 
 ::: {.gf-now}
+
+### Upcoming
 
 - [21 March 2027]{.gf-date} [Full-day pre-conference workshop at TeaP 2027 in Mannheim: *From Behaviour to Cognitive Processes: Estimating Bayesian Measurement Models with the bmm Package in R*, together with Philipp Musfeld and Ruhi Bhanap.]{.gf-what}
 - [22–24 March 2027]{.gf-date} [Talk at TeaP 2027 in Mannheim on when discrete-state and continuous-activation models of categorical memory data can be told apart.]{.gf-what}
 
-:::
+### Now
 
-## Now {.gf-section}
-
-::: {.gf-now}
-
+- [December 2026]{.gf-date} [[rtprep 0.2.0](https://cran.r-project.org/package=rtprep) is on CRAN. It adds a screen on the residuals of a fitted model, criteria on log and inverse response times, and a screening plan that can be written in advance for a preregistration.]{.gf-what}
 - [11 December 2026]{.gf-date} [Colloquium at the Vrije Universiteit Amsterdam.]{.gf-what}
 - [November 2026]{.gf-date} [Psychonomic Society Annual Meeting in San Diego. I held the lunchtime workshop [Analyzing behavioral data at the cognitive process level with bmm in R](https://www.gfrischkorn.org/ShortWS_CognitiveModelling_bmm/) (materials and slides are online) and gave a talk on when discrete-state and continuous-activation models of categorical memory data can be told apart. At SIDIC 2026 I spoke on validity as a theoretical problem.]{.gf-what}
 - [November 2026]{.gf-date} [[bmm 1.4.2](https://cran.r-project.org/package=bmm) is on CRAN. The 1.4 releases added diffusion, EZ-diffusion, censored shifted Wald, and signal detection models.]{.gf-what}
 - [October 2026]{.gf-date} [[bmmtools 0.3.0](https://github.com/GidonFrischkorn/bmmtools/releases/tag/v0.3.0) is on GitHub and [rtprep 0.1.0](https://cran.r-project.org/package=rtprep) on CRAN.]{.gf-what}
 
 ::: {.gf-updated}
-Updated 23 December 2026
+Updated 26 December 2026
 :::
 
 :::

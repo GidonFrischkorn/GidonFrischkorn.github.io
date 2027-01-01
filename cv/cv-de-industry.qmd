@@ -44,7 +44,7 @@ lang <- "de"
 
 ```{=typst}
 #resume-item[
-Promovierter quantitativer Psychologe mit über 10 Jahren Erfahrung in experimentellem Design, Bayesianischer Statistik und Messung. Leitet ein unabhängiges vierköpfiges Forschungsteam mit voller Budget- und Personalverantwortung, finanziert durch über CHF 1 Mio. kompetitiv eingeworbene Drittmittel als PI, und pflegt bmm, ein Open-Source-R-Paket für Bayesianische Messmodelle auf CRAN. Kernstärke: klären, was ein Datensatz zeigen kann und was nicht. Plant randomisierte Experimente, baut hierarchische Modelle, die Signal von Messrauschen trennen, und erklärt die Ergebnisse Fachleuten wie Entscheidungsträgern.
+Promovierter quantitativer Psychologe mit über 10 Jahren Erfahrung in experimentellem Design, Bayesianischer Statistik und Messung. Leitete 2023–2026 ein unabhängiges vierköpfiges Forschungsteam mit voller Budget- und Personalverantwortung, finanziert durch über CHF 1 Mio. kompetitiv eingeworbene Drittmittel als PI, und pflegt bmm, ein Open-Source-R-Paket für Bayesianische Messmodelle auf CRAN. Kernstärke: klären, was ein Datensatz zeigen kann und was nicht. Plant randomisierte Experimente, baut hierarchische Modelle, die Signal von Messrauschen trennen, und erklärt die Ergebnisse Fachleuten wie Entscheidungsträgern.
 ]
 ```
 
@@ -75,7 +75,7 @@ render_work(lang, max_entries = 4, details_key = "details_industry", title_key =
 
 #resume-entry(title: [bmm: Bayesianische Messmodelle in R], location: [CRAN], date: [2023 -- heute], description: [Hauptautor und Maintainer])
 #resume-item[
-- Macht Bayesianische Messmodelle zugänglich (brms-ähnliche Schnittstelle); 8'000+ Downloads, weltweit im Einsatz
+- Macht Bayesianische Messmodelle zugänglich (brms-ähnliche Schnittstelle); 11'000+ Downloads, weltweit im Einsatz
 - Vollständiger Software-Lebenszyklus: API-Design, Unit-Tests, CI/CD über GitHub Actions, CRAN-Releases, Dokumentation
 - Begutachtetes Tutorial publiziert in _Behavior Research Methods_ (2025)
 ]
@@ -107,9 +107,11 @@ render_languages(lang, compact = TRUE)
 ```{r}
 data <- yaml::read_yaml("data/publications.yml")
 stats <- data$citation_stats
+# Counts are the lengths of the lists (accepted articles included), as in the
+# academic CV: citation_stats$total_articles is rewritten by the monthly bot.
 typst_block(sprintf(
   "#resume-item[\n- %s begutachtete Fachartikel und %s Preprints in quantitativer Psychologie; h-Index %s, Zitationen: %s\n- Herausgebertätigkeit: Associate Editor (_Journal of Cognition_), Consulting Editor (_Behavior Research Methods_), Editorial Board (_Psychological Science_). Gutachter für den Schweizerischen Nationalfonds\n]\n",
-  stats$total_articles, stats$total_preprints, stats$h_index, stats$total_citations
+  length(data$articles), length(data$preprints), stats$h_index, stats$total_citations
 ))
 ```
 

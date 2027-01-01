@@ -15,7 +15,7 @@ project:
 
 website:
   title: "Gidon Frischkorn"
-  description: "Cognitive psychologist at the University of Zurich working on psychological measurement: Bayesian hierarchical measurement models (bmm), the validity of cognitive measures, and individual differences in working memory and attention."
+  description: "Gidon Frischkorn is a Senior Research Associate at the Cognitive Psychology Lab of the University of Zurich, working with Klaus Oberauer. His research is on psychological measurement: Bayesian hierarchical measurement models (bmm), the validity of cognitive measures, and individual differences in working memory and attention."
   image: images/social-card.jpg
   image-alt: "Gidon Frischkorn, cognitive psychology and psychometrics, University of Zurich"
   favicon: images/favicon.png
@@ -41,6 +41,13 @@ website:
         text: CV
       - href: contact.qmd
         text: Contact
+  # Profiles and email live in the footer of every page; the navbar holds the
+  # page links only.
+  page-footer:
+    left: "© Gidon Frischkorn"
+    center:
+      - text: "gidon.frischkorn@psychologie.uzh.ch"
+        href: mailto:gidon.frischkorn@psychologie.uzh.ch
     right:
       - icon: github
         href: https://github.com/GidonFrischkorn
@@ -58,15 +65,13 @@ website:
       - icon: linkedin
         href: https://www.linkedin.com/in/gidon-frischkorn-4913431b1/
         aria-label: LinkedIn
-  page-footer:
-    center: "© 2026 Gidon Frischkorn"
   back-to-top-navigation: false
 
 format:
   html:
     theme:
-      light: [cosmo, theme-light.scss, custom.scss]
-      dark:  [cosmo, theme-dark.scss, custom.scss]
+      light: [cosmo, theme-base.scss, theme-light.scss, custom.scss]
+      dark:  [cosmo, theme-base.scss, theme-dark.scss, custom.scss]
     canonical-url: true
     include-in-header:
       - text: |
@@ -81,7 +86,7 @@ format:
             "givenName": "Gidon",
             "familyName": "Frischkorn",
             "honorificPrefix": "Dr.",
-            "jobTitle": "SNF Ambizione Fellow",
+            "jobTitle": "Senior Research Associate",
             "url": "https://www.gfrischkorn.org/",
             "image": "https://www.gfrischkorn.org/images/Frischkorn_Gidon_small.jpg",
             "email": "mailto:gidon.frischkorn@psychologie.uzh.ch",
@@ -107,12 +112,10 @@ format:
           }
           </script>
     toc: false
-    # Text column of about 85 characters; wide blocks (home page, listings)
-    # opt out per page with page-layout: full.
-    grid:
-      body-width: 860px
-      margin-width: 240px
-      gutter-width: 2rem
+    # The page grid (680px text column on a 1040px frame, about 85 characters
+    # per line at the 17px root size) is set in custom.scss from the tokens in
+    # theme-base.scss; wide blocks (home page, listings) opt out per page with
+    # page-layout: full and then span the frame.
     link-external-icon: false
     link-external-newwindow: true
 

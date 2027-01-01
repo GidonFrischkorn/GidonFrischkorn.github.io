@@ -13,5 +13,8 @@ listing:
   fields: [image, date, title, description, categories, reading-time]
   feed: true
 page-layout: full
+title-block-banner: true
+# The listing pulls in MathJax from a CDN by default; the index has no math.
+html-math-method: plain
 ---
 
